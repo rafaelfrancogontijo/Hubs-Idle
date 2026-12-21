@@ -88,7 +88,7 @@ def main(enviar):
         origem, alvo = AQUI / rel, DESTINO / rel
         alvo.parent.mkdir(parents=True, exist_ok=True)
         if origem.suffix.lower() in {".py", ".cs", ".ps1", ".bat", ".md", ".json", ".csv", ".js"}:
-            texto = origem.read_text(encoding="utf-8-sig" if rel.endswith(".cs") else "utf-8")
+            texto = origem.read_text(encoding="utf-8-sig")
             novo = texto
             for padrao, troca in TROCAS:
                 novo = re.sub(padrao, troca, novo)

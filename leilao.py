@@ -1,4 +1,4 @@
-﻿﻿"""Só lê: mostra as ofertas de venda de um item no leilão (precisa estar com o leilão aberto no EK)."""
+﻿"""Só lê: mostra as ofertas de venda de um item no leilão (precisa estar com o leilão aberto no EK)."""
 import sys
 import time
 

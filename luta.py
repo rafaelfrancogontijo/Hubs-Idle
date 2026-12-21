@@ -1,4 +1,4 @@
-﻿﻿import time
+﻿import time
 from explorar import contas
 abas = contas()
 VIDA = r"""(() => { const b = [...document.querySelectorAll('.hud-bar')].map(e => (e.textContent.match(/([\d.]+)\s*\/\s*([\d.]+)/) || []).slice(1).map(v => +v.replace(/\D/g, ''))).filter(a => a.length);

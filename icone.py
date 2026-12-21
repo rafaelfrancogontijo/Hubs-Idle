@@ -1,4 +1,4 @@
-﻿﻿"""Desenha o ícone do bot (espadas cruzadas num escudo) e grava icone.ico."""
+﻿"""Desenha o ícone do bot (espadas cruzadas num escudo) e grava icone.ico."""
 import math
 import struct
 import zlib
