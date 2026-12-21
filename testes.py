@@ -7,6 +7,7 @@ from pathlib import Path
 from unittest import mock
 
 import arquivo_seguro
+import bestiario_modo
 import bosses
 import explorar
 import hunt
@@ -448,9 +449,39 @@ class TimeQueEstiverLogado(unittest.TestCase):
         with mock.patch.object(hunt, "contas", lambda: {"EK": mock.Mock()}), self.assertRaises(RuntimeError):
             bot.conectar()
 
+    def acompanhar(self, bot, vagas, logados):
+        bot.vagas_do_hub = lambda: vagas
+        with mock.patch.object(hunt, "contas", lambda: {c: mock.Mock() for c in logados}):
+            bot.acompanhar_contas()
+        return list(hunt.CHARS)
+
+    def test_conta_tirada_sai_e_conta_criada_entra(self):
+        bot = self.bot(["EK", "RP", "ED", "MS"])
+        self.assertEqual(self.acompanhar(bot, ["EK", "RP", "ED"], ["EK", "RP", "ED"]), ["EK", "RP", "ED"])
+        bot.olhei_contas = 0
+        self.assertEqual(self.acompanhar(bot, list(hunt.TODOS), ["EK", "RP", "ED"]), ["EK", "RP", "ED"])   # MS sem login
+        bot.olhei_contas = 0
+        self.assertEqual(self.acompanhar(bot, list(hunt.TODOS), list(hunt.TODOS)), list(hunt.TODOS))
+
     def test_bosses_so_com_os_quatro_e_a_lista_do_dono(self):
         self.assertTrue(self.bot(list(hunt.TODOS), preparo_completo=True).pode_fazer_bosses())
         self.assertFalse(self.bot(list(hunt.TODOS)).pode_fazer_bosses())
+
+
+class BestiarioDesligado(unittest.TestCase):
+    def restaurar(self, local_agora):
+        estado = {"original": "Grounds", "atual": "Warzone 3"}
+        with mock.patch.object(bestiario_modo, "ler_estado", lambda: estado), \
+                mock.patch.object(bestiario_modo, "_gravar", lambda *a: None), \
+                mock.patch.object(bestiario_modo, "local_do_config", lambda: local_agora), \
+                mock.patch.object(bestiario_modo, "definir_local", lambda l: True):
+            return bestiario_modo.restaurar()
+
+    def test_volta_para_o_local_de_antes(self):
+        self.assertEqual(self.restaurar("Warzone 3"), "Grounds")
+
+    def test_caçada_escolhida_a_mao_fica(self):
+        self.assertIsNone(self.restaurar("Summer Court"))
 
 
 class TestaJanelaDeRaros(unittest.TestCase):

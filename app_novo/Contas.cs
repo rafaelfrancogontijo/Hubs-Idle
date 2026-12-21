@@ -55,10 +55,16 @@ namespace HunteraHub
         private Button btnAdicionar;
         private Button btnCancel;
 
+        // no Huntera o nome da conta é a função (o bot se guia por ela); em outro jogo o nome é livre
+        public static readonly string[] Funcoes = { "EK", "RP", "ED", "MS", "FARM" };
+        private ComboBox cmbFuncao;
+        private readonly List<string> usados = new List<string>();
+
         public string Nome { get; set; }
         public string Endereco { get; set; }
 
-        public NovaContaDialog() {
+        public NovaContaDialog(IEnumerable<string> existentes) {
+            usados.AddRange(existentes);
             this.Text = "Nova conta ou outro jogo";
             this.StartPosition = FormStartPosition.CenterParent;
             this.FormBorderStyle = FormBorderStyle.FixedDialog;
@@ -112,6 +118,17 @@ namespace HunteraHub
             btnCancel.FlatStyle = FlatStyle.Flat;
             btnCancel.ForeColor = Color.FromArgb(232, 236, 244);
 
+            cmbFuncao = new ComboBox();
+            cmbFuncao.DropDownStyle = ComboBoxStyle.DropDownList;
+            cmbFuncao.Location = txtNome.Location;
+            cmbFuncao.Size = txtNome.Size;
+            foreach (var f in Funcoes)
+                if (!usados.Exists(u => string.Equals(u, f, StringComparison.OrdinalIgnoreCase))) cmbFuncao.Items.Add(f);
+            if (cmbFuncao.Items.Count > 0) cmbFuncao.SelectedIndex = 0;
+            txtEndereco.TextChanged += delegate { AjustarNome(); };
+            this.Controls.Add(cmbFuncao);
+            AjustarNome();
+
             this.Controls.Add(lblNome);
             this.Controls.Add(txtNome);
             this.Controls.Add(lblEndereco);
@@ -125,9 +142,30 @@ namespace HunteraHub
             this.CancelButton = btnCancel;
         }
 
+        private static bool Huntera(string endereco) {
+            Uri u;
+            if (!Uri.TryCreate(endereco.Trim(), UriKind.Absolute, out u)) return false;
+            var h = u.Host.ToLowerInvariant();
+            return h == "huntera.com.br" || h == "www.huntera.com.br";
+        }
+
+        private void AjustarNome() {
+            bool huntera = Huntera(txtEndereco.Text);
+            cmbFuncao.Visible = huntera;
+            txtNome.Visible = !huntera;
+            lblNome.Text = !huntera ? "Nome (sem acento; pode ter espaço)"
+                : cmbFuncao.Items.Count > 0 ? "Função do personagem desta conta" : "Todas as funções já têm conta: tire uma antes.";
+        }
+
         private void VerificarEAdicionar() {
-            string nome = txtNome.Text.Trim();
             string endereco = txtEndereco.Text.Trim();
+            bool huntera = Huntera(endereco);
+            if (huntera && cmbFuncao.SelectedItem == null) return;
+            string nome = huntera ? (string)cmbFuncao.SelectedItem : txtNome.Text.Trim();
+            if (!huntera && Array.Exists(Funcoes, f => string.Equals(f, nome, StringComparison.OrdinalIgnoreCase))) {
+                MessageBox.Show(nome + " é nome de função do Huntera. Escolha outro.", "Erro", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                return;
+            }
 
             if (nome.Length < 1 || nome.Length > 20) {
                 MessageBox.Show("O nome deve ter entre 1 e 20 caracteres.", "Erro", MessageBoxButtons.OK, MessageBoxIcon.Warning);

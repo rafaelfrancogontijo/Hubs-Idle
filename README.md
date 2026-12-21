@@ -16,7 +16,7 @@ As DLLs do WebView2 já estão em `app_novo`. O bot não usa IA: não há modelo
 ## Instalar (rápido)
 1. Baixe o repositório (botão verde **Code > Download ZIP**) e extraia em qualquer pasta.
 2. Dê dois cliques em **`Instalar.bat`**. Uma janela pergunta **onde instalar** (escolha a pasta), o instalador copia tudo, compila o `HunteraHub.exe` e cria o atalho **Hubs Idle** (com o ícone) na Área de Trabalho. Ele avisa se faltar Python ou WebView2 e diz onde baixar.
-3. Abra o **Hubs Idle**, entre nas suas contas dentro dele e use a barra lateral (Party > Ligar bot).
+3. Abra o **Hubs Idle**, entre nas suas contas dentro dele e use a barra lateral (Party > Ligar bot). Em cada conta do Huntera você escolhe a função do personagem (EK, RP, ED ou MS); pode usar só as que tiver.
 
 Se o Windows bloquear o script, rode no PowerShell: `powershell -ExecutionPolicy Bypass -File Instalar.ps1`.
 

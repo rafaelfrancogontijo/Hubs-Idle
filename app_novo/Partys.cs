@@ -31,7 +31,7 @@ namespace HunteraHub
             if (lista.Count == 0)
             {
                 lista.Add(new PartyHub { id = "principal", nome = "Party 1", bot = "principal", contas = new List<string> { "EK", "RP", "ED", "MS" }.Where(existentes.Contains).ToList() });
-                lista.Add(new PartyHub { id = "secundaria", nome = "Party 2", bot = "farm", contas = new List<string> { "FARM" }.Where(existentes.Contains).ToList() });
+                if (existentes.Contains("FARM")) lista.Add(new PartyHub { id = "secundaria", nome = "Party 2", bot = "farm", contas = new List<string> { "FARM" }.Where(existentes.Contains).ToList() });
             }
             // conta nova (ou que sumiu): a nova vai para a primeira party; a que não existe mais sai
             foreach (var p in lista) p.contas.RemoveAll(c => !existentes.Contains(c));
@@ -47,9 +47,22 @@ namespace HunteraHub
         {
             int n = lista.Count + 1;
             while (lista.Any(p => p.nome == "Party " + n)) n++;
-            var nova = new PartyHub { id = "p" + DateTime.Now.Ticks, nome = "Party " + n, bot = "" };
+            // excluiu a da FARM e criou outra: ela volta a ter o bot da FARM
+            bool farmSemBot = lista.All(p => p.bot != "farm") && lista.Any(p => p.contas.Contains("FARM"));
+            var nova = new PartyHub { id = "p" + DateTime.Now.Ticks, nome = "Party " + n, bot = farmSemBot ? "farm" : "" };
             lista.Add(nova);
             return nova;
+        }
+
+        // a principal nunca sai; as contas que sobrarem na excluída passam para ela
+        public bool Excluir(PartyHub p)
+        {
+            if (lista.Count < 2 || p.bot == "principal") return false;
+            lista.Remove(p);
+            var destino = lista.FirstOrDefault(x => x.bot == "principal") ?? lista[0];
+            destino.contas.AddRange(p.contas);
+            ativa = destino.id;
+            return true;
         }
 
         public void Mover(string conta, PartyHub destino)

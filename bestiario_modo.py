@@ -267,6 +267,8 @@ def escolher(bot) -> str | None:
         if k in estado["concluidas"]:
             continue
         res = conferir(bot.abas, item["local"], item["nivel"], gold_max, bot.log)
+        if not ativo():                                     # desligado durante a leitura
+            return None
         estado["cacadas"][item["local"]] = _resumo(res)
         estado["atual"] = item["local"]
         if res["completa"]:
@@ -299,9 +301,12 @@ def restaurar() -> str | None:
     original = estado.get("original")
     if not original:
         return None
+    atual = estado.get("atual")
     estado["original"] = None
     estado["atual"] = None
     _gravar(ESTADO, estado)
+    if atual and local_do_config() != atual:                # o dono já trocou a caçada à mão: fica a dele
+        return None
     if original != local_do_config() and definir_local(original):
         return original
     return None

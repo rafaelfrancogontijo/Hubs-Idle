@@ -232,7 +232,6 @@ namespace HunteraHub
             cartoes.Add(cartao);
             usos[tela] = new Uso();
             cartao.Click += delegate { Mostrar(telas.IndexOf(tela)); };
-            cartao.MouseUp += delegate(object s, MouseEventArgs e) { if (e.Button == MouseButtons.Right) MenuMoverParty(conta); };
             var menu = new ContextMenuStrip();
             menu.Items.Add("Recarregar", null, delegate { if (!usos[tela].desativada) tela.Reload(); });
             var itemDesativar = new ToolStripMenuItem("Desativar (libera a memória)");
@@ -240,6 +239,13 @@ namespace HunteraHub
             menu.Items.Add(itemDesativar);
             menu.Opening += delegate { itemDesativar.Text = usos[tela].desativada ? "Ativar" : "Desativar (libera a memória)"; };
             menu.Items.Add("Tirar da lista", null, delegate { Tirar(tela); });
+            if (Grupo(conta) == "HUNTERA")
+            {
+                var mover = new ToolStripMenuItem("Mover para a party");
+                mover.DropDownItems.Add("-");              // sem um item o submenu não abre
+                mover.DropDownOpening += delegate { MontarMoverParty(mover, conta); };
+                menu.Items.Add(mover);
+            }
             cartao.ContextMenuStrip = menu;
             palco.Controls.Add(tela);
             Organizar();
@@ -247,7 +253,7 @@ namespace HunteraHub
 
         void NovaConta()
         {
-            using (var janela = new NovaContaDialog())
+            using (var janela = new NovaContaDialog(config.contas.Select(x => x.nome)))
             {
                 if (janela.ShowDialog(this) != DialogResult.OK) return;
                 foreach (var c in config.contas)
@@ -262,6 +268,8 @@ namespace HunteraHub
                 nova.cor = "#6fb7e8";
                 config.contas.Add(nova);
                 config.Salvar(arquivoContas);
+                if (Grupo(nova) == "HUNTERA") { var destino = partys.lista.FirstOrDefault(p => p.bot == (nova.nome == "FARM" ? "farm" : "principal")) ?? partys.Ativa;
+                    partys.Mover(nova.nome, destino); partys.Salvar(); }      // senão ela nascia escondida
                 if (grade != null) AlternarGrade();
                 Incluir(nova);
                 telas[telas.Count - 1].Source = new Uri(nova.url);
@@ -299,7 +307,14 @@ namespace HunteraHub
             int i = telas.IndexOf(tela);
             if (i < 0 || telas.Count == 1) return;
             var pergunta = "Tirar " + config.contas[i].nome + " da lista? O login fica guardado: adicionar com o mesmo nome traz de volta.";
+            if (Ligado && Grupo(config.contas[i]) == "HUNTERA") pergunta += "\n\nO bot está ligado: desligue e ligue de novo depois, para ele seguir sem essa conta.";
             if (MessageBox.Show(pergunta, "Hubs Idle", MessageBoxButtons.YesNo) != DialogResult.Yes) return;
+            RemoverConta(i);
+        }
+
+        void RemoverConta(int i)
+        {
+            var tela = telas[i];
             if (grade != null) AlternarGrade();
             listaContas.Controls.Remove(cartoes[i]);
             palco.Controls.Remove(tela);
@@ -307,6 +322,8 @@ namespace HunteraHub
             tela.Dispose();
             telas.RemoveAt(i);
             cartoes.RemoveAt(i);
+            foreach (var p in partys.lista) p.contas.Remove(config.contas[i].nome);
+            partys.Salvar();
             config.contas.RemoveAt(i);
             config.Salvar(arquivoContas);
             atual = 0;
@@ -428,12 +445,13 @@ namespace HunteraHub
             seletorParty.BackColor = Cor("#1c2540");
             seletorParty.ForeColor = Ouro;
             seletorParty.Font = new Font("Segoe UI", 9.5F, FontStyle.Bold);
-            seletorParty.Width = 160;
+            seletorParty.Width = 120;
             seletorParty.Margin = new Padding(0, 3, 5, 4);
             linhaParty.Controls.Add(seletorParty);
             Dica(seletorParty, "Escolhe qual party você controla: o bot, as contas e a grade abaixo passam a ser dela.");
             Dica(Botao("✎", 34, linhaParty, delegate { RenomearParty(); }), "Muda o nome desta party.");
             Dica(Botao("+", 34, linhaParty, delegate { NovaParty(); }), "Cria uma party nova (vazia). Depois clique com o botão direito numa conta para movê-la para a party.");
+            Dica(Botao("✕", 34, linhaParty, delegate { ExcluirParty(); }), "Exclui a party escolhida (a principal fica). Dá para tirar da lateral as contas dela junto.");
             ReabastecerSeletor();
             seletorParty.SelectedIndexChanged += delegate { if (!montandoSeletor) TrocarParty(((PartyHub)partyDoIndice(seletorParty.SelectedIndex)).id); };
             botaoLigar = Botao("▶  Ligar bot", 246, sec, delegate { LigarSel(); });
@@ -535,6 +553,7 @@ namespace HunteraHub
             botaoSom = Botao("Som: não", 72, ferramentas, delegate { AlternarSom(); });
             Dica(botaoSom, "Liga ou desliga o som das telas.");
             Dica(Botao("+  Adicionar conta ou outro jogo", 246, sec, delegate { NovaConta(); }), "Abre uma nova conta ou outro jogo no Hub.");
+            Dica(Botao("−  Tirar a conta selecionada", 246, sec, delegate { if (atual >= 0 && atual < telas.Count) Tirar(telas[atual]); }), "Tira da lista a conta que está na tela. O login fica guardado: adicionar com o mesmo nome traz de volta.");
 
             sec = Bloco("DESEMPENHO", "desempenho");
             var economizar = Fila(sec);
@@ -809,11 +828,46 @@ namespace HunteraHub
             AplicarEstadoDaParty();
         }
 
-        void MenuMoverParty(Conta conta)
+        void ExcluirParty()
         {
-            if (Grupo(conta) != "HUNTERA") return;
-            var m = new ContextMenuStrip();
-            m.Items.Add("Mover " + conta.nome + " para:").Enabled = false;
+            var p = partys.Ativa;
+            if (partys.lista.Count < 2 || p.bot == "principal")
+            {
+                MessageBox.Show(this, "A party principal não pode ser excluída. Escolha a outra party na lista e clique no ✕.", "Hubs Idle");
+                return;
+            }
+            if (p.bot == "farm") { AdotarFarm(); if (FarmLigado) { MessageBox.Show(this, "O bot desta party está ligado: desligue antes de excluir.", "Hubs Idle"); return; } }
+            var tirar = false;
+            if (p.contas.Count == 0)
+            {
+                if (MessageBox.Show(this, "Excluir a " + p.nome + "?", "Hubs Idle", MessageBoxButtons.YesNo) != DialogResult.Yes) return;
+            }
+            else
+            {
+                var r = MessageBox.Show(this, "Excluir a " + p.nome + "?\n\nSim: tira também da lateral as contas dela (" + string.Join(", ", p.contas) +
+                    "). O login fica guardado.\nNão: as contas passam para a party principal.", "Hubs Idle", MessageBoxButtons.YesNoCancel);
+                if (r == DialogResult.Cancel) return;
+                tirar = r == DialogResult.Yes;
+            }
+            if (tirar)
+                foreach (var nome in p.contas.ToArray())
+                {
+                    int i = config.contas.FindIndex(c => c.nome == nome);
+                    p.contas.Remove(nome);
+                    if (i >= 0 && telas.Count > 1) RemoverConta(i);
+                }
+            partys.Excluir(p);
+            partys.Salvar();
+            if (grade != null) AlternarGrade();
+            ReabastecerSeletor();
+            Organizar();
+            Mostrar(Math.Max(0, Enumerable.Range(0, config.contas.Count).FirstOrDefault(i => Grupo(config.contas[i]) == "HUNTERA" && NaParty(i))));
+            AplicarEstadoDaParty();
+        }
+
+        void MontarMoverParty(ToolStripMenuItem m, Conta conta)
+        {
+            m.DropDownItems.Clear();
             foreach (var p in partys.lista)
             {
                 var destino = p;
@@ -829,9 +883,8 @@ namespace HunteraHub
                         Mostrar(primeira);
                     }
                 };
-                m.Items.Add(item);
+                m.DropDownItems.Add(item);
             }
-            m.Show(Cursor.Position);
         }
 
         void AdotarFarm()

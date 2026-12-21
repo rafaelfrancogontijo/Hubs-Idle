@@ -209,6 +209,36 @@ class Hunt:
         ok = lider.esperar(TEM_AMIGO % json.dumps(nome), timeout=4.0, intervalo=0.2)
         self.log(f"amigos: adicionei {nome}" if ok else f"AVISO: amigos: não consegui adicionar {nome}")
 
+    def vagas_do_hub(self):
+        """Funções que têm conta no Hub agora (None fora do Hub)."""
+        try:
+            dados = json.loads((AQUI / "app_novo" / "contas.json").read_text(encoding="utf-8-sig"))
+            nomes = {c["nome"] for c in dados["contas"] if "huntera.com.br" in c["url"]}
+        except (OSError, ValueError, KeyError, TypeError):
+            return None
+        return [c for c in TODOS if c in nomes]
+
+    def acompanhar_contas(self):
+        """O dono tirou ou criou uma conta no Hub: o time muda sem desligar o bot."""
+        vagas = self.vagas_do_hub()
+        if not vagas or not getattr(self, "time_do_bot", None):
+            return
+        atual = list(CHARS)
+        saiu = [c for c in atual if c not in vagas]
+        novas = [c for c in vagas if c not in atual]
+        if not saiu and (not novas or time.time() - getattr(self, "olhei_contas", 0) < 60):
+            return                                  # conta nova ainda sem login: olho de novo em 1 min
+        self.olhei_contas = time.time()
+        abas = contas()
+        equipe = [c for c in vagas if c in abas]
+        if not equipe or equipe == atual or any(c in vagas and c not in abas for c in atual):
+            return                                  # quem já era do time e sumiu por um instante: espero voltar
+        self.abas = abas
+        self.time_do_bot = equipe
+        CHARS[:] = equipe
+        self.estava_cacando = False
+        self.log(f"contas mudaram no Hub: time agora é {', '.join(equipe)}")
+
     def estados(self):
         return juntos(CHARS, lambda c: self.abas[c].js(ESTADO))
 
@@ -271,6 +301,9 @@ class Hunt:
         lider = self.abas[chefe]
         fechar_janelas(lider)
         for c in self.seguidores():
+            topo = self.abas[c].js("(document.querySelector('.header-character-name')?.textContent || '').trim()")
+            if isinstance(topo, str) and topo:
+                NOMES[c] = topo
             nome = NOMES[c]
             self.adicionar_amigo(lider, nome)
             self.log(f"{chefe}: {nome}: {lider.js(CONVIDAR % json.dumps(nome))}")
@@ -1010,6 +1043,7 @@ class Hunt:
 
     def passo(self):
         """Uma olhada nos quatro e a ação correspondente. Devolve quantos segundos esperar."""
+        self.acompanhar_contas()
         troca = AQUI / "conhecimento" / "trocar.flag"          # o dono trocou a caçada no aplicativo
         if troca.exists():
             self.cfg = carregar_config()
@@ -1151,6 +1185,8 @@ class Hunt:
         import revisao                     # a cada 10 dias, com todos na cidade: o jogo pode ter mudado
         if revisao.vencida():
             self.tentar("revisão do banco", revisao.rodar, self)
+        import bestiario_modo
+        plano_antes = bestiario_modo.versao_do_plano()
         self.tentar("modo bestiário", self.bestiario_na_cidade)
         if not checklist_motor.executar_checklist_pre_cacada(self).ok:
             self.falhas_checklist = getattr(self, "falhas_checklist", 0) + 1
@@ -1163,6 +1199,10 @@ class Hunt:
         self.falhas_checklist = 0
         if self.pedido_de_treino():              # o dono clicou durante o preparo: não entra na caçada
             return 300
+        # o preparo leva minutos: se o dono trocou a caçada ou mexeu no modo bestiário nesse meio, começa de novo
+        if (AQUI / "conhecimento" / "trocar.flag").exists() or bestiario_modo.versao_do_plano() != plano_antes:
+            self.log("a caçada mudou durante o preparo: não entro na antiga")
+            return 5
         local = self.cfg["hunt"]["local"]
         nivel = self.iniciar_cacada(local, self.cfg["hunt"]["dificuldade"].capitalize())
         if nivel:
