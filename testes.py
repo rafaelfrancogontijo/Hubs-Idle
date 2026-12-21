@@ -8,6 +8,7 @@ from unittest import mock
 
 import arquivo_seguro
 import bestiario_modo
+import perfil
 import bosses
 import explorar
 import hunt
@@ -949,6 +950,26 @@ class BotDaFarm(unittest.TestCase):
         _, ini = self.passo(b)
         ini.assert_not_called()
         b.treinar.assert_not_called()                  # já está treinando: só espera
+
+
+class SeguirOKnight(unittest.TestCase):
+    def test_segue_o_nome_do_knight_de_quem_usa(self):
+        bot = hunt.Hunt(lambda linha: None)
+        bot.abas = {c: mock.Mock(**{"js.return_value": ""}) for c in ("EK", "ED")}
+        bot.tentar = lambda *a: None
+        with mock.patch.object(hunt, "CHARS", ["EK", "ED"]), mock.patch.dict(hunt.NOMES, {"EK": "Fayre Knight"}):
+            bot.alvos()
+        self.assertIn('"Fayre Knight"', bot.abas["ED"].js.call_args[0][0])
+        self.assertIn('"Mais pr', bot.abas["EK"].js.call_args[0][0])
+
+
+class ListaDeCacadas(unittest.TestCase):
+    def test_cartao_sem_figura_usa_a_do_monstro(self):
+        jogo = {"A": {"monstros": ["Rat"], "figura": "curta"}, "B": {"monstros": ["Desconhecido"], "figura": ""}}
+        lista, fichas = perfil.dados_da_lista(jogo, {"Rat": {"figura": "F" * 900, "vida": 1}})
+        self.assertEqual(lista["A"]["figura"], "F" * 900)
+        self.assertEqual(lista["B"]["figura"], "")
+        self.assertEqual(list(fichas), ["Rat"])
 
 
 if __name__ == "__main__":

@@ -68,7 +68,8 @@ def catalogo(atualizar=False):
     from retirar import fechar_janelas
     ek = janela_de_cacadas()
     # o jogo só desenha a figura do cartão que está na tela: rola um por um e espera o desenho
-    ek.js(r"""(async () => { const pausa = ms => new Promise(r => setTimeout(r, ms));
+    ek.js(r"""(async () => { if (document.visibilityState !== 'visible') return;   // tela escondida não desenha e o relógio anda a 1 por segundo
+      const pausa = ms => new Promise(r => setTimeout(r, ms));
       const pintado = c => { const d = c.getContext('2d')?.getImageData(0, 0, c.width, c.height).data; for (let i = 3; d && i < d.length; i += 4) if (d[i]) return true; return false; };
       for (const e of document.querySelectorAll('button.hunt-catalog-card')) { const c = e.querySelector('canvas'); if (!c || pintado(c)) continue;
         e.scrollIntoView({block: 'center'}); for (let i = 0; i < 20 && !pintado(c); i++) await pausa(50); } })()""")
@@ -79,9 +80,36 @@ def catalogo(atualizar=False):
       recorde: [...e.querySelectorAll('.hunt-catalog-card-best')].map(b => [...b.children].map(x => x.textContent.trim()).join(' ')).join('  |  ')}))""") or []
     fechar_janelas(ek)
     lido = {c["nome"]: {k: c[k] for k in ("monstros", "ordem", "figura", "recorde")} for c in cartoes if c.get("nome") and c.get("monstros")}
-    if lido:
-        gravar(CATALOGO, lido)
-    return lido or guardado
+    if not lido:
+        return guardado
+    # a janela do jogo às vezes vem filtrada (já gravou só 10 das 111): o que já era conhecido não some
+    for nome, velho in guardado.items():
+        if nome not in lido:
+            lido[nome] = velho
+        elif sem_figura(lido[nome]["figura"]):
+            lido[nome]["figura"] = velho.get("figura", "")
+    gravar(CATALOGO, lido)
+    return lido
+
+
+def sem_figura(figura):
+    """Cartão que o jogo ainda não desenhou vira um PNG transparente, bem pequeno."""
+    return len(figura or "") < 800
+
+
+def catalogo_velho():
+    """Vale ler o jogo de novo: nunca li, li só um pedaço, ou faz mais de um dia (recordes mudam)."""
+    return len(ler(CATALOGO, {})) < 50 or time.time() - CATALOGO.stat().st_mtime > 86400
+
+
+def dados_da_lista(jogo, fichas):
+    """Figura de quem não tem (a do 1º monstro) e as fichas já lidas, para a janela mostrar sem esperar o jogo."""
+    usadas = {m: {"nome": m, **fichas[m]} for i in jogo.values() for m in i["monstros"] if m in fichas}
+    for nome, info in jogo.items():
+        primeira = next((usadas[m] for m in info["monstros"] if m in usadas), None)
+        if sem_figura(info.get("figura")) and primeira:
+            jogo[nome] = {**info, "figura": primeira.get("figura", "")}
+    return jogo, usadas
 
 
 def do_catalogo(local):
@@ -378,14 +406,15 @@ def main(args):
         print("Perfil salvo:", resto[0])
     elif comando == "lista":                                   # usado pelo botão do aplicativo
         atual = ler(AQUI / "config.json", {}).get("hunt", {}).get("local", "")
-        jogo = catalogo(atualizar=True)
+        jogo = catalogo(atualizar=catalogo_velho())
         est = estimativas_completas(salvar_banco=True)
+        jogo, fichas = dados_da_lista(jogo, ler(FICHAS, {}))
         cacadas = [{"nome": n, **i, "xp": round(est.get(n, {}).get("xp", 0)),
                     "saldo": round(est.get(n, {}).get("saldo", 0)),
                     "risco": est.get(n, {}).get("risco", False),
                     "coerencia": est.get(n, {}).get("coerencia")}
                    for n, i in sorted(jogo.items(), key=lambda x: x[1]["ordem"])]
-        print(json.dumps({"atual": atual, "cacadas": cacadas}, ensure_ascii=False))
+        print(json.dumps({"atual": atual, "cacadas": cacadas, "fichas": fichas}, ensure_ascii=False))
     elif comando in ("mostrar", "aplicar") and resto:          # idem; código de saída 1 = não pode
         ok, saida = (mostrar if comando == "mostrar" else aplicar)(resto[0])
         print(json.dumps(saida, ensure_ascii=False) if comando == "mostrar" else saida)

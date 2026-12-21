@@ -14,7 +14,7 @@ namespace HunteraHub
 
         class Hunt
         {
-            public string nome, monstros, recorde; public int ordem; public Image figura; public double xp; public double saldo; public bool risco;
+            public string nome, monstros, recorde; public int ordem; public Image figura; public double xp; public double saldo; public bool risco; public string[] nomes;
 
             public string Estimativa()
             {
@@ -38,6 +38,7 @@ namespace HunteraHub
         readonly string raiz;
         readonly List<Hunt> todas = new List<Hunt>();
         readonly Dictionary<string, Tuple<bool, Dictionary<string, object>>> lidas = new Dictionary<string, Tuple<bool, Dictionary<string, object>>>();
+        Dictionary<string, object> fichas = new Dictionary<string, object>();   // monstros já lidos antes: aparecem na hora
         TextBox procurar, proposta;
         ComboBox ordem;
         ListaSuave lista;
@@ -109,8 +110,10 @@ namespace HunteraHub
                 DrawMode = DrawMode.OwnerDrawFixed, ItemHeight = 78, IntegralHeight = false };
             contagemLista = new Label { Dock = DockStyle.Bottom, Height = 22, ForeColor = Fraco, Text = "", TextAlign = ContentAlignment.MiddleLeft, UseMnemonic = false };
             var filtros = new Panel { Dock = DockStyle.Top, Height = 98, BackColor = Visual.Painel };
-            filtros.Controls.Add(Secao("PROCURAR  ·  nome da caçada ou do monstro"));
-            filtros.Controls[0].Location = new Point(0, 0); filtros.Controls[0].Size = new Size(370, 20);
+            var rotuloBusca = Secao("PROCURAR  ·  nome, número ou monstro");
+            rotuloBusca.Dock = DockStyle.None;      // preenchendo o painel ele escondia a busca e a ordem
+            rotuloBusca.Location = new Point(0, 0); rotuloBusca.Size = new Size(370, 20);
+            filtros.Controls.Add(rotuloBusca);
             procurar = new TextBox { Location = new Point(0, 24), Width = 374, Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right,
                 BackColor = Campo, ForeColor = Texto, BorderStyle = BorderStyle.FixedSingle, Font = Visual.F(10f, FontStyle.Regular) };
             ordem = new ComboBox { Location = new Point(0, 62), Size = new Size(374, 24), Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right,
@@ -122,7 +125,7 @@ namespace HunteraHub
             esq.Controls.Add(contagemLista);
             esq.Controls.Add(filtros);
             Controls.Add(esq);
-            HandleCreated += delegate { SendMessage(procurar.Handle, 0x1501, (IntPtr)1, "ex.: Dragon, Rotworm, Demon..."); };
+            HandleCreated += delegate { SendMessage(procurar.Handle, 0x1501, (IntPtr)1, "ex.: Demon, Library ou 83"); };
 
             // barra de baixo: explicação + botões
             var barra = new Panel { Dock = DockStyle.Bottom, Height = 60, BackColor = Visual.Painel };
@@ -148,7 +151,7 @@ namespace HunteraHub
             dicas.SetToolTip(ver, "Lê no jogo a vida, o XP e as resistências dos monstros desta caçada (alguns segundos)");
             dicas.SetToolTip(aplicar, "Troca a caçada dos quatro personagens para a que está na tela (pede confirmação)");
             dicas.SetToolTip(fechar, "Fecha sem mudar nada (Esc)");
-            dicas.SetToolTip(procurar, "Digite parte do nome da caçada ou de um monstro");
+            dicas.SetToolTip(procurar, "Digite parte do nome da caçada ou de um monstro, ou o número dela");
             dicas.SetToolTip(ordem, "XP/h e saldo/h são estimativas por personagem, sem bônus");
             ver.Enabled = false; aplicar.Enabled = false;
             monstros.SizeChanged += delegate { AjustarCartoes(); };
@@ -174,7 +177,7 @@ namespace HunteraHub
 
         void AjustarCartoes()
         {
-            int largura = Math.Max(200, monstros.ClientSize.Width - monstros.Padding.Left - 6);
+            int largura = Math.Max(200, monstros.Width - monstros.Padding.Left - SystemInformation.VerticalScrollBarWidth - 6);   // sem barra de rolar de lado
             foreach (Control c in monstros.Controls) c.Width = largura;
         }
 
@@ -292,7 +295,9 @@ namespace HunteraHub
                 todas.Add(new Hunt { nome = (string)c["nome"], ordem = Convert.ToInt32(c["ordem"]), figura = Figura(c["figura"]),
                     recorde = Campos(c, "recorde"), xp = c.ContainsKey("xp") && c["xp"] != null ? Convert.ToDouble(c["xp"]) : 0,
                     saldo = c.ContainsKey("saldo") && c["saldo"] != null ? Convert.ToDouble(c["saldo"]) : 0,
-                    risco = c.ContainsKey("risco") && c["risco"] != null && Convert.ToBoolean(c["risco"]), monstros = string.Join(", ", ((object[])c["monstros"]).Cast<string>()) });
+                    risco = c.ContainsKey("risco") && c["risco"] != null && Convert.ToBoolean(c["risco"]), monstros = string.Join(", ", ((object[])c["monstros"]).Cast<string>()),
+                    nomes = ((object[])c["monstros"]).Cast<string>().ToArray() });
+            if (dados.ContainsKey("fichas")) fichas = (Dictionary<string, object>)dados["fichas"];
             Filtrar();
             var achada = todas.FirstOrDefault(h => h.nome == atual);
             if (achada != null) { lista.SelectedItem = achada; lista.TopIndex = Math.Max(0, lista.SelectedIndex - 3); }
@@ -307,7 +312,7 @@ namespace HunteraHub
             if (ordem.SelectedIndex == 1) fonte = todas.OrderByDescending(x => x.xp);
             else if (ordem.SelectedIndex == 2) fonte = todas.OrderByDescending(x => x.saldo);
             foreach (var h in fonte)
-                if (t.Length == 0 || h.nome.ToLowerInvariant().Contains(t) || h.monstros.ToLowerInvariant().Contains(t)) lista.Items.Add(h);
+                if (t.Length == 0 || h.ordem.ToString() == t.TrimStart('0') || h.nome.ToLowerInvariant().Contains(t) || h.monstros.ToLowerInvariant().Contains(t)) lista.Items.Add(h);
             lista.EndUpdate();
             contagemLista.Text = lista.Items.Count == 0 ? (todas.Count == 0 ? "" : "Nenhuma caçada com esse filtro. Limpe a busca.")
                 : (lista.Items.Count == todas.Count ? todas.Count + " caçadas" : lista.Items.Count + " de " + todas.Count + " caçadas");
@@ -322,10 +327,10 @@ namespace HunteraHub
             if (lidas.ContainsKey(h.nome)) { Mostrar(h); return; }
             titulo.Text = h.ordem + ".  " + h.nome;
             resumo.Text = h.monstros + (h.recorde.Length > 0 ? "\nSeu recorde: " + h.recorde : "");
-            monstros.Controls.Clear();
+            MostrarMonstros(h.nomes.Where(fichas.ContainsKey).Select(n => (Dictionary<string, object>)fichas[n]));
             cabecalho.Atualizar(cabecalho.Titulo, cabecalho.Sub, "Atual: " + atual, Ouro);
-            proposta.Text = "Clique em \"Ver detalhes\" (ou dê duplo clique na caçada) para ler a vida, o XP e as resistências dos monstros " +
-                "e ver o que o bot usaria.\r\n\r\nO XP/h estimado é por personagem e sem bônus, como o recorde do jogo. É uma conta aproximada: não prevê morte e não calcula lucro.\r\n\r\nNada muda até você clicar em \"Aplicar\".\r\n\r\nO número na lista vai das primeiras caçadas do jogo (1) às últimas (" + todas.Count + ").";
+            proposta.Text = "Clique em \"Ver detalhes\" (ou dê duplo clique na caçada) para ver o que o bot usaria " +
+                "e para ler no jogo os monstros que ainda não apareceram aqui.\r\n\r\nO XP/h estimado é por personagem e sem bônus, como o recorde do jogo. É uma conta aproximada: não prevê morte e não calcula lucro.\r\n\r\nNada muda até você clicar em \"Aplicar\".\r\n\r\nO número na lista vai das primeiras caçadas do jogo (1) às últimas (" + todas.Count + ").";
         }
 
         async void Ver()
@@ -350,15 +355,20 @@ namespace HunteraHub
             titulo.Text = h.ordem + ".  " + h.nome;
             var recorde = Campos(dados, "recorde");
             resumo.Text = Campos(dados, "descricao") + (recorde.Length > 0 ? "\nSeu recorde: " + recorde : "");
-            monstros.SuspendLayout();
-            monstros.Controls.Clear();
-            foreach (Dictionary<string, object> m in (object[])dados["monstros"]) monstros.Controls.Add(CartaoDeMonstro(m));
-            AjustarCartoes();
-            monstros.ResumeLayout();
+            MostrarMonstros(((object[])dados["monstros"]).Cast<Dictionary<string, object>>());
             proposta.Text = Campos(dados, "texto").Replace("\n", "\r\n");
             // só dá para aplicar o que está na tela e passou na conferência
             mostrada = lida.Item1 ? h.nome : "";
             aplicar.Enabled = mostrada == h.nome;
+        }
+
+        void MostrarMonstros(IEnumerable<Dictionary<string, object>> quais)
+        {
+            monstros.SuspendLayout();
+            monstros.Controls.Clear();
+            foreach (var m in quais) monstros.Controls.Add(CartaoDeMonstro(m));
+            AjustarCartoes();
+            monstros.ResumeLayout();
         }
 
         Panel CartaoDeMonstro(Dictionary<string, object> m)
