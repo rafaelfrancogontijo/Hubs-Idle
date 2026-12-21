@@ -75,7 +75,7 @@ def executar_checklist_pre_cacada(
         itens.append(ChecklistItem("cidade", "PARTY", False, "falha em preparar() (bless/itens/party)"))
         falhas.append("preparação de cidade falhou")
         return ChecklistResultado(ok=False, itens=itens, falhas=falhas)
-    itens.append(ChecklistItem("cidade", "PARTY", True, "4/4 bless, suprimentos, imbuements base e party ok"))
+    itens.append(ChecklistItem("cidade", "PARTY", True, "bless, suprimentos, imbuements base e party ok"))
 
     if not bot.conferir_equipamento():
         itens.append(ChecklistItem("equipamento", "PARTY", False, "arma, imbuement ou conjunto incompleto"))
@@ -91,7 +91,7 @@ def executar_checklist_pre_cacada(
 
     bot.log(
         f"checklist pré-caçada OK ({bot.cfg.get('hunt', {}).get('local', '?')}): "
-        "4/4 bless, suprimentos, armas, imbuements, Utamo e party"
+        "bless, suprimentos, armas, imbuements, Utamo e party"
     )
     return ChecklistResultado(ok=True, itens=itens, falhas=falhas)
 

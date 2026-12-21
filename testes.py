@@ -8,6 +8,7 @@ from unittest import mock
 
 import arquivo_seguro
 import bosses
+import explorar
 import hunt
 import imbuir
 import morte
@@ -398,6 +399,58 @@ class Obstaculos(unittest.TestCase):
     def test_lista_nao_tem_botao_que_gasta_ou_apaga(self):
         for proibido in ("Comprar", "Vender", "Apagar", "Confirmar", "Imbuir", "Entrar", "Levantar juntos"):
             self.assertNotIn(proibido, obstaculos.ORDEM)
+
+
+class NomesDosPersonagens(unittest.TestCase):
+    def aba(self, vaga, topo):
+        pagina = mock.Mock()
+        pagina.js.side_effect = lambda js: ("" if "innerText" in js else vaga if "getItem('hub_conta')" in js
+                                            else topo if "header-character-name" in js else None)
+        return pagina
+
+    def test_le_o_nome_de_cada_conta_do_hub_e_ignora_a_farm(self):
+        abas = {"a": self.aba("EK", "Fayre Knight"), "b": self.aba("FARM", "Outro")}
+        with mock.patch.dict(explorar.CHARS), \
+                mock.patch.object(explorar, "listar_paginas", lambda: [{"webSocketDebuggerUrl": u} for u in abas]), \
+                mock.patch.object(explorar, "Pagina", lambda url: abas[url]):
+            self.assertEqual(list(explorar.contas(False)), ["EK"])
+            self.assertEqual(explorar.CHARS["EK"], "Fayre Knight")
+            self.assertEqual(hunt.NOMES["EK"], "Fayre Knight")
+
+
+class TimeQueEstiverLogado(unittest.TestCase):
+    def bot(self, logados, **hunt_cfg):
+        bot = hunt.Hunt(lambda linha: None)
+        bot.cfg = {"hunt": {"lider": "EK", **hunt_cfg}}
+        bot.avisos = []
+        bot.log = bot.avisos.append
+        with mock.patch.object(hunt, "contas", lambda: {c: mock.Mock() for c in logados}):
+            bot.conectar()
+        return bot
+
+    def setUp(self):
+        self.addCleanup(hunt.CHARS.__setitem__, slice(None), list(hunt.CHARS))
+
+    def test_usa_so_as_contas_logadas(self):
+        bot = self.bot(["ED", "EK"])
+        self.assertEqual(hunt.CHARS, ["EK", "ED"])
+        self.assertEqual((bot.lider(), bot.seguidores()), ("EK", ["ED"]))
+        self.assertFalse(bot.pode_fazer_bosses())
+
+    def test_sem_ek_outro_lidera_e_sozinho_nao_monta_party(self):
+        bot = self.bot(["MS", "RP"])
+        self.assertEqual(bot.lider(), "MS")
+        bot = self.bot(["ED"])
+        self.assertTrue(bot.formar_party())
+
+    def test_conta_que_some_depois_nao_encolhe_o_time(self):
+        bot = self.bot(["EK", "ED"])
+        with mock.patch.object(hunt, "contas", lambda: {"EK": mock.Mock()}), self.assertRaises(RuntimeError):
+            bot.conectar()
+
+    def test_bosses_so_com_os_quatro_e_a_lista_do_dono(self):
+        self.assertTrue(self.bot(list(hunt.TODOS), preparo_completo=True).pode_fazer_bosses())
+        self.assertFalse(self.bot(list(hunt.TODOS)).pode_fazer_bosses())
 
 
 class TestaJanelaDeRaros(unittest.TestCase):

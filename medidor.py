@@ -9,6 +9,7 @@ Uso: python medidor.py          (mede agora, compara com a leitura anterior e mo
 """
 from __future__ import annotations
 
+from explorar import CHARS as NOMES
 import io
 import json
 import re
@@ -24,7 +25,6 @@ from itens import equipados
 PASTA = Path(__file__).parent / "conhecimento"
 MEDICOES = PASTA / "medicoes.jsonl"
 ULTIMA = PASTA / "medidor_ultima.json"
-NOMES = {"EK": "Personagem EK", "RP": "Personagem RP", "ED": "Personagem ED", "MS": "Personagem MS"}
 CURTOS = {"XP ganha": "xp", "Gold": "gold", "Gasto": "gasto", "Saldo": "saldo", "Inimigos mortos": "mortos",
           "Dano recebido": "recebido"}
 

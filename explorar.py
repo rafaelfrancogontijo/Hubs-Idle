@@ -10,7 +10,11 @@ import time
 from cdp import Pagina, listar_paginas
 from mapear import ELEMENTOS
 
+# nomes de partida; contas() troca pelo nome lido na tela de cada conta do Hub (cada pessoa tem os seus)
 CHARS = {"EK": "Personagem EK", "RP": "Personagem RP", "ED": "Personagem ED", "MS": "Personagem MS"}
+TODOS = ("EK", "RP", "ED", "MS")
+TIME = list(TODOS)          # funções em uso: hunt.conectar() deixa só as contas logadas
+TEM_JOGAR = r"""[...document.querySelectorAll('button')].some(e => /^jogar$/i.test(e.innerText.trim()) && e.getBoundingClientRect().width)"""
 
 CLICAR = r"""
 ((alvo, seletor) => {
@@ -40,11 +44,22 @@ def contas(acordado=True):
         p = Pagina(alvo["webSocketDebuggerUrl"])
         texto = p.js("document.body.innerText") or ""
         donos = [c for c, nome in CHARS.items() if nome in texto]
+        # O Hub marca em cada tela o nome da conta (EK, RP, ED, MS, FARM): vale mais que o nome do personagem.
+        vaga = p.js("sessionStorage.getItem('hub_conta')")
+        if vaga and vaga not in CHARS:          # FARM e outras contas: o bot principal não toca
+            p.fechar()
+            continue
         # Em grupo, a tela de um char mostra os outros: o dono fica guardado na própria aba.
         # O cabeçalho diz de quem é a tela; a memória da aba cobre os momentos sem cabeçalho.
         topo = (p.js("document.querySelector('.header-character-name')?.textContent") or "").strip()
-        dono = next((c for c, nome in CHARS.items() if nome == topo), None) \
+        dono = vaga or next((c for c, nome in CHARS.items() if nome == topo), None) \
             or p.js("sessionStorage.getItem('bot_char')") or (donos[0] if len(donos) == 1 else None)
+        # tela de login não conta: a conta só entra no time se está no jogo, já esteve, ou está na escolha de personagem
+        if vaga and not topo and not p.js("sessionStorage.getItem('bot_char')") and not p.js(TEM_JOGAR):
+            p.fechar()
+            continue
+        if vaga and topo:
+            CHARS[vaga] = topo                  # no mesmo dicionário: quem importou CHARS enxerga o nome novo
         if dono:
             p.js("sessionStorage.setItem('bot_char', %s)" % json.dumps(dono))
             achadas[dono] = p

@@ -7,6 +7,7 @@ Uso: python checagem.py
 """
 from __future__ import annotations
 
+from explorar import CHARS as NOMES
 import json
 import re
 import time
@@ -22,7 +23,6 @@ AQUI = Path(__file__).parent
 ARMAS = AQUI / "conhecimento" / "armas.json"            # {"nome da arma": "Elemento"}: só o que foi confirmado
 ULTIMA = AQUI / "conhecimento" / "checagem.json"
 FRACO = 70                                              # abaixo disto o monstro resiste: golpe desperdiçado
-NOMES = {"Personagem EK": "EK", "Personagem RP": "RP", "Personagem ED": "ED", "Personagem MS": "MS"}
 ELEMENTO = {n: e for tabela in (bosses.MAGIAS, bosses.FILLER) for lista in tabela.values() for n, _, e in lista}
 ELEMENTO.update({"Avalanche Rune": "Gelo", "Great Fireball Rune": "Fogo", "Stone Shower Rune": "Terra",
                  "Thunderstorm Rune": "Energia", "Energy Strike": "Energia", "Flame Strike": "Fogo",
@@ -104,7 +104,7 @@ def conferir(b: Any) -> None:
     except (OSError, ValueError):
         elementos = {}
     rp = b.abas["RP"]
-    usados = {c: golpes(rp, nome) for nome, c in NOMES.items() if c != "EK"}
+    usados = {c: golpes(rp, nome) for c, nome in NOMES.items() if c != "EK"}
     rp.js(CLICAR % "'‹'")
     rp.js(CLICAR % "'SESSÃO'")
     armas = {c: next((i["nome"].lower() for i in bosses.equipados(b.abas[c])

@@ -38,8 +38,9 @@
  ],
  "_leia": "minimo = quanto precisa ter; se faltar, comprar ate completar esse total.",
  "hunt": {
+    "preparo_completo": false,
   "_leia": "Hunt = o ciclo completo (preparar, grupo, caçar, despachar, repetir). Itens e imbuements valem sempre, até o dono mudar.",
-  "local": "Warzone 3",
+  "local": "Grounds of Damnation",
   "risco_hitkill": true,
   "dificuldade": "maxima",
   "lider": "EK",

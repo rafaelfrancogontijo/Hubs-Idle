@@ -71,13 +71,21 @@ namespace HunteraHub
             catch { }
         }
 
+        readonly List<DateTime> religadas = new List<DateTime>();
+
         public void VigiarBot()
         {
             if (botEstavaLigado && !Ligado && !paradaPedida)
             {
-                string msg = "O bot parou sozinho. Os personagens podem estar sem ninguém olhando.";
+                // Queda (dono, 21/12: o Windows fechou o bot travado e o grupo ficou sem despachar). Saída normal apaga o bot.pid.
+                bool caiu = File.Exists(Path.Combine(raiz, "conhecimento", "bot.pid"));
+                religadas.RemoveAll(q => (DateTime.Now - q).TotalHours >= 1);
+                bool religar = caiu && religadas.Count < 3;          // no máximo 3 por hora: defeito fixo não fica em laço
+                string msg = religar ? "O bot caiu; liguei de novo."
+                                     : "O bot parou sozinho. Os personagens podem estar sem ninguém olhando.";
                 Avisar("Bot caiu", msg);
                 Anotar("AVISO: " + msg);
+                if (religar) { religadas.Add(DateTime.Now); BeginInvoke((Action)Ligar); }
             }
 
             botEstavaLigado = Ligado;

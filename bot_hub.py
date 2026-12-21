@@ -37,6 +37,7 @@ def main() -> None:
     bot = Hunt(lambda linha: None)                       # o Hub lê o hunt.log
     threading.Thread(target=vigiar_parada, args=(bot,), daemon=True).start()
     bot.rodar()                                          # ele mesmo tenta de novo se não conseguir ligar
+    PID.unlink(missing_ok=True)                          # saída normal; se o arquivo sobrar, o bot caiu e o Hub religa
 
 
 if __name__ == "__main__":

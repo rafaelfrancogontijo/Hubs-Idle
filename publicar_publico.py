@@ -27,6 +27,7 @@ FORA |= {"ia.py", "ia_local.py", "especialista.py", "motor/planejador_ia.py", "a
 FORA_PASTAS = ("conhecimento/revisoes", "banco", "docs", "simulador", ".mypy_cache")
 FORA_CONHECIMENTO = {"conjuntos.json"}
 TROCAS = [
+    (r'"preparo_completo": false', '"preparo_completo": false'),      # armas, compras e imbuements são do dono
     (r"Personagem EK", "Personagem EK"), (r"Personagem ED", "Personagem ED"), (r"Personagem MS", "Personagem MS"), (r"Personagem MS", "Personagem MS"),
     (r"Personagem RP", "Personagem RP"), (r"Conta FARM", "Conta FARM"), (r"FARM", "FARM"), (r"Farm", "Farm"), (r"\bRafael\b", "o dono"),
 ]

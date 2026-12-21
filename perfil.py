@@ -48,7 +48,8 @@ def janela_de_cacadas():
     """Abre a lista de caçadas no EK. Só para ler: quem chama fecha com fechar_janelas."""
     from explorar import contas
     from retirar import fechar_janelas
-    ek = contas(False)["EK"]
+    abas = contas(False)
+    ek = abas.get("EK") or next(iter(abas.values()))      # sem EK, qualquer conta logada lê a lista
     if ek.js("!!document.querySelector('.boss-hud')"):
         raise RuntimeError("há um boss na tela: tente depois da luta")
     fechar_janelas(ek)

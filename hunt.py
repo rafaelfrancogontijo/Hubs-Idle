@@ -27,6 +27,8 @@ import comprar as comprar_mod
 from comprar import abrir_item, comprar
 from despachar import despachar
 from explorar import CLICAR, contas
+from explorar import CHARS as NOMES          # nome do personagem de cada conta
+from explorar import TIME, TODOS
 from itens import devolver, bolsa, equipados, guardar, juntar, mochila
 from recompensa import pegar_recompensa
 from retirar import fechar_janelas, retirar
@@ -38,7 +40,7 @@ from motor import inventario as inv_motor
 from motor import maquina as maquina_motor
 
 AQUI = Path(__file__).parent
-CHARS = ("EK", "RP", "ED", "MS")
+CHARS = TIME                    # as funções logadas (EK, RP, ED, MS); muda em conectar()
 LIMITE_RECONEXAO = 15 * 60      # segundos esperando o cliente reconectar antes de agir
 TREINO = {"EK": "Sword Fighting", "RP": "Distance Fighting", "ED": "Magic Level", "MS": "Magic Level"}
 
@@ -78,7 +80,6 @@ ABRIR_TV = r"""(() => { const vis = e => !!e && e.getBoundingClientRect().width 
   if (vis(ver) && /assistir/i.test(ver.textContent)) { ver.click(); return 'pedi o vídeo'; }
   if (vis(encolher)) { encolher.click(); return 'expandi'; }
   return 'sem botão'; })()"""
-NOMES = {"RP": "Personagem RP", "ED": "Personagem ED", "MS": "Personagem MS"}      # quem o EK convida
 JOGAR = r"""(() => { const b = [...document.querySelectorAll('button')].find(
   e => /^jogar$/i.test(e.innerText.trim()) && e.getBoundingClientRect().width); if (!b) return false; b.click(); return true; })()"""
 # Sair da tela de morte sem pagar nada (nunca "Levantar juntos").
@@ -99,6 +100,11 @@ CONVIDAR = r"""((n) => new Promise(ok => { document.querySelector('.context-back
     if (!b) return agora < fim ? ch.port2.postMessage(0) : ok('sem opção');
     b.click(); ok('convidei'); };
   ch.port1.onmessage = tentar; ch.port2.postMessage(0); }))(%s)"""
+# a lista de amigos é de um lado só: o líder adiciona pelo nome, o outro não precisa aceitar
+TEM_AMIGO = r"""((n) => { if (!document.querySelector('.friends-window')?.getBoundingClientRect().width) document.querySelector('#nav-friends')?.click();
+  return [...document.querySelectorAll('.friends-entry')].some(e => e.title.includes('falar com ' + n + ' ')); })(%s)"""
+ADICIONAR_AMIGO = r"""((n) => { const i = document.querySelector('.friends-search input'); if (!i) return false; i.value = n;
+  i.dispatchEvent(new Event('input', {bubbles: true})); document.querySelector('.friends-search button[type=submit]').click(); return true; })(%s)"""
 ENTRAR_NA_PARTY = r"""(() => { const b = [...document.querySelectorAll('.invite-footer button')].find(e => e.innerText.trim() === 'ENTRAR');
   if (!b) return false; b.click(); return true; })()"""
 ABRIR_PARTY = r"""(() => { if (!document.querySelector('.party-window')?.getBoundingClientRect().width) document.querySelector('#nav-party')?.click(); })()"""
@@ -163,9 +169,45 @@ class Hunt:
 
     def conectar(self):
         self.abas = contas()
-        faltando = [c for c in CHARS if c not in self.abas]
+        # o time é escolhido ao ligar o bot e não encolhe sozinho: se uma conta sumir depois, espero ela voltar
+        esperado = getattr(self, "time_do_bot", None) or [c for c in TODOS if c in self.abas]
+        if not esperado:
+            raise RuntimeError("nenhuma conta logada (EK, RP, ED ou MS)")
+        faltando = [c for c in esperado if c not in self.abas]
         if faltando:
-            raise RuntimeError(f"contas não encontradas no Idle Labs: {', '.join(faltando)}")
+            raise RuntimeError(f"contas não encontradas: {', '.join(faltando)}")
+        if not getattr(self, "time_do_bot", None):
+            fora = [c for c in TODOS if c not in esperado]
+            self.log(f"time: {', '.join(f'{c} ({NOMES[c]})' for c in esperado)}" + (f"; sem {', '.join(fora)}" if fora else ""))
+        self.time_do_bot = esperado
+        CHARS[:] = esperado
+
+    def lider(self):
+        """Quem chama: o da configuração se estiver no time; senão EK, depois os magos, por último o RP."""
+        preferido = self.cfg["hunt"].get("lider", "EK")
+        return preferido if preferido in CHARS else next(c for c in ("EK", "ED", "MS", "RP") if c in CHARS)
+
+    def seguidores(self):
+        return [c for c in CHARS if c != self.lider()]
+
+    def pode_fazer_bosses(self):
+        """Os bosses foram montados para os quatro e para as armas do dono: fora disso o risco de morte é alto."""
+        return self.preparo_completo() and len(CHARS) == 4
+
+    def hora_dos_bosses(self):
+        import bosses                      # importado aqui: bosses usa o hunt
+        return self.pode_fazer_bosses() and bosses.esta_na_hora()
+
+    def preparo_completo(self):
+        """Armas, conjuntos, compras e imbuements do config.json valem só para o dono dele (chave no config)."""
+        return bool(self.cfg.get("hunt", {}).get("preparo_completo"))
+
+    def adicionar_amigo(self, lider, nome):
+        if lider.esperar(TEM_AMIGO % json.dumps(nome), timeout=2.0, intervalo=0.2):
+            return
+        lider.js(ADICIONAR_AMIGO % json.dumps(nome))
+        ok = lider.esperar(TEM_AMIGO % json.dumps(nome), timeout=4.0, intervalo=0.2)
+        self.log(f"amigos: adicionei {nome}" if ok else f"AVISO: amigos: não consegui adicionar {nome}")
 
     def estados(self):
         return juntos(CHARS, lambda c: self.abas[c].js(ESTADO))
@@ -209,8 +251,8 @@ class Hunt:
         self.conectar()
 
     def formar_party(self):
-        """EK de líder, os três entram e passam a aceitar o que o líder propõe; rateio ligado."""
-        if all(e["party"] >= 4 for e in self.estados().values()):
+        """O líder convida o resto do time, que passa a aceitar o que ele propõe; rateio ligado. Sozinho: sem party."""
+        if len(CHARS) < 2 or all(e["party"] >= len(CHARS) for e in self.estados().values()):
             return True                                  # o grupo está de pé: não recarrega ninguém
         self.log("montando a party de novo")
         def sair_party(c):
@@ -225,10 +267,13 @@ class Hunt:
         ests = self.estados()
         if any(e["party"] > 0 or e["stamina"] is None for e in ests.values()):
             self.recarregar()
-        lider = self.abas["EK"]
+        chefe = self.lider()
+        lider = self.abas[chefe]
         fechar_janelas(lider)
-        for c, nome in NOMES.items():
-            self.log(f"EK: {nome}: {lider.js(CONVIDAR % json.dumps(nome))}")
+        for c in self.seguidores():
+            nome = NOMES[c]
+            self.adicionar_amigo(lider, nome)
+            self.log(f"{chefe}: {nome}: {lider.js(CONVIDAR % json.dumps(nome))}")
             self.abas[c].chamar("Page.bringToFront")
             if not self.abas[c].esperar(ENTRAR_NA_PARTY, timeout=4.0, intervalo=0.2):
                 self.log(f"AVISO: {c}: o convite não apareceu")
@@ -238,7 +283,7 @@ class Hunt:
         fechar_janelas(lider)
         self.aceitar_tudo()
         self.ratear()
-        completa = all(e["party"] >= 4 for e in self.estados().values())
+        completa = all(e["party"] >= len(CHARS) for e in self.estados().values())
         self.log("party completa" if completa else "AVISO: a party não ficou completa")
         return completa
 
@@ -556,7 +601,7 @@ class Hunt:
         self.abas[c].js("document.querySelector('#imbue-close')?.click()")
 
     def preco_coin(self):
-        p = self.abas["EK"]
+        p = self.abas[self.lider()]
         p.js("document.querySelector('#nav-store').click()")
         time.sleep(2)
         p.js(CLICAR % (json.dumps("LEILÃO"), '""'))
@@ -585,8 +630,9 @@ class Hunt:
         for c in CHARS:
             if self.parar.is_set():
                 return False
-            self.tentar(f"itens do {c}", self.itens, c)
-            self.tentar(f"imbuements do {c}", self.imbuements, c)
+            if self.preparo_completo():
+                self.tentar(f"itens do {c}", self.itens, c)
+                self.tentar(f"imbuements do {c}", self.imbuements, c)
             fechar_janelas(self.abas[c])
         hoje = time.strftime("%d/%m")
         if getattr(self, "mortes_do_dia", hoje) != hoje:       # "morreu duas vezes" vale por dia
@@ -611,9 +657,9 @@ class Hunt:
         if sem_bless:
             self.log(f"PARADO: sem as 7 bless: {', '.join(sem_bless)}. Compre e eu continuo.")
             return False
-        sem_party = [c for c, e in estados.items() if e["party"] < 4]
+        sem_party = [c for c, e in estados.items() if len(CHARS) > 1 and e["party"] < len(CHARS)]
         if sem_party and not self.tentar("montar a party", self.formar_party):
-            self.log(f"PARADO: party incompleta em {', '.join(sem_party)}. Monte o grupo com o EK de líder.")
+            self.log(f"PARADO: party incompleta em {', '.join(sem_party)}. Monte o grupo com o {self.lider()} de líder.")
             return False
         return True
 
@@ -622,6 +668,8 @@ class Hunt:
         import bosses                      # importado aqui: bosses usa o hunt
         import morte
         faltas = []
+        if not self.preparo_completo():
+            return self.conferir_o_que_tem()
         import perfil
         local = self.cfg["hunt"]["local"]
         do_local = perfil.da_caca(local)
@@ -673,6 +721,22 @@ class Hunt:
             self.log(f"PARADO: não entro na caçada: {'; '.join(faltas)}")
         return not faltas
 
+    def conferir_o_que_tem(self):
+        """Conta sem a lista do dono: usa o conjunto da caçada se existir no jogo; senão, segue com o que está na barra."""
+        import bosses
+        import perfil
+        local = self.cfg["hunt"]["local"]
+        conjuntos = (perfil.da_caca(local) or {}).get("conjuntos") or {"EK": "EK hunt", "RP": "RP hunt"}
+        for c in CHARS:
+            p = self.abas[c]
+            fechar_janelas(p)
+            nome = conjuntos.get(c)
+            if nome and self.tentar(f"conjunto do {c}", bosses.k.usar, p, nome):
+                continue
+            aviso = " Confira o Magic Shield (utamo vita) dele." if c in ("ED", "MS") else ""
+            self.log(f"AVISO: {c}: sem conjunto da caçada no jogo, uso a barra e a arma atuais.{aviso}")
+        return True
+
     def aceitar_tudo(self):
         def ligar_char(c):
             p = self.abas[c]
@@ -680,13 +744,13 @@ class Hunt:
             if r != "1":
                 self.log(f"AVISO: {c}: não liguei o Aceitar tudo do líder ({r or 'continua desligado'})")
             fechar_janelas(p)
-        juntos(("RP", "ED", "MS"), ligar_char)
+        juntos(self.seguidores(), ligar_char)
 
     def aceitar(self, segundos=8, parar_quando=None):
         """Os três respondem ao que o EK acabou de propor (caçada, sala de boss, rateio)."""
         fim = time.monotonic() + segundos
         while time.monotonic() < fim:
-            juntos(("RP", "ED", "MS"), lambda c: self.abas[c].js(ACEITAR))
+            juntos(self.seguidores(), lambda c: self.abas[c].js(ACEITAR))
             if parar_quando and parar_quando():
                 return
             time.sleep(0.25)
@@ -703,7 +767,7 @@ class Hunt:
     def alvos(self):
         juntos(CHARS, lambda c: self.tentar(f"aviso patrocinado no {c}", bloquear, self.abas[c]))
         def ajustar_alvo(c):
-            querido = "Mais próximo" if c == "EK" else "Personagem EK"
+            querido = "Mais próximo" if c == self.lider() else NOMES[self.lider()]
             if c in getattr(self, "distanciando", ()):       # micro do boss (dono, 21/12): mira o boss; o kite do jogo mantém a distância
                 querido = "Boss"
             antes = self.abas[c].js(ALVO % json.dumps(querido))
@@ -712,7 +776,9 @@ class Hunt:
         juntos(CHARS, ajustar_alvo)
 
     def ratear(self):
-        botao = self.abas["EK"].js(LIGAR_RATEIO)
+        if len(CHARS) < 2:
+            return
+        botao = self.abas[self.lider()].js(LIGAR_RATEIO)
         if botao:
             self.log(f"rateio estava desligado, cliquei em '{botao}'")
             self.aceitar(8)
@@ -764,15 +830,16 @@ class Hunt:
         lideres = [c for c, eh in juntos(CHARS, ver).items() if eh]
         if len(lideres) == 1:
             return lideres[0]
-        padrao = self.cfg["hunt"].get("lider", "EK")
+        padrao = self.lider()
         self.log(f"AVISO: não identifiquei o líder da party ({len(lideres)} candidatos); uso {padrao}")
         return padrao
 
     def iniciar_cacada(self, local, dificuldade):
         """O líder da party dá a chamada; se a aba dele não conseguir, tenta as outras (só o líder tem o botão)."""
-        lider = self.tentar("líder da party", self.lider_da_party) or self.cfg["hunt"].get("lider", "EK")
+        botoes = ("Iniciar com o time",) if len(CHARS) > 1 else ("Iniciar caçada",)      # sozinho o botão muda de nome
+        lider = (len(CHARS) > 1 and self.tentar("líder da party", self.lider_da_party)) or self.lider()
         for c in [lider] + [x for x in CHARS if x != lider]:
-            nivel = iniciar(self.abas, local, dificuldade, c)
+            nivel = iniciar(self.abas, local, dificuldade, c, botoes)
             if nivel:
                 if c != lider or c != "EK":
                     self.log(f"a chamada da caçada foi dada pelo líder {c}")
@@ -889,6 +956,11 @@ class Hunt:
         pasta = AQUI / "conhecimento"
         cancelar, bosses_agora, treinar = (pasta / n for n in ("cancelar_treino.flag", "bosses.flag", "treinar.flag"))
         bosses_cacar = pasta / "bosses_cacar.flag"
+        if not self.pode_fazer_bosses():
+            for flag in (bosses_cacar, bosses_agora):
+                if flag.exists():
+                    flag.unlink(missing_ok=True)
+                    self.log("AVISO: bosses desligados: só com os quatro e com a lista de armas do dono")
         if bosses_cacar.exists():                # bosses e depois caçar (o fim da caçada é sempre cidade e treino)
             bosses_cacar.unlink(missing_ok=True)
             import bosses
@@ -994,11 +1066,11 @@ class Hunt:
         if self.pedido_de_treino(cacando):
             return 300 if getattr(self, "treinando", False) else 10
 
-        if getattr(self, "estava_cacando", False) and len(cacando) < 4:
+        if getattr(self, "estava_cacando", False) and len(cacando) < len(CHARS):
             self.tentar("flagrante", self.flagrante, estados)
-        self.estava_cacando = len(cacando) == 4
+        self.estava_cacando = len(cacando) == len(CHARS)
 
-        if len(cacando) == 4:
+        if len(cacando) == len(CHARS):
             self.esperou_transicao = 0
             esgotado, horas_sessao = maquina_motor.tempo_sessao_esgotado(getattr(self, "inicio_sessao", time.time()), self.cfg)
             if esgotado:
@@ -1018,8 +1090,10 @@ class Hunt:
             if time.time() - getattr(self, "foto", 0) >= 600:
                 self.foto = time.time()
                 self.tentar("diário", self.fotografar, estados)
-                self.tentar("vigia de estoque", self.vigiar_estoque)
-                faltando_sup = self.tentar("suprimentos críticos", checklist_motor.suprimentos_criticos, self.abas, self.cfg)
+                faltando_sup = None
+                if self.preparo_completo():
+                    self.tentar("vigia de estoque", self.vigiar_estoque)
+                    faltando_sup = self.tentar("suprimentos críticos", checklist_motor.suprimentos_criticos, self.abas, self.cfg)
                 if faltando_sup:
                     self.voltar_para_cidade("suprimento crítico: " + ", ".join(faltando_sup))
                     agora = time.time()
@@ -1037,14 +1111,14 @@ class Hunt:
                 import banco                         # fichas sempre em dia com o que o bot anotou
                 self.tentar("banco de dados", banco.gerar)
             import bosses
-            if bosses.esta_na_hora():
+            if self.hora_dos_bosses():
                 self.voltar_para_cidade("hora dos bosses")
                 return 10
             if self.tentar("modo bestiário", self.bestiario_vigiar):
                 return 10
             return 30
 
-        if cacando and len(cacando) < 4:  # tela em transição (recarga do Hub): sem HUD e fora da cidade; dá uma volta de folga
+        if cacando and len(cacando) < len(CHARS):  # tela em transição (recarga do Hub): sem HUD e fora da cidade; dá uma volta de folga
             em_transicao = [c for c, e in estados.items() if c not in cacando and not e["na_cidade"] and e["bless"] is None]
             if em_transicao and getattr(self, "esperou_transicao", 0) < 2:
                 self.esperou_transicao = getattr(self, "esperou_transicao", 0) + 1
@@ -1057,7 +1131,7 @@ class Hunt:
 
         self.fechar_popups()
         import bosses                      # importado aqui: bosses usa o hunt
-        if bosses.esta_na_hora():          # bosses vêm antes de tudo: depois treino ou caçada
+        if self.hora_dos_bosses():          # bosses vêm antes de tudo: depois treino ou caçada
             self.log("hora dos bosses")
             bosses.rodar(self)
             self.treinando = False

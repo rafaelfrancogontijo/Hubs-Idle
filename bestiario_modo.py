@@ -18,6 +18,7 @@ Uso na linha de comando (sem mexer no jogo, a não ser o 'ler'):
 """
 from __future__ import annotations
 
+from explorar import TIME
 import json
 import re
 import sys
@@ -223,7 +224,7 @@ def conferir(abas, local: str, nivel: int, gold_max: int = GOLD_MAX_PADRAO, log=
             r = lido[c].get(m)
             if r is None or r["nivel"] < nivel:
                 faltam.append((c, m))
-    sem_aba = [c for c in CHARS if c not in abas]       # personagem sem aba: não dá para saber, então não conta como pronto
+    sem_aba = [c for c in TIME if c not in abas]       # personagem sem aba: não dá para saber, então não conta como pronto
     erros += [f"{c}: sem aba aberta" for c in sem_aba]
     # só avança quando TODOS os monstros estão no nível pedido em TODOS os personagens; monstro que não consegui ler também segura
     completa = bool(lidos_ok) and not erros and not faltam and not ausentes

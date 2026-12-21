@@ -325,9 +325,13 @@ namespace HunteraHub
             tela.CoreWebView2.IsMuted = mudo;
             Acompanhar(tela);
             tela.CoreWebView2.AddScriptToExecuteOnDocumentCreatedAsync(Fps);
+            // diz ao bot qual conta é esta tela (EK, ED...): assim ele não depende do nome do personagem
+            int vaga = telas.IndexOf(tela);
+            var marca = vaga < 0 ? "" : "try { sessionStorage.setItem('hub_conta', " + new System.Web.Script.Serialization.JavaScriptSerializer().Serialize(config.contas[vaga].nome) + "); } catch (e) {}";
+            if (marca.Length > 0) tela.CoreWebView2.AddScriptToExecuteOnDocumentCreatedAsync(marca);
             tela.CoreWebView2.NavigationCompleted += async delegate {
                 if (usos.ContainsKey(tela)) usos[tela].pid = 0;
-                try { await tela.CoreWebView2.ExecuteScriptAsync(Fps); } catch (Exception) { }
+                try { await tela.CoreWebView2.ExecuteScriptAsync(Fps); await tela.CoreWebView2.ExecuteScriptAsync(marca); } catch (Exception) { }
                 Quadros();
             };
         }
