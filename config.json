@@ -1,0 +1,338 @@
+{
+ "vender": [
+  "violet gem",
+  "giant ruby",
+  "the spatial warp almanac"
+ ],
+ "sempre_depot": [
+  "legs of deathstrike"
+ ],
+ "nunca_despachar": [
+  "izcandar's sundial",
+  "plagueroot offshoot",
+  "deathstrike's snippet",
+  "silver token",
+  "gold token",
+  "major crystalline token"
+ ],
+ "bosses_pular": [],
+ "bosses_dano_alto": [
+  "Malofur Mangrinder",
+  "Plagirath",
+  "Alptramun",
+  "Zamulosh",
+  "Razzagorn",
+  "Mazoran",
+  "The Shatterer"
+ ],
+ "bosses_sem_fraqueza": [
+  "Plagirath",
+  "Zamulosh"
+ ],
+ "bosses_por_ultimo": [
+  "Plagirath",
+  "Zamulosh",
+  "Malofur Mangrinder",
+  "Alptramun",
+  "Jaul"
+ ],
+ "_leia": "minimo = quanto precisa ter; se faltar, comprar ate completar esse total.",
+ "hunt": {
+  "_leia": "Hunt = o ciclo completo (preparar, grupo, caçar, despachar, repetir). Itens e imbuements valem sempre, até o dono mudar.",
+  "local": "Warzone 3",
+  "risco_hitkill": true,
+  "dificuldade": "maxima",
+  "lider": "EK",
+  "escudo_hp": {"Grounds of Damnation": 75}
+ },
+ "limites": {
+  "despachar_com_carga": 0.8,
+  "stamina_baixa_horas": 0.34,
+  "stamina_cheia_horas": 11.9,
+  "rodar_horas": 0,
+  "repor_na_cacada_minimo": 2
+ },
+ "imbuements_por_local": {
+  "_leia": "Grounds of Damnation: mana leech (Void) no helmet de EK, ED e MS; crítico (Strike) na arma do ED e do EK.",
+  "Kilmaresh Steppe": {
+   "EK": [
+    [
+     "helmet#0",
+     "Void"
+    ],
+    [
+     "weapon#0",
+     "Strike"
+    ]
+   ],
+   "RP": [
+    [
+     "weapon#1",
+     "Vampirism"
+    ],
+    [
+     "weapon#2",
+     "Void"
+    ]
+   ],
+   "ED": [
+    [
+     "helmet#0",
+     "Void"
+    ],
+    [
+     "weapon#0",
+     "Strike"
+    ]
+   ],
+   "MS": [
+    [
+     "helmet#0",
+     "Void"
+    ]
+   ]
+  },
+  "Grounds of Damnation": {
+   "EK": [
+    [
+     "helmet#0",
+     "Void"
+    ],
+    [
+     "weapon#0",
+     "Strike"
+    ]
+   ],
+   "RP": [
+    [
+     "weapon#1",
+     "Vampirism"
+    ],
+    [
+     "weapon#2",
+     "Void"
+    ]
+   ],
+   "ED": [
+    [
+     "helmet#0",
+     "Void"
+    ],
+    [
+     "weapon#0",
+     "Strike"
+    ]
+   ],
+   "MS": [
+    [
+     "helmet#0",
+     "Void"
+    ]
+   ]
+  }
+ },
+ "conjuntos_por_local": {
+  "_leia": "Só muda quando o local de caça mudar: adaptar às resistências dos monstros, usando os conjuntos já prontos no jogo.",
+  "EK": "Só muda em boss: desativar blood rage, ativar protector e usar a arma do elemento adequado (se não houver, a mais vantajosa).",
+  "RP": "Trocar o elemento da runa. Divine missile se o monstro sofre mais dano sagrado; senão ethereal spear.",
+  "MS": "Varinha, runas e conjunto pelo elemento (fogo e energia, ou fogo+energia); às vezes só a runa.",
+  "ED": "Varinha, runa e conjunto pelo elemento (gelo ou terra)."
+ },
+ "imbuements": {
+  "chars": [
+   "EK",
+   "RP",
+   "ED",
+   "MS"
+  ],
+  "tipos": [
+   "critical hit",
+   "vampirism",
+   "mana leech"
+  ],
+  "sem_vampirism": [
+   "ED",
+   "MS"
+  ],
+  "nivel": "powerful",
+  "horas": 20,
+  "chance_100_pagando_gold": true,
+  "renovar": "somente quando acabar",
+  "se_a_arma_so_tiver_2_slots": "colocar o mana leech no helmet",
+  "protecoes_ignoradas": [
+   "Dragon Hide"
+  ],
+  "teto_imbuement_protecao": 1000000,
+  "teto_material_protecao": 500000
+ },
+ "guardar": {
+  "_leia": "Fica sempre na Bolsa (não entra no despacho): equipamento e coisas de caçada. Drops raros de boss também.",
+  "EK": [
+   "backpack of holding",
+   "blade of destruction",
+   "collar of red plasma",
+   "draken boots",
+   "frozen starlight",
+   "glacier amulet",
+   "gnome sword",
+   "life ring",
+   "major crystalline token",
+   "mastermind shield",
+   "might ring",
+   "necklace of the deep",
+   "pair of soft boots",
+   "platinum amulet",
+   "ring of healing",
+   "ring of red plasma",
+   "royal draken mail",
+   "silver token",
+   "stone skin amulet",
+   "summerblade",
+   "sword ring",
+   "winterblade",
+   "zaoan helmet",
+   "zaoan legs",
+   "gold token"
+  ],
+  "RP": [
+   "backpack of holding",
+   "bow of destruction",
+   "elite draken helmet",
+   "energy ring",
+   "frozen starlight",
+   "life ring",
+   "living vine bow",
+   "major crystalline token",
+   "master archer's armor",
+   "might ring",
+   "necklace of the deep",
+   "pair of soft boots",
+   "platinum amulet",
+   "ring of blue plasma",
+   "ring of healing",
+   "silver token",
+   "steel boots",
+   "stone skin amulet",
+   "terra amulet",
+   "yalahari leg piece",
+   "gold token"
+  ],
+  "MS": [
+   "backpack of holding",
+   "collar of green plasma",
+   "dream blossom staff",
+   "energized limb",
+   "frozen starlight",
+   "jungle wand",
+   "life ring",
+   "major crystalline token",
+   "might ring",
+   "oriental shoes",
+   "pair of soft boots",
+   "platinum amulet",
+   "ring of healing",
+   "royal scale robe",
+   "silver token",
+   "spellbook of ancient arcana",
+   "stone skin amulet",
+   "yalahari mask",
+   "zaoan legs",
+   "gold token"
+  ],
+  "ED": [
+   "backpack of holding",
+   "book of lies",
+   "collar of green plasma",
+   "frozen starlight",
+   "glacial rod",
+   "jungle rod",
+   "major crystalline token",
+   "might ring",
+   "muck rod",
+   "oriental shoes",
+   "pair of soft boots",
+   "platinum amulet",
+   "ring of green plasma",
+   "ring of healing",
+   "rod of destruction",
+   "royal scale robe",
+   "silver token",
+   "sliver",
+   "stone skin amulet",
+   "time ring",
+   "yalahari mask",
+   "zaoan legs",
+   "gold token"
+  ]
+ },
+ "itens": {
+  "EK": [
+   {
+    "nome": "sword ring",
+    "minimo": 30
+   },
+   {
+    "nome": "collar of red plasma",
+    "minimo": 30
+   },
+   {
+    "nome": "stone skin amulet",
+    "minimo": 10
+   },
+   {
+    "nome": "might ring",
+    "minimo": 20
+   }
+  ],
+  "RP": [
+   {
+    "nome": "ring of blue plasma",
+    "minimo": 30
+   },
+   {
+    "nome": "might ring",
+    "minimo": 10
+   },
+   {
+    "nome": "stone skin amulet",
+    "minimo": 10
+   }
+  ],
+  "ED": [
+   {
+    "nome": "collar of green plasma",
+    "minimo": 30
+   },
+   {
+    "nome": "ring of healing",
+    "minimo": 30
+   },
+   {
+    "nome": "might ring",
+    "minimo": 10
+   },
+   {
+    "nome": "stone skin amulet",
+    "minimo": 10
+   }
+  ],
+  "MS": [
+   {
+    "nome": "collar of green plasma",
+    "minimo": 30
+   },
+   {
+    "nome": "ring of healing",
+    "minimo": 30
+   },
+   {
+    "nome": "might ring",
+    "minimo": 10
+   },
+   {
+    "nome": "stone skin amulet",
+    "minimo": 10
+   }
+  ]
+ }
+}

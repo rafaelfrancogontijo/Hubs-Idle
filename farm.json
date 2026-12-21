@@ -1,0 +1,10 @@
+{
+ "nome": "Conta FARM",
+ "vocacao": "EK",
+ "local": "Brimstone Cave",
+ "dificuldade": "maxima",
+ "treino": "Sword Fighting",
+ "stamina_baixa_horas": 0.34,
+ "stamina_cheia_horas": 11.9,
+ "despachar_com_carga": 0.8
+}
