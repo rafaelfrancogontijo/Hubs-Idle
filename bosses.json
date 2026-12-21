@@ -1,0 +1,2834 @@
+{
+ "bosses": {
+  "Jaul": [
+   "Deepling Scout",
+   "Deepling Warrior",
+   "Deepling Spellsinger",
+   "Deepling Guard"
+  ],
+  "Plagueroot": [
+   "Insane Siren",
+   "Soul-Broken Harbinger"
+  ],
+  "Malofur Mangrinder": [
+   "Insane Siren",
+   "Soul-Broken Harbinger"
+  ],
+  "Maxxenius": [
+   "Insane Siren",
+   "Soul-Broken Harbinger"
+  ],
+  "Alptramun": [
+   "Insane Siren",
+   "Soul-Broken Harbinger"
+  ],
+  "Izcandar The Banished": [
+   "Insane Siren",
+   "Soul-Broken Harbinger"
+  ],
+  "Deathstrike": [
+   "Humongous Fungus",
+   "Hideous Fungus",
+   "Armadile",
+   "Stone Devourer"
+  ],
+  "Gnomevil": [
+   "Magma Crawler",
+   "Weeper",
+   "Lava Golem",
+   "Lost Berserker"
+  ],
+  "Scarlett Etzel": [
+   "Cobra Assassin",
+   "Cobra Scout",
+   "Cobra Vizier"
+  ],
+  "Timira the Many-Headed": [
+   "Naga Archer",
+   "Naga Warrior"
+  ],
+  "Grand Master Oberon": [
+   "Falcon Knight",
+   "Falcon Paladin"
+  ],
+  "The Lord of the Lice": [
+   "Demon",
+   "Vexclaw",
+   "Grimeleech",
+   "Hellflayer"
+  ],
+  "Plagirath": [
+   "mapa de neutro (provisorio, informado pelo dono em 14/12)"
+  ],
+  "Zamulosh": [
+   "mapa de neutro (provisorio, informado pelo dono em 14/12)"
+  ],
+  "Mazoran": [
+   "mapa de fogo (provisorio, informado pelo dono em 13/12)"
+  ],
+  "The Shatterer": [
+   "mapa de fogo (provisorio, informado pelo dono em 13/12)"
+  ],
+  "Razzagorn": [
+   "mapa de fogo (provisorio, informado pelo dono em 13/12)",
+   "Hellflayer",
+   "Juggernaut",
+   "Vexclaw"
+  ]
+ },
+ "monstros": {
+  "Armadile": {
+   "Físico": 95,
+   "Fogo": 100,
+   "Terra": 0,
+   "Energia": 85,
+   "Gelo": 85,
+   "Sagrado": 85,
+   "Morte": 55,
+   "Life Drain": 100
+  },
+  "Cobra Assassin": {
+   "Físico": 80,
+   "Fogo": 100,
+   "Terra": 0,
+   "Energia": 100,
+   "Gelo": 100,
+   "Sagrado": 100,
+   "Morte": 100,
+   "Life Drain": 100
+  },
+  "Cobra Scout": {
+   "Físico": 100,
+   "Fogo": 100,
+   "Terra": 0,
+   "Energia": 100,
+   "Gelo": 100,
+   "Sagrado": 100,
+   "Morte": 100,
+   "Life Drain": 100
+  },
+  "Cobra Vizier": {
+   "Físico": 90,
+   "Fogo": 100,
+   "Terra": 0,
+   "Energia": 100,
+   "Gelo": 100,
+   "Sagrado": 110,
+   "Morte": 100,
+   "Life Drain": 100
+  },
+  "Deepling Guard": {
+   "Físico": 100,
+   "Fogo": 0,
+   "Terra": 110,
+   "Energia": 110,
+   "Gelo": 0,
+   "Sagrado": 100,
+   "Morte": 90,
+   "Life Drain": 100
+  },
+  "Deepling Scout": {
+   "Físico": 100,
+   "Fogo": 0,
+   "Terra": 110,
+   "Energia": 110,
+   "Gelo": 0,
+   "Sagrado": 100,
+   "Morte": 100,
+   "Life Drain": 100
+  },
+  "Deepling Spellsinger": {
+   "Físico": 100,
+   "Fogo": 0,
+   "Terra": 110,
+   "Energia": 110,
+   "Gelo": 0,
+   "Sagrado": 100,
+   "Morte": 50,
+   "Life Drain": 100
+  },
+  "Deepling Warrior": {
+   "Físico": 100,
+   "Fogo": 0,
+   "Terra": 110,
+   "Energia": 110,
+   "Gelo": 0,
+   "Sagrado": 100,
+   "Morte": 90,
+   "Life Drain": 100
+  },
+  "Demon": {
+   "Físico": 75,
+   "Fogo": 0,
+   "Terra": 60,
+   "Energia": 50,
+   "Gelo": 112,
+   "Sagrado": 112,
+   "Morte": 80,
+   "Life Drain": 0
+  },
+  "Falcon Knight": {
+   "Físico": 70,
+   "Fogo": 100,
+   "Terra": 100,
+   "Energia": 100,
+   "Gelo": 100,
+   "Sagrado": 110,
+   "Morte": 50,
+   "Life Drain": 100
+  },
+  "Falcon Paladin": {
+   "Físico": 90,
+   "Fogo": 100,
+   "Terra": 100,
+   "Energia": 100,
+   "Gelo": 100,
+   "Sagrado": 110,
+   "Morte": 50,
+   "Life Drain": 100
+  },
+  "Grimeleech": {
+   "Físico": 100,
+   "Fogo": 80,
+   "Terra": 60,
+   "Energia": 105,
+   "Gelo": 100,
+   "Sagrado": 100,
+   "Morte": 40,
+   "Life Drain": 0
+  },
+  "Hellflayer": {
+   "Físico": 100,
+   "Fogo": 30,
+   "Terra": 80,
+   "Energia": 105,
+   "Gelo": 95,
+   "Sagrado": 105,
+   "Morte": 75,
+   "Life Drain": 0
+  },
+  "Hideous Fungus": {
+   "Físico": 100,
+   "Fogo": 105,
+   "Terra": 0,
+   "Energia": 85,
+   "Gelo": 85,
+   "Sagrado": 95,
+   "Morte": 65,
+   "Life Drain": 100
+  },
+  "Humongous Fungus": {
+   "Físico": 100,
+   "Fogo": 110,
+   "Terra": 0,
+   "Energia": 85,
+   "Gelo": 85,
+   "Sagrado": 95,
+   "Morte": 65,
+   "Life Drain": 100
+  },
+  "Insane Siren": {
+   "Físico": 110,
+   "Fogo": 45,
+   "Terra": 100,
+   "Energia": 100,
+   "Gelo": 120,
+   "Sagrado": 75,
+   "Morte": 100,
+   "Life Drain": 100
+  },
+  "Lava Golem": {
+   "Físico": 70,
+   "Fogo": 0,
+   "Terra": 0,
+   "Energia": 70,
+   "Gelo": 105,
+   "Sagrado": 100,
+   "Morte": 65,
+   "Life Drain": 100
+  },
+  "Lost Berserker": {
+   "Físico": 80,
+   "Fogo": 90,
+   "Terra": 0,
+   "Energia": 0,
+   "Gelo": 90,
+   "Sagrado": 100,
+   "Morte": 85,
+   "Life Drain": 100
+  },
+  "Magma Crawler": {
+   "Físico": 95,
+   "Fogo": 0,
+   "Terra": 0,
+   "Energia": 90,
+   "Gelo": 100,
+   "Sagrado": 100,
+   "Morte": 75,
+   "Life Drain": 100
+  },
+  "Naga Archer": {
+   "Físico": 110,
+   "Fogo": 80,
+   "Terra": 115,
+   "Energia": 110,
+   "Gelo": 80,
+   "Sagrado": 120,
+   "Morte": 90,
+   "Life Drain": 100
+  },
+  "Naga Warrior": {
+   "Físico": 80,
+   "Fogo": 90,
+   "Terra": 105,
+   "Energia": 105,
+   "Gelo": 90,
+   "Sagrado": 120,
+   "Morte": 90,
+   "Life Drain": 100
+  },
+  "Soul-Broken Harbinger": {
+   "Físico": 100,
+   "Fogo": 130,
+   "Terra": 100,
+   "Energia": 105,
+   "Gelo": 45,
+   "Sagrado": 100,
+   "Morte": 80,
+   "Life Drain": 100
+  },
+  "Stone Devourer": {
+   "Físico": 90,
+   "Fogo": 105,
+   "Terra": 0,
+   "Energia": 70,
+   "Gelo": 70,
+   "Sagrado": 70,
+   "Morte": 70,
+   "Life Drain": 100
+  },
+  "Vexclaw": {
+   "Físico": 95,
+   "Fogo": 25,
+   "Terra": 60,
+   "Energia": 90,
+   "Gelo": 105,
+   "Sagrado": 110,
+   "Morte": 80,
+   "Life Drain": 0
+  },
+  "Weeper": {
+   "Físico": 105,
+   "Fogo": 0,
+   "Terra": 0,
+   "Energia": 100,
+   "Gelo": 105,
+   "Sagrado": 100,
+   "Morte": 70,
+   "Life Drain": 100
+  },
+  "mapa de fogo (provisorio, informado pelo dono em 13/12)": {
+   "Físico": 100,
+   "Fogo": 0,
+   "Terra": 100,
+   "Energia": 100,
+   "Gelo": 100,
+   "Sagrado": 100,
+   "Morte": 100
+  },
+  "Dark Torturer": {
+   "Físico": 100,
+   "Fogo": 0,
+   "Terra": 10,
+   "Energia": 70,
+   "Gelo": 110,
+   "Sagrado": 110,
+   "Morte": 90,
+   "Life Drain": 100
+  },
+  "Juggernaut": {
+   "Físico": 70,
+   "Fogo": 70,
+   "Terra": 80,
+   "Energia": 110,
+   "Gelo": 90,
+   "Sagrado": 105,
+   "Morte": 100,
+   "Life Drain": 100
+  },
+  "Lizard High Guard": {
+   "Físico": 100,
+   "Fogo": 55,
+   "Terra": 0,
+   "Energia": 100,
+   "Gelo": 110,
+   "Sagrado": 100,
+   "Morte": 100,
+   "Life Drain": 100
+  },
+  "Lizard Dragon Priest": {
+   "Físico": 100,
+   "Fogo": 15,
+   "Terra": 0,
+   "Energia": 100,
+   "Gelo": 100,
+   "Sagrado": 100,
+   "Morte": 100,
+   "Life Drain": 100
+  },
+  "Dawnfire Asura": {
+   "Físico": 110,
+   "Fogo": 0,
+   "Terra": 100,
+   "Energia": 105,
+   "Gelo": 110,
+   "Sagrado": 110,
+   "Morte": 80,
+   "Life Drain": 100
+  },
+  "Vampire": {
+   "Físico": 75,
+   "Fogo": 110,
+   "Terra": 0,
+   "Energia": 100,
+   "Gelo": 100,
+   "Sagrado": 125,
+   "Morte": 0,
+   "Life Drain": 0
+  },
+  "Young Goanna": {
+   "Físico": 100,
+   "Fogo": 100,
+   "Terra": 80,
+   "Energia": 120,
+   "Gelo": 100,
+   "Sagrado": 100,
+   "Morte": 100,
+   "Life Drain": 100
+  },
+  "Crazed Winter Rearguard": {
+   "Físico": 100,
+   "Fogo": 120,
+   "Terra": 120,
+   "Energia": 115,
+   "Gelo": 60,
+   "Sagrado": 100,
+   "Morte": 80,
+   "Life Drain": 100
+  },
+  "Crazed Winter Vanguard": {
+   "Físico": 100,
+   "Fogo": 130,
+   "Terra": 115,
+   "Energia": 120,
+   "Gelo": 50,
+   "Sagrado": 100,
+   "Morte": 85,
+   "Life Drain": 100
+  },
+  "Vampire Bride": {
+   "Físico": 100,
+   "Fogo": 110,
+   "Terra": 80,
+   "Energia": 90,
+   "Gelo": 80,
+   "Sagrado": 110,
+   "Morte": 0,
+   "Life Drain": 100
+  },
+  "Hellspawn": {
+   "Físico": 90,
+   "Fogo": 60,
+   "Terra": 20,
+   "Energia": 90,
+   "Gelo": 110,
+   "Sagrado": 70,
+   "Morte": 105,
+   "Life Drain": 100
+  },
+  "Midnight Asura": {
+   "Físico": 100,
+   "Fogo": 90,
+   "Terra": 110,
+   "Energia": 110,
+   "Gelo": 90,
+   "Sagrado": 70,
+   "Morte": 0,
+   "Life Drain": 100
+  },
+  "Feral Sphinx": {
+   "Físico": 100,
+   "Fogo": 80,
+   "Terra": 100,
+   "Energia": 100,
+   "Gelo": 115,
+   "Sagrado": 80,
+   "Morte": 115,
+   "Life Drain": 100
+  },
+  "Manticore": {
+   "Físico": 100,
+   "Fogo": 80,
+   "Terra": 100,
+   "Energia": 100,
+   "Gelo": 120,
+   "Sagrado": 100,
+   "Morte": 100,
+   "Life Drain": 100
+  },
+  "Adult Goanna": {
+   "Físico": 100,
+   "Fogo": 100,
+   "Terra": 75,
+   "Energia": 110,
+   "Gelo": 100,
+   "Sagrado": 100,
+   "Morte": 100,
+   "Life Drain": 100
+  },
+  "Arachnophobica": {
+   "Físico": 100,
+   "Fogo": 100,
+   "Terra": 100,
+   "Energia": 50,
+   "Gelo": 100,
+   "Sagrado": 140,
+   "Morte": 50,
+   "Life Drain": 100
+  },
+  "Vampire Viscount": {
+   "Físico": 90,
+   "Fogo": 105,
+   "Terra": 0,
+   "Energia": 100,
+   "Gelo": 90,
+   "Sagrado": 125,
+   "Morte": 0,
+   "Life Drain": 100
+  },
+  "Rotworm": {
+   "Físico": 100,
+   "Fogo": 100,
+   "Terra": 100,
+   "Energia": 100,
+   "Gelo": 100,
+   "Sagrado": 100,
+   "Morte": 100,
+   "Life Drain": 100
+  },
+  "Thanatursus": {
+   "Físico": 70,
+   "Fogo": 100,
+   "Terra": 100,
+   "Energia": 50,
+   "Gelo": 100,
+   "Sagrado": 80,
+   "Morte": 120,
+   "Life Drain": 100
+  },
+  "Crazed Summer Rearguard": {
+   "Físico": 110,
+   "Fogo": 60,
+   "Terra": 100,
+   "Energia": 100,
+   "Gelo": 125,
+   "Sagrado": 80,
+   "Morte": 100,
+   "Life Drain": 100
+  },
+  "Makara": {
+   "Físico": 110,
+   "Fogo": 95,
+   "Terra": 115,
+   "Energia": 115,
+   "Gelo": 75,
+   "Sagrado": 100,
+   "Morte": 105,
+   "Life Drain": 100
+  },
+  "Crazed Summer Vanguard": {
+   "Físico": 100,
+   "Fogo": 50,
+   "Terra": 100,
+   "Energia": 100,
+   "Gelo": 130,
+   "Sagrado": 80,
+   "Morte": 100,
+   "Life Drain": 100
+  },
+  "Frost Flower Asura": {
+   "Físico": 105,
+   "Fogo": 115,
+   "Terra": 110,
+   "Energia": 100,
+   "Gelo": 0,
+   "Sagrado": 70,
+   "Morte": 80,
+   "Life Drain": 100
+  },
+  "Frazzlemaw": {
+   "Físico": 95,
+   "Fogo": 90,
+   "Terra": 80,
+   "Energia": 85,
+   "Gelo": 95,
+   "Sagrado": 105,
+   "Morte": 90,
+   "Life Drain": 100
+  },
+  "Clomp": {
+   "Físico": 100,
+   "Fogo": 100,
+   "Terra": 100,
+   "Energia": 100,
+   "Gelo": 100,
+   "Sagrado": 100,
+   "Morte": 100,
+   "Life Drain": 100
+  },
+  "Sphinx": {
+   "Físico": 100,
+   "Fogo": 90,
+   "Terra": 100,
+   "Energia": 100,
+   "Gelo": 115,
+   "Sagrado": 85,
+   "Morte": 120,
+   "Life Drain": 100
+  },
+  "Ogre Sage": {
+   "Físico": 100,
+   "Fogo": 100,
+   "Terra": 75,
+   "Energia": 130,
+   "Gelo": 100,
+   "Sagrado": 110,
+   "Morte": 0,
+   "Life Drain": 100
+  },
+  "Lizard Chosen": {
+   "Físico": 100,
+   "Fogo": 90,
+   "Terra": 0,
+   "Energia": 80,
+   "Gelo": 90,
+   "Sagrado": 100,
+   "Morte": 100,
+   "Life Drain": 100
+  },
+  "Ogre Rowdy": {
+   "Físico": 100,
+   "Fogo": 70,
+   "Terra": 0,
+   "Energia": 110,
+   "Gelo": 130,
+   "Sagrado": 100,
+   "Morte": 100,
+   "Life Drain": 100
+  },
+  "Lamassu": {
+   "Físico": 100,
+   "Fogo": 100,
+   "Terra": 80,
+   "Energia": 100,
+   "Gelo": 100,
+   "Sagrado": 80,
+   "Morte": 130,
+   "Life Drain": 100
+  },
+  "Tarantula": {
+   "Físico": 100,
+   "Fogo": 115,
+   "Terra": 0,
+   "Energia": 90,
+   "Gelo": 110,
+   "Sagrado": 100,
+   "Morte": 100,
+   "Life Drain": 100
+  },
+  "Mutated Human": {
+   "Físico": 100,
+   "Fogo": 100,
+   "Terra": 0,
+   "Energia": 100,
+   "Gelo": 80,
+   "Sagrado": 125,
+   "Morte": 0,
+   "Life Drain": 0
+  },
+  "Lizard Legionnaire": {
+   "Físico": 100,
+   "Fogo": 55,
+   "Terra": 0,
+   "Energia": 100,
+   "Gelo": 110,
+   "Sagrado": 100,
+   "Morte": 100,
+   "Life Drain": 100
+  },
+  "Plaguesmith": {
+   "Físico": 100,
+   "Fogo": 70,
+   "Terra": 0,
+   "Energia": 110,
+   "Gelo": 80,
+   "Sagrado": 110,
+   "Morte": 90,
+   "Life Drain": 100
+  },
+  "Spectre": {
+   "Físico": 10,
+   "Fogo": 108,
+   "Terra": 0,
+   "Energia": 108,
+   "Gelo": 99,
+   "Sagrado": 100,
+   "Morte": 0,
+   "Life Drain": 0
+  },
+  "Destroyer": {
+   "Físico": 80,
+   "Fogo": 70,
+   "Terra": 80,
+   "Energia": 0,
+   "Gelo": 115,
+   "Sagrado": 103,
+   "Morte": 80,
+   "Life Drain": 100
+  },
+  "Ghoul": {
+   "Físico": 100,
+   "Fogo": 100,
+   "Terra": 80,
+   "Energia": 70,
+   "Gelo": 90,
+   "Sagrado": 125,
+   "Morte": 0,
+   "Life Drain": 0
+  },
+  "Draken Warmaster": {
+   "Físico": 100,
+   "Fogo": 0,
+   "Terra": 0,
+   "Energia": 95,
+   "Gelo": 105,
+   "Sagrado": 95,
+   "Morte": 50,
+   "Life Drain": 100
+  },
+  "Draken Spellweaver": {
+   "Físico": 110,
+   "Fogo": 0,
+   "Terra": 0,
+   "Energia": 110,
+   "Gelo": 110,
+   "Sagrado": 105,
+   "Morte": 20,
+   "Life Drain": 100
+  },
+  "Brimstone Bug": {
+   "Físico": 110,
+   "Fogo": 110,
+   "Terra": 0,
+   "Energia": 110,
+   "Gelo": 110,
+   "Sagrado": 110,
+   "Morte": 0,
+   "Life Drain": 0
+  },
+  "Ice Golem": {
+   "Físico": 80,
+   "Fogo": 0,
+   "Terra": 100,
+   "Energia": 120,
+   "Gelo": 0,
+   "Sagrado": 0,
+   "Morte": 0,
+   "Life Drain": 100
+  },
+  "Lizard Zaogun": {
+   "Físico": 95,
+   "Fogo": 55,
+   "Terra": 0,
+   "Energia": 80,
+   "Gelo": 85,
+   "Sagrado": 100,
+   "Morte": 90,
+   "Life Drain": 100
+  },
+  "Mutated Bat": {
+   "Físico": 100,
+   "Fogo": 100,
+   "Terra": 0,
+   "Energia": 100,
+   "Gelo": 100,
+   "Sagrado": 100,
+   "Morte": 0,
+   "Life Drain": 100
+  },
+  "Mutated Tiger": {
+   "Físico": 100,
+   "Fogo": 80,
+   "Terra": 20,
+   "Energia": 80,
+   "Gelo": 80,
+   "Sagrado": 100,
+   "Morte": 105,
+   "Life Drain": 100
+  },
+  "Phantasm": {
+   "Físico": 0,
+   "Fogo": 110,
+   "Terra": 80,
+   "Energia": 110,
+   "Gelo": 80,
+   "Sagrado": 110,
+   "Morte": 0,
+   "Life Drain": 0
+  },
+  "Nightmare": {
+   "Físico": 100,
+   "Fogo": 80,
+   "Terra": 0,
+   "Energia": 80,
+   "Gelo": 90,
+   "Sagrado": 125,
+   "Morte": 0,
+   "Life Drain": 0
+  },
+  "Hellfire Fighter": {
+   "Físico": 50,
+   "Fogo": 0,
+   "Terra": 100,
+   "Energia": 80,
+   "Gelo": 125,
+   "Sagrado": 100,
+   "Morte": 80,
+   "Life Drain": 100
+  },
+  "Lancer Beetle": {
+   "Físico": 100,
+   "Fogo": 100,
+   "Terra": 0,
+   "Energia": 100,
+   "Gelo": 100,
+   "Sagrado": 100,
+   "Morte": 50,
+   "Life Drain": 0
+  },
+  "Wailing Widow": {
+   "Físico": 100,
+   "Fogo": 110,
+   "Terra": 0,
+   "Energia": 100,
+   "Gelo": 100,
+   "Sagrado": 90,
+   "Morte": 0,
+   "Life Drain": 100
+  },
+  "Betrayed Wraith": {
+   "Físico": 100,
+   "Fogo": 0,
+   "Terra": 0,
+   "Energia": 90,
+   "Gelo": 50,
+   "Sagrado": 120,
+   "Morte": 0,
+   "Life Drain": 0
+  },
+  "Shark": {
+   "Físico": 95,
+   "Fogo": 45,
+   "Terra": 80,
+   "Energia": 105,
+   "Gelo": 90,
+   "Sagrado": 100,
+   "Morte": 100,
+   "Life Drain": 100
+  },
+  "Blightwalker": {
+   "Físico": 110,
+   "Fogo": 50,
+   "Terra": 0,
+   "Energia": 80,
+   "Gelo": 85,
+   "Sagrado": 130,
+   "Morte": 0,
+   "Life Drain": 100
+  },
+  "Fury": {
+   "Físico": 110,
+   "Fogo": 0,
+   "Terra": 110,
+   "Energia": 110,
+   "Gelo": 70,
+   "Sagrado": 70,
+   "Morte": 110,
+   "Life Drain": 100
+  },
+  "Lost Soul": {
+   "Físico": 100,
+   "Fogo": 0,
+   "Terra": 0,
+   "Energia": 90,
+   "Gelo": 50,
+   "Sagrado": 125,
+   "Morte": 0,
+   "Life Drain": 0
+  },
+  "Hand of Cursed Fate": {
+   "Físico": 100,
+   "Fogo": 0,
+   "Terra": 0,
+   "Energia": 95,
+   "Gelo": 110,
+   "Sagrado": 125,
+   "Morte": 0,
+   "Life Drain": 100
+  },
+  "Son of Verminor": {
+   "Físico": 100,
+   "Fogo": 90,
+   "Terra": 0,
+   "Energia": 80,
+   "Gelo": 100,
+   "Sagrado": 100,
+   "Morte": 100,
+   "Life Drain": 100
+  },
+  "Defiler": {
+   "Físico": 100,
+   "Fogo": 125,
+   "Terra": 0,
+   "Energia": 90,
+   "Gelo": 80,
+   "Sagrado": 100,
+   "Morte": 100,
+   "Life Drain": 100
+  },
+  "Lich": {
+   "Físico": 100,
+   "Fogo": 100,
+   "Terra": 0,
+   "Energia": 20,
+   "Gelo": 100,
+   "Sagrado": 120,
+   "Morte": 0,
+   "Life Drain": 0
+  },
+  "Dragon Lord": {
+   "Físico": 100,
+   "Fogo": 0,
+   "Terra": 20,
+   "Energia": 80,
+   "Gelo": 110,
+   "Sagrado": 100,
+   "Morte": 100,
+   "Life Drain": 100
+  },
+  "Undead Dragon": {
+   "Físico": 95,
+   "Fogo": 0,
+   "Terra": 0,
+   "Energia": 100,
+   "Gelo": 10,
+   "Sagrado": 125,
+   "Morte": 0,
+   "Life Drain": 100
+  },
+  "Silencer": {
+   "Físico": 95,
+   "Fogo": 70,
+   "Terra": 0,
+   "Energia": 85,
+   "Gelo": 85,
+   "Sagrado": 125,
+   "Morte": 35,
+   "Life Drain": 100
+  },
+  "Diabolic Imp": {
+   "Físico": 100,
+   "Fogo": 0,
+   "Terra": 50,
+   "Energia": 100,
+   "Gelo": 110,
+   "Sagrado": 105,
+   "Morte": 90,
+   "Life Drain": 0
+  },
+  "Hellhound": {
+   "Físico": 100,
+   "Fogo": 0,
+   "Terra": 80,
+   "Energia": 90,
+   "Gelo": 105,
+   "Sagrado": 105,
+   "Morte": 100,
+   "Life Drain": 100
+  },
+  "Burster Spectre": {
+   "Físico": 0,
+   "Fogo": 120,
+   "Terra": 100,
+   "Energia": 100,
+   "Gelo": 30,
+   "Sagrado": 100,
+   "Morte": 100,
+   "Life Drain": 100
+  },
+  "Scarab": {
+   "Físico": 95,
+   "Fogo": 118,
+   "Terra": 0,
+   "Energia": 90,
+   "Gelo": 80,
+   "Sagrado": 100,
+   "Morte": 100,
+   "Life Drain": 100
+  },
+  "Giant Spider": {
+   "Físico": 100,
+   "Fogo": 110,
+   "Terra": 0,
+   "Energia": 80,
+   "Gelo": 80,
+   "Sagrado": 100,
+   "Morte": 100,
+   "Life Drain": 100
+  },
+  "Warlock": {
+   "Físico": 105,
+   "Fogo": 0,
+   "Terra": 5,
+   "Energia": 0,
+   "Gelo": 0,
+   "Sagrado": 108,
+   "Morte": 100,
+   "Life Drain": 100
+  },
+  "Rat": {
+   "Físico": 100,
+   "Fogo": 100,
+   "Terra": 80,
+   "Energia": 100,
+   "Gelo": 110,
+   "Sagrado": 80,
+   "Morte": 110,
+   "Life Drain": 100
+  },
+  "Corym Charlatan": {
+   "Físico": 100,
+   "Fogo": 100,
+   "Terra": 75,
+   "Energia": 75,
+   "Gelo": 100,
+   "Sagrado": 105,
+   "Morte": 85,
+   "Life Drain": 100
+  },
+  "Leaf Golem": {
+   "Físico": 100,
+   "Fogo": 105,
+   "Terra": 60,
+   "Energia": 100,
+   "Gelo": 105,
+   "Sagrado": 100,
+   "Morte": 100,
+   "Life Drain": 100
+  },
+  "Haunted Treeling": {
+   "Físico": 100,
+   "Fogo": 105,
+   "Terra": 0,
+   "Energia": 100,
+   "Gelo": 90,
+   "Sagrado": 80,
+   "Morte": 90,
+   "Life Drain": 100
+  },
+  "Wilting Leaf Golem": {
+   "Físico": 100,
+   "Fogo": 105,
+   "Terra": 60,
+   "Energia": 100,
+   "Gelo": 105,
+   "Sagrado": 100,
+   "Morte": 100,
+   "Life Drain": 100
+  },
+  "Massive Fire Elemental": {
+   "Físico": 50,
+   "Fogo": 0,
+   "Terra": 100,
+   "Energia": 70,
+   "Gelo": 115,
+   "Sagrado": 100,
+   "Morte": 80,
+   "Life Drain": 100
+  },
+  "Forest Fury": {
+   "Físico": 100,
+   "Fogo": 105,
+   "Terra": 100,
+   "Energia": 100,
+   "Gelo": 100,
+   "Sagrado": 90,
+   "Morte": 60,
+   "Life Drain": 100
+  },
+  "Flimsy Lost Soul": {
+   "Físico": 50,
+   "Fogo": 100,
+   "Terra": 80,
+   "Energia": 80,
+   "Gelo": 100,
+   "Sagrado": 120,
+   "Morte": 0,
+   "Life Drain": 100
+  },
+  "Orc": {
+   "Físico": 100,
+   "Fogo": 100,
+   "Terra": 110,
+   "Energia": 80,
+   "Gelo": 100,
+   "Sagrado": 90,
+   "Morte": 110,
+   "Life Drain": 100
+  },
+  "Orc Spearman": {
+   "Físico": 100,
+   "Fogo": 100,
+   "Terra": 110,
+   "Energia": 80,
+   "Gelo": 100,
+   "Sagrado": 80,
+   "Morte": 110,
+   "Life Drain": 100
+  },
+  "Efreet": {
+   "Físico": 100,
+   "Fogo": 10,
+   "Terra": 90,
+   "Energia": 40,
+   "Gelo": 105,
+   "Sagrado": 108,
+   "Morte": 80,
+   "Life Drain": 100
+  },
+  "Mean Lost Soul": {
+   "Físico": 45,
+   "Fogo": 100,
+   "Terra": 80,
+   "Energia": 70,
+   "Gelo": 100,
+   "Sagrado": 130,
+   "Morte": 0,
+   "Life Drain": 100
+  },
+  "Behemoth": {
+   "Físico": 90,
+   "Fogo": 70,
+   "Terra": 20,
+   "Energia": 90,
+   "Gelo": 110,
+   "Sagrado": 70,
+   "Morte": 105,
+   "Life Drain": 100
+  },
+  "Freakish Lost Soul": {
+   "Físico": 40,
+   "Fogo": 100,
+   "Terra": 30,
+   "Energia": 65,
+   "Gelo": 100,
+   "Sagrado": 140,
+   "Morte": 0,
+   "Life Drain": 100
+  },
+  "Orc Rider": {
+   "Físico": 100,
+   "Fogo": 100,
+   "Terra": 110,
+   "Energia": 80,
+   "Gelo": 100,
+   "Sagrado": 90,
+   "Morte": 110,
+   "Life Drain": 100
+  },
+  "Marsh Stalker": {
+   "Físico": 100,
+   "Fogo": 100,
+   "Terra": 105,
+   "Energia": 100,
+   "Gelo": 95,
+   "Sagrado": 100,
+   "Morte": 100,
+   "Life Drain": 100
+  },
+  "Orc Warrior": {
+   "Físico": 100,
+   "Fogo": 100,
+   "Terra": 110,
+   "Energia": 70,
+   "Gelo": 100,
+   "Sagrado": 90,
+   "Morte": 110,
+   "Life Drain": 100
+  },
+  "Banshee": {
+   "Físico": 100,
+   "Fogo": 0,
+   "Terra": 0,
+   "Energia": 100,
+   "Gelo": 100,
+   "Sagrado": 125,
+   "Morte": 0,
+   "Life Drain": 0
+  },
+  "Bog Raider": {
+   "Físico": 105,
+   "Fogo": 15,
+   "Terra": 70,
+   "Energia": 110,
+   "Gelo": 105,
+   "Sagrado": 105,
+   "Morte": 95,
+   "Life Drain": 100
+  },
+  "Elder Forest Fury": {
+   "Físico": 100,
+   "Fogo": 105,
+   "Terra": 100,
+   "Energia": 100,
+   "Gelo": 100,
+   "Sagrado": 90,
+   "Morte": 60,
+   "Life Drain": 100
+  },
+  "Corym Skirmisher": {
+   "Físico": 100,
+   "Fogo": 100,
+   "Terra": 75,
+   "Energia": 85,
+   "Gelo": 100,
+   "Sagrado": 105,
+   "Morte": 80,
+   "Life Drain": 100
+  },
+  "Emerald Damselfly": {
+   "Físico": 100,
+   "Fogo": 100,
+   "Terra": 100,
+   "Energia": 100,
+   "Gelo": 100,
+   "Sagrado": 100,
+   "Morte": 100,
+   "Life Drain": 100
+  },
+  "Braindeath": {
+   "Físico": 85,
+   "Fogo": 115,
+   "Terra": 0,
+   "Energia": 90,
+   "Gelo": 80,
+   "Sagrado": 120,
+   "Morte": 0,
+   "Life Drain": 100
+  },
+  "Orc Berserker": {
+   "Físico": 100,
+   "Fogo": 100,
+   "Terra": 110,
+   "Energia": 85,
+   "Gelo": 100,
+   "Sagrado": 90,
+   "Morte": 110,
+   "Life Drain": 100
+  },
+  "Orc Leader": {
+   "Físico": 100,
+   "Fogo": 0,
+   "Terra": 110,
+   "Energia": 80,
+   "Gelo": 100,
+   "Sagrado": 80,
+   "Morte": 110,
+   "Life Drain": 100
+  },
+  "Orc Shaman": {
+   "Físico": 100,
+   "Fogo": 100,
+   "Terra": 110,
+   "Energia": 50,
+   "Gelo": 100,
+   "Sagrado": 90,
+   "Morte": 105,
+   "Life Drain": 100
+  },
+  "Orc Warlord": {
+   "Físico": 100,
+   "Fogo": 20,
+   "Terra": 110,
+   "Energia": 80,
+   "Gelo": 100,
+   "Sagrado": 90,
+   "Morte": 105,
+   "Life Drain": 100
+  },
+  "Ripper Spectre": {
+   "Físico": 30,
+   "Fogo": 120,
+   "Terra": 80,
+   "Energia": 110,
+   "Gelo": 100,
+   "Sagrado": 100,
+   "Morte": 100,
+   "Life Drain": 100
+  },
+  "Corym Vanguard": {
+   "Físico": 100,
+   "Fogo": 100,
+   "Terra": 100,
+   "Energia": 80,
+   "Gelo": 90,
+   "Sagrado": 100,
+   "Morte": 100,
+   "Life Drain": 100
+  },
+  "War Golem": {
+   "Físico": 90,
+   "Fogo": 85,
+   "Terra": 50,
+   "Energia": 95,
+   "Gelo": 70,
+   "Sagrado": 50,
+   "Morte": 80,
+   "Life Drain": 100
+  },
+  "Acolyte of the Cult": {
+   "Físico": 110,
+   "Fogo": 100,
+   "Terra": 80,
+   "Energia": 110,
+   "Gelo": 80,
+   "Sagrado": 80,
+   "Morte": 105,
+   "Life Drain": 100
+  },
+  "Adept of the Cult": {
+   "Físico": 100,
+   "Fogo": 100,
+   "Terra": 60,
+   "Energia": 105,
+   "Gelo": 80,
+   "Sagrado": 70,
+   "Morte": 105,
+   "Life Drain": 100
+  },
+  "Amazon": {
+   "Físico": 105,
+   "Fogo": 100,
+   "Terra": 100,
+   "Energia": 100,
+   "Gelo": 100,
+   "Sagrado": 100,
+   "Morte": 105,
+   "Life Drain": 100
+  },
+  "Animated Feather": {
+   "Físico": 100,
+   "Fogo": 118,
+   "Terra": 100,
+   "Energia": 100,
+   "Gelo": 0,
+   "Sagrado": 100,
+   "Morte": 100,
+   "Life Drain": 100
+  },
+  "Assassin": {
+   "Físico": 110,
+   "Fogo": 100,
+   "Terra": 100,
+   "Energia": 100,
+   "Gelo": 100,
+   "Sagrado": 100,
+   "Morte": 105,
+   "Life Drain": 100
+  },
+  "Badger": {
+   "Físico": 100,
+   "Fogo": 100,
+   "Terra": 100,
+   "Energia": 100,
+   "Gelo": 100,
+   "Sagrado": 100,
+   "Morte": 100,
+   "Life Drain": 100
+  },
+  "Bandit": {
+   "Físico": 110,
+   "Fogo": 100,
+   "Terra": 100,
+   "Energia": 100,
+   "Gelo": 100,
+   "Sagrado": 100,
+   "Morte": 105,
+   "Life Drain": 100
+  },
+  "Barbarian Bloodwalker": {
+   "Físico": 90,
+   "Fogo": 100,
+   "Terra": 105,
+   "Energia": 90,
+   "Gelo": 50,
+   "Sagrado": 80,
+   "Morte": 110,
+   "Life Drain": 100
+  },
+  "Barbarian Brutetamer": {
+   "Físico": 110,
+   "Fogo": 100,
+   "Terra": 100,
+   "Energia": 80,
+   "Gelo": 50,
+   "Sagrado": 90,
+   "Morte": 105,
+   "Life Drain": 0
+  },
+  "Barbarian Headsplitter": {
+   "Físico": 100,
+   "Fogo": 100,
+   "Terra": 110,
+   "Energia": 80,
+   "Gelo": 50,
+   "Sagrado": 80,
+   "Morte": 110,
+   "Life Drain": 100
+  },
+  "Barbarian Skullhunter": {
+   "Físico": 90,
+   "Fogo": 100,
+   "Terra": 110,
+   "Energia": 80,
+   "Gelo": 50,
+   "Sagrado": 90,
+   "Morte": 105,
+   "Life Drain": 100
+  },
+  "Blood Crab": {
+   "Físico": 95,
+   "Fogo": 110,
+   "Terra": 0,
+   "Energia": 105,
+   "Gelo": 0,
+   "Sagrado": 100,
+   "Morte": 100,
+   "Life Drain": 100
+  },
+  "Blood Priest": {
+   "Físico": 108,
+   "Fogo": 108,
+   "Terra": 0,
+   "Energia": 85,
+   "Gelo": 85,
+   "Sagrado": 108,
+   "Morte": 50,
+   "Life Drain": 100
+  },
+  "Blue Djinn": {
+   "Físico": 100,
+   "Fogo": 20,
+   "Terra": 100,
+   "Energia": 50,
+   "Gelo": 110,
+   "Sagrado": 80,
+   "Morte": 113,
+   "Life Drain": 100
+  },
+  "Bonelord": {
+   "Físico": 100,
+   "Fogo": 110,
+   "Terra": 0,
+   "Energia": 100,
+   "Gelo": 80,
+   "Sagrado": 100,
+   "Morte": 100,
+   "Life Drain": 0
+  },
+  "Bony Sea Devil": {
+   "Físico": 100,
+   "Fogo": 105,
+   "Terra": 60,
+   "Energia": 100,
+   "Gelo": 40,
+   "Sagrado": 110,
+   "Morte": 95,
+   "Life Drain": 100
+  },
+  "Brachiodemon": {
+   "Físico": 100,
+   "Fogo": 70,
+   "Terra": 100,
+   "Energia": 100,
+   "Gelo": 125,
+   "Sagrado": 135,
+   "Morte": 50,
+   "Life Drain": 100
+  },
+  "Brain Squid": {
+   "Físico": 100,
+   "Fogo": 100,
+   "Terra": 100,
+   "Energia": 0,
+   "Gelo": 100,
+   "Sagrado": 0,
+   "Morte": 115,
+   "Life Drain": 100
+  },
+  "Branchy Crawler": {
+   "Físico": 100,
+   "Fogo": 109,
+   "Terra": 50,
+   "Energia": 105,
+   "Gelo": 100,
+   "Sagrado": 60,
+   "Morte": 115,
+   "Life Drain": 100
+  },
+  "Bug": {
+   "Físico": 100,
+   "Fogo": 110,
+   "Terra": 100,
+   "Energia": 100,
+   "Gelo": 100,
+   "Sagrado": 100,
+   "Morte": 100,
+   "Life Drain": 100
+  },
+  "Burning Book": {
+   "Físico": 100,
+   "Fogo": 0,
+   "Terra": 100,
+   "Energia": 100,
+   "Gelo": 110,
+   "Sagrado": 100,
+   "Morte": 100,
+   "Life Drain": 100
+  },
+  "Capricious Phantom": {
+   "Físico": 110,
+   "Fogo": 100,
+   "Terra": 50,
+   "Energia": 100,
+   "Gelo": 100,
+   "Sagrado": 100,
+   "Morte": 100,
+   "Life Drain": 100
+  },
+  "Cave Devourer": {
+   "Físico": 100,
+   "Fogo": 120,
+   "Terra": 100,
+   "Energia": 100,
+   "Gelo": 100,
+   "Sagrado": 100,
+   "Morte": 100,
+   "Life Drain": 100
+  },
+  "Chasm Spawn": {
+   "Físico": 100,
+   "Fogo": 130,
+   "Terra": 100,
+   "Energia": 100,
+   "Gelo": 100,
+   "Sagrado": 100,
+   "Morte": 100,
+   "Life Drain": 100
+  },
+  "Chicken": {
+   "Físico": 100,
+   "Fogo": 100,
+   "Terra": 100,
+   "Energia": 100,
+   "Gelo": 100,
+   "Sagrado": 100,
+   "Morte": 100,
+   "Life Drain": 100
+  },
+  "Cliff Strider": {
+   "Físico": 90,
+   "Fogo": 80,
+   "Terra": 0,
+   "Energia": 95,
+   "Gelo": 80,
+   "Sagrado": 100,
+   "Morte": 65,
+   "Life Drain": 100
+  },
+  "Cloak of Terror": {
+   "Físico": 100,
+   "Fogo": 100,
+   "Terra": 105,
+   "Energia": 40,
+   "Gelo": 100,
+   "Sagrado": 60,
+   "Morte": 120,
+   "Life Drain": 100
+  },
+  "Courage Leech": {
+   "Físico": 80,
+   "Fogo": 100,
+   "Terra": 120,
+   "Energia": 50,
+   "Gelo": 100,
+   "Sagrado": 70,
+   "Morte": 125,
+   "Life Drain": 100
+  },
+  "Crawler": {
+   "Físico": 100,
+   "Fogo": 108,
+   "Terra": 0,
+   "Energia": 100,
+   "Gelo": 107,
+   "Sagrado": 105,
+   "Morte": 95,
+   "Life Drain": 100
+  },
+  "Crystalcrusher": {
+   "Físico": 100,
+   "Fogo": 85,
+   "Terra": 0,
+   "Energia": 105,
+   "Gelo": 103,
+   "Sagrado": 110,
+   "Morte": 90,
+   "Life Drain": 100
+  },
+  "Cyclops": {
+   "Físico": 100,
+   "Fogo": 100,
+   "Terra": 110,
+   "Energia": 75,
+   "Gelo": 100,
+   "Sagrado": 80,
+   "Morte": 110,
+   "Life Drain": 100
+  },
+  "Dark Monk": {
+   "Físico": 110,
+   "Fogo": 100,
+   "Terra": 100,
+   "Energia": 100,
+   "Gelo": 100,
+   "Sagrado": 110,
+   "Morte": 60,
+   "Life Drain": 100
+  },
+  "Deepworm": {
+   "Físico": 100,
+   "Fogo": 120,
+   "Terra": 80,
+   "Energia": 100,
+   "Gelo": 100,
+   "Sagrado": 100,
+   "Morte": 100,
+   "Life Drain": 100
+  },
+  "Deer": {
+   "Físico": 100,
+   "Fogo": 100,
+   "Terra": 100,
+   "Energia": 100,
+   "Gelo": 100,
+   "Sagrado": 100,
+   "Morte": 100,
+   "Life Drain": 100
+  },
+  "Demon Skeleton": {
+   "Físico": 100,
+   "Fogo": 0,
+   "Terra": 0,
+   "Energia": 100,
+   "Gelo": 100,
+   "Sagrado": 125,
+   "Morte": 0,
+   "Life Drain": 0
+  },
+  "Diremaw": {
+   "Físico": 100,
+   "Fogo": 100,
+   "Terra": 80,
+   "Energia": 100,
+   "Gelo": 120,
+   "Sagrado": 100,
+   "Morte": 100,
+   "Life Drain": 100
+  },
+  "Distorted Phantom": {
+   "Físico": 110,
+   "Fogo": 100,
+   "Terra": 50,
+   "Energia": 100,
+   "Gelo": 100,
+   "Sagrado": 100,
+   "Morte": 100,
+   "Life Drain": 100
+  },
+  "Dragolisk": {
+   "Físico": 85,
+   "Fogo": 100,
+   "Terra": 110,
+   "Energia": 100,
+   "Gelo": 105,
+   "Sagrado": 115,
+   "Morte": 110,
+   "Life Drain": 100
+  },
+  "Dragon": {
+   "Físico": 100,
+   "Fogo": 0,
+   "Terra": 20,
+   "Energia": 80,
+   "Gelo": 110,
+   "Sagrado": 100,
+   "Morte": 100,
+   "Life Drain": 100
+  },
+  "Drillworm": {
+   "Físico": 100,
+   "Fogo": 105,
+   "Terra": 0,
+   "Energia": 85,
+   "Gelo": 84,
+   "Sagrado": 85,
+   "Morte": 85,
+   "Life Drain": 100
+  },
+  "Druid's Apparition": {
+   "Físico": 120,
+   "Fogo": 120,
+   "Terra": 100,
+   "Energia": 100,
+   "Gelo": 70,
+   "Sagrado": 60,
+   "Morte": 120,
+   "Life Drain": 100
+  },
+  "Dwarf": {
+   "Físico": 100,
+   "Fogo": 105,
+   "Terra": 90,
+   "Energia": 100,
+   "Gelo": 100,
+   "Sagrado": 100,
+   "Morte": 105,
+   "Life Drain": 100
+  },
+  "Earth Elemental": {
+   "Físico": 65,
+   "Fogo": 125,
+   "Terra": 0,
+   "Energia": 0,
+   "Gelo": 95,
+   "Sagrado": 50,
+   "Morte": 60,
+   "Life Drain": 100
+  },
+  "Elder Bonelord": {
+   "Físico": 100,
+   "Fogo": 110,
+   "Terra": 0,
+   "Energia": 80,
+   "Gelo": 70,
+   "Sagrado": 100,
+   "Morte": 70,
+   "Life Drain": 0
+  },
+  "Elder Wyrm": {
+   "Físico": 100,
+   "Fogo": 70,
+   "Terra": 25,
+   "Energia": 0,
+   "Gelo": 100,
+   "Sagrado": 100,
+   "Morte": 100,
+   "Life Drain": 100
+  },
+  "Elf": {
+   "Físico": 100,
+   "Fogo": 100,
+   "Terra": 100,
+   "Energia": 100,
+   "Gelo": 100,
+   "Sagrado": 80,
+   "Morte": 110,
+   "Life Drain": 100
+  },
+  "Elf Arcanist": {
+   "Físico": 100,
+   "Fogo": 50,
+   "Terra": 100,
+   "Energia": 80,
+   "Gelo": 100,
+   "Sagrado": 110,
+   "Morte": 80,
+   "Life Drain": 100
+  },
+  "Elf Scout": {
+   "Físico": 100,
+   "Fogo": 100,
+   "Terra": 100,
+   "Energia": 100,
+   "Gelo": 100,
+   "Sagrado": 80,
+   "Morte": 110,
+   "Life Drain": 100
+  },
+  "Energetic Book": {
+   "Físico": 100,
+   "Fogo": 100,
+   "Terra": 110,
+   "Energia": 0,
+   "Gelo": 100,
+   "Sagrado": 0,
+   "Morte": 100,
+   "Life Drain": 100
+  },
+  "Energuardian of Tales": {
+   "Físico": 100,
+   "Fogo": 100,
+   "Terra": 112,
+   "Energia": 0,
+   "Gelo": 100,
+   "Sagrado": 100,
+   "Morte": 100,
+   "Life Drain": 100
+  },
+  "Enlightened of the Cult": {
+   "Físico": 105,
+   "Fogo": 100,
+   "Terra": 100,
+   "Energia": 105,
+   "Gelo": 80,
+   "Sagrado": 80,
+   "Morte": 105,
+   "Life Drain": 100
+  },
+  "Enraged Crystal Golem": {
+   "Físico": 80,
+   "Fogo": 0,
+   "Terra": 100,
+   "Energia": 100,
+   "Gelo": 0,
+   "Sagrado": 100,
+   "Morte": 100,
+   "Life Drain": 100
+  },
+  "Eternal Guardian": {
+   "Físico": 80,
+   "Fogo": 30,
+   "Terra": 0,
+   "Energia": 90,
+   "Gelo": 90,
+   "Sagrado": 80,
+   "Morte": 80,
+   "Life Drain": 100
+  },
+  "Execowtioner": {
+   "Físico": 90,
+   "Fogo": 100,
+   "Terra": 85,
+   "Energia": 90,
+   "Gelo": 90,
+   "Sagrado": 100,
+   "Morte": 85,
+   "Life Drain": 100
+  },
+  "Frost Troll": {
+   "Físico": 100,
+   "Fogo": 60,
+   "Terra": 110,
+   "Energia": 115,
+   "Gelo": 100,
+   "Sagrado": 90,
+   "Morte": 110,
+   "Life Drain": 100
+  },
+  "Gazer Spectre": {
+   "Físico": 15,
+   "Fogo": 30,
+   "Terra": 100,
+   "Energia": 100,
+   "Gelo": 130,
+   "Sagrado": 100,
+   "Morte": 100,
+   "Life Drain": 100
+  },
+  "Ghost Wolf": {
+   "Físico": 65,
+   "Fogo": 105,
+   "Terra": 90,
+   "Energia": 100,
+   "Gelo": 100,
+   "Sagrado": 105,
+   "Morte": 80,
+   "Life Drain": 100
+  },
+  "Gloom Wolf": {
+   "Físico": 100,
+   "Fogo": 105,
+   "Terra": 80,
+   "Energia": 100,
+   "Gelo": 105,
+   "Sagrado": 105,
+   "Morte": 90,
+   "Life Drain": 100
+  },
+  "Green Djinn": {
+   "Físico": 80,
+   "Fogo": 20,
+   "Terra": 100,
+   "Energia": 50,
+   "Gelo": 110,
+   "Sagrado": 113,
+   "Morte": 80,
+   "Life Drain": 100
+  },
+  "Grim Reaper": {
+   "Físico": 75,
+   "Fogo": 110,
+   "Terra": 60,
+   "Energia": 110,
+   "Gelo": 35,
+   "Sagrado": 110,
+   "Morte": 20,
+   "Life Drain": 100
+  },
+  "Guardian of Tales": {
+   "Físico": 100,
+   "Fogo": 0,
+   "Terra": 100,
+   "Energia": 100,
+   "Gelo": 112,
+   "Sagrado": 100,
+   "Morte": 50,
+   "Life Drain": 100
+  },
+  "Hazardous Phantom": {
+   "Físico": 100,
+   "Fogo": 100,
+   "Terra": 100,
+   "Energia": 100,
+   "Gelo": 100,
+   "Sagrado": 100,
+   "Morte": 100,
+   "Life Drain": 100
+  },
+  "Hero": {
+   "Físico": 90,
+   "Fogo": 70,
+   "Terra": 50,
+   "Energia": 60,
+   "Gelo": 90,
+   "Sagrado": 50,
+   "Morte": 120,
+   "Life Drain": 100
+  },
+  "High Voltage Elemental": {
+   "Físico": 65,
+   "Fogo": 200,
+   "Terra": 115,
+   "Energia": 0,
+   "Gelo": 0,
+   "Sagrado": 95,
+   "Morte": 95,
+   "Life Drain": 100
+  },
+  "Hunter": {
+   "Físico": 105,
+   "Fogo": 100,
+   "Terra": 100,
+   "Energia": 100,
+   "Gelo": 100,
+   "Sagrado": 80,
+   "Morte": 100,
+   "Life Drain": 100
+  },
+  "Hydra": {
+   "Físico": 105,
+   "Fogo": 100,
+   "Terra": 0,
+   "Energia": 110,
+   "Gelo": 50,
+   "Sagrado": 70,
+   "Morte": 100,
+   "Life Drain": 0
+  },
+  "Icecold Book": {
+   "Físico": 100,
+   "Fogo": 110,
+   "Terra": 100,
+   "Energia": 100,
+   "Gelo": 0,
+   "Sagrado": 100,
+   "Morte": 100,
+   "Life Drain": 100
+  },
+  "Infernal Demon": {
+   "Físico": 70,
+   "Fogo": 60,
+   "Terra": 100,
+   "Energia": 100,
+   "Gelo": 120,
+   "Sagrado": 125,
+   "Morte": 50,
+   "Life Drain": 100
+  },
+  "Infernal Phantom": {
+   "Físico": 110,
+   "Fogo": 20,
+   "Terra": 110,
+   "Energia": 99,
+   "Gelo": 120,
+   "Sagrado": 120,
+   "Morte": 0,
+   "Life Drain": 100
+  },
+  "Ink Blob": {
+   "Físico": 100,
+   "Fogo": 100,
+   "Terra": 0,
+   "Energia": 108,
+   "Gelo": 100,
+   "Sagrado": 100,
+   "Morte": 100,
+   "Life Drain": 100
+  },
+  "Insectoid Worker": {
+   "Físico": 95,
+   "Fogo": 110,
+   "Terra": 0,
+   "Energia": 105,
+   "Gelo": 110,
+   "Sagrado": 100,
+   "Morte": 100,
+   "Life Drain": 100
+  },
+  "Ironblight": {
+   "Físico": 85,
+   "Fogo": 40,
+   "Terra": 0,
+   "Energia": 75,
+   "Gelo": 80,
+   "Sagrado": 100,
+   "Morte": 60,
+   "Life Drain": 100
+  },
+  "Killer Caiman": {
+   "Físico": 90,
+   "Fogo": 100,
+   "Terra": 80,
+   "Energia": 105,
+   "Gelo": 90,
+   "Sagrado": 100,
+   "Morte": 100,
+   "Life Drain": 100
+  },
+  "Knight's Apparition": {
+   "Físico": 50,
+   "Fogo": 120,
+   "Terra": 100,
+   "Energia": 100,
+   "Gelo": 90,
+   "Sagrado": 100,
+   "Morte": 120,
+   "Life Drain": 100
+  },
+  "Knowledge Elemental": {
+   "Físico": 100,
+   "Fogo": 100,
+   "Terra": 100,
+   "Energia": 0,
+   "Gelo": 100,
+   "Sagrado": 50,
+   "Morte": 120,
+   "Life Drain": 100
+  },
+  "Ladybug": {
+   "Físico": 110,
+   "Fogo": 115,
+   "Terra": 50,
+   "Energia": 100,
+   "Gelo": 105,
+   "Sagrado": 100,
+   "Morte": 100,
+   "Life Drain": 100
+  },
+  "Lizard Sentinel": {
+   "Físico": 100,
+   "Fogo": 110,
+   "Terra": 0,
+   "Energia": 90,
+   "Gelo": 80,
+   "Sagrado": 100,
+   "Morte": 100,
+   "Life Drain": 100
+  },
+  "Lizard Snakecharmer": {
+   "Físico": 110,
+   "Fogo": 110,
+   "Terra": 0,
+   "Energia": 80,
+   "Gelo": 80,
+   "Sagrado": 100,
+   "Morte": 100,
+   "Life Drain": 100
+  },
+  "Lizard Templar": {
+   "Físico": 100,
+   "Fogo": 110,
+   "Terra": 0,
+   "Energia": 80,
+   "Gelo": 90,
+   "Sagrado": 100,
+   "Morte": 100,
+   "Life Drain": 100
+  },
+  "Mammoth": {
+   "Físico": 90,
+   "Fogo": 110,
+   "Terra": 80,
+   "Energia": 100,
+   "Gelo": 80,
+   "Sagrado": 100,
+   "Morte": 100,
+   "Life Drain": 100
+  },
+  "Many Faces": {
+   "Físico": 100,
+   "Fogo": 105,
+   "Terra": 100,
+   "Energia": 100,
+   "Gelo": 70,
+   "Sagrado": 50,
+   "Morte": 130,
+   "Life Drain": 100
+  },
+  "Massive Earth Elemental": {
+   "Físico": 80,
+   "Fogo": 115,
+   "Terra": 0,
+   "Energia": 10,
+   "Gelo": 85,
+   "Sagrado": 50,
+   "Morte": 55,
+   "Life Drain": 100
+  },
+  "Medusa": {
+   "Físico": 100,
+   "Fogo": 110,
+   "Terra": 0,
+   "Energia": 110,
+   "Gelo": 80,
+   "Sagrado": 100,
+   "Morte": 100,
+   "Life Drain": 0
+  },
+  "Mega Dragon": {
+   "Físico": 100,
+   "Fogo": 100,
+   "Terra": 110,
+   "Energia": 110,
+   "Gelo": 100,
+   "Sagrado": 110,
+   "Morte": 100,
+   "Life Drain": 100
+  },
+  "Minotaur": {
+   "Físico": 100,
+   "Fogo": 80,
+   "Terra": 100,
+   "Energia": 100,
+   "Gelo": 110,
+   "Sagrado": 90,
+   "Morte": 110,
+   "Life Drain": 100
+  },
+  "Minotaur Amazon": {
+   "Físico": 100,
+   "Fogo": 105,
+   "Terra": 100,
+   "Energia": 110,
+   "Gelo": 95,
+   "Sagrado": 90,
+   "Morte": 90,
+   "Life Drain": 100
+  },
+  "Minotaur Hunter": {
+   "Físico": 100,
+   "Fogo": 90,
+   "Terra": 100,
+   "Energia": 100,
+   "Gelo": 105,
+   "Sagrado": 90,
+   "Morte": 100,
+   "Life Drain": 100
+  },
+  "Mole": {
+   "Físico": 95,
+   "Fogo": 110,
+   "Terra": 60,
+   "Energia": 90,
+   "Gelo": 100,
+   "Sagrado": 110,
+   "Morte": 60,
+   "Life Drain": 100
+  },
+  "Mooh'Tah Warrior": {
+   "Físico": 95,
+   "Fogo": 85,
+   "Terra": 90,
+   "Energia": 95,
+   "Gelo": 90,
+   "Sagrado": 100,
+   "Morte": 85,
+   "Life Drain": 100
+  },
+  "Moohtant": {
+   "Físico": 100,
+   "Fogo": 95,
+   "Terra": 0,
+   "Energia": 85,
+   "Gelo": 85,
+   "Sagrado": 100,
+   "Morte": 90,
+   "Life Drain": 100
+  },
+  "Mould Phantom": {
+   "Físico": 110,
+   "Fogo": 100,
+   "Terra": 50,
+   "Energia": 100,
+   "Gelo": 100,
+   "Sagrado": 100,
+   "Morte": 100,
+   "Life Drain": 100
+  },
+  "Mummy": {
+   "Físico": 100,
+   "Fogo": 100,
+   "Terra": 0,
+   "Energia": 100,
+   "Gelo": 80,
+   "Sagrado": 125,
+   "Morte": 0,
+   "Life Drain": 0
+  },
+  "Necromancer": {
+   "Físico": 105,
+   "Fogo": 105,
+   "Terra": 0,
+   "Energia": 80,
+   "Gelo": 90,
+   "Sagrado": 105,
+   "Morte": 50,
+   "Life Drain": 100
+  },
+  "Novice of the Cult": {
+   "Físico": 110,
+   "Fogo": 105,
+   "Terra": 90,
+   "Energia": 108,
+   "Gelo": 90,
+   "Sagrado": 90,
+   "Morte": 108,
+   "Life Drain": 100
+  },
+  "Orewalker": {
+   "Físico": 75,
+   "Fogo": 35,
+   "Terra": 0,
+   "Energia": 105,
+   "Gelo": 95,
+   "Sagrado": 100,
+   "Morte": 75,
+   "Life Drain": 100
+  },
+  "Paladin's Apparition": {
+   "Físico": 80,
+   "Fogo": 111,
+   "Terra": 100,
+   "Energia": 100,
+   "Gelo": 70,
+   "Sagrado": 60,
+   "Morte": 120,
+   "Life Drain": 100
+  },
+  "Pirate Buccaneer": {
+   "Físico": 105,
+   "Fogo": 105,
+   "Terra": 90,
+   "Energia": 105,
+   "Gelo": 105,
+   "Sagrado": 90,
+   "Morte": 105,
+   "Life Drain": 100
+  },
+  "Pirate Corsair": {
+   "Físico": 100,
+   "Fogo": 110,
+   "Terra": 80,
+   "Energia": 100,
+   "Gelo": 105,
+   "Sagrado": 90,
+   "Morte": 105,
+   "Life Drain": 100
+  },
+  "Pirate Cutthroat": {
+   "Físico": 100,
+   "Fogo": 105,
+   "Terra": 90,
+   "Energia": 100,
+   "Gelo": 105,
+   "Sagrado": 80,
+   "Morte": 105,
+   "Life Drain": 100
+  },
+  "Pirate Ghost": {
+   "Físico": 0,
+   "Fogo": 100,
+   "Terra": 0,
+   "Energia": 100,
+   "Gelo": 100,
+   "Sagrado": 125,
+   "Morte": 0,
+   "Life Drain": 0
+  },
+  "Pirate Marauder": {
+   "Físico": 100,
+   "Fogo": 110,
+   "Terra": 90,
+   "Energia": 103,
+   "Gelo": 100,
+   "Sagrado": 80,
+   "Morte": 105,
+   "Life Drain": 100
+  },
+  "Pirate Skeleton": {
+   "Físico": 100,
+   "Fogo": 100,
+   "Terra": 100,
+   "Energia": 100,
+   "Gelo": 100,
+   "Sagrado": 125,
+   "Morte": 0,
+   "Life Drain": 100
+  },
+  "Polar Bear": {
+   "Físico": 100,
+   "Fogo": 90,
+   "Terra": 100,
+   "Energia": 105,
+   "Gelo": 80,
+   "Sagrado": 100,
+   "Morte": 110,
+   "Life Drain": 100
+  },
+  "Priestess": {
+   "Físico": 110,
+   "Fogo": 60,
+   "Terra": 30,
+   "Energia": 100,
+   "Gelo": 100,
+   "Sagrado": 110,
+   "Morte": 90,
+   "Life Drain": 100
+  },
+  "Rage Squid": {
+   "Físico": 100,
+   "Fogo": 0,
+   "Terra": 100,
+   "Energia": 100,
+   "Gelo": 115,
+   "Sagrado": 100,
+   "Morte": 100,
+   "Life Drain": 100
+  },
+  "Rorc": {
+   "Físico": 100,
+   "Fogo": 100,
+   "Terra": 110,
+   "Energia": 80,
+   "Gelo": 100,
+   "Sagrado": 90,
+   "Morte": 110,
+   "Life Drain": 100
+  },
+  "Rotten Golem": {
+   "Físico": 80,
+   "Fogo": 125,
+   "Terra": 60,
+   "Energia": 115,
+   "Gelo": 100,
+   "Sagrado": 50,
+   "Morte": 120,
+   "Life Drain": 100
+  },
+  "Sea Serpent": {
+   "Físico": 110,
+   "Fogo": 70,
+   "Terra": 100,
+   "Energia": 105,
+   "Gelo": 0,
+   "Sagrado": 100,
+   "Morte": 90,
+   "Life Drain": 100
+  },
+  "Seacrest Serpent": {
+   "Físico": 90,
+   "Fogo": 80,
+   "Terra": 90,
+   "Energia": 90,
+   "Gelo": 0,
+   "Sagrado": 100,
+   "Morte": 90,
+   "Life Drain": 100
+  },
+  "Serpent Spawn": {
+   "Físico": 100,
+   "Fogo": 110,
+   "Terra": 0,
+   "Energia": 110,
+   "Gelo": 80,
+   "Sagrado": 100,
+   "Morte": 100,
+   "Life Drain": 100
+  },
+  "Silver Rabbit": {
+   "Físico": 100,
+   "Fogo": 100,
+   "Terra": 100,
+   "Energia": 100,
+   "Gelo": 100,
+   "Sagrado": 100,
+   "Morte": 100,
+   "Life Drain": 100
+  },
+  "Skeleton": {
+   "Físico": 100,
+   "Fogo": 100,
+   "Terra": 100,
+   "Energia": 100,
+   "Gelo": 100,
+   "Sagrado": 125,
+   "Morte": 0,
+   "Life Drain": 0
+  },
+  "Skeleton Warrior": {
+   "Físico": 100,
+   "Fogo": 100,
+   "Terra": 100,
+   "Energia": 100,
+   "Gelo": 100,
+   "Sagrado": 125,
+   "Morte": 0,
+   "Life Drain": 100
+  },
+  "Smuggler": {
+   "Físico": 105,
+   "Fogo": 100,
+   "Terra": 100,
+   "Energia": 100,
+   "Gelo": 100,
+   "Sagrado": 100,
+   "Morte": 105,
+   "Life Drain": 100
+  },
+  "Sorcerer's Apparition": {
+   "Físico": 120,
+   "Fogo": 120,
+   "Terra": 100,
+   "Energia": 100,
+   "Gelo": 70,
+   "Sagrado": 60,
+   "Morte": 120,
+   "Life Drain": 100
+  },
+  "Spider": {
+   "Físico": 100,
+   "Fogo": 120,
+   "Terra": 100,
+   "Energia": 100,
+   "Gelo": 100,
+   "Sagrado": 100,
+   "Morte": 100,
+   "Life Drain": 100
+  },
+  "Squid Warden": {
+   "Físico": 100,
+   "Fogo": 115,
+   "Terra": 100,
+   "Energia": 100,
+   "Gelo": 0,
+   "Sagrado": 100,
+   "Morte": 100,
+   "Life Drain": 100
+  },
+  "Swamp Troll": {
+   "Físico": 100,
+   "Fogo": 105,
+   "Terra": 85,
+   "Energia": 100,
+   "Gelo": 100,
+   "Sagrado": 100,
+   "Morte": 100,
+   "Life Drain": 100
+  },
+  "Swampling": {
+   "Físico": 100,
+   "Fogo": 100,
+   "Terra": 100,
+   "Energia": 100,
+   "Gelo": 100,
+   "Sagrado": 100,
+   "Morte": 100,
+   "Life Drain": 100
+  },
+  "Thornback Tortoise": {
+   "Físico": 70,
+   "Fogo": 110,
+   "Terra": 80,
+   "Energia": 100,
+   "Gelo": 80,
+   "Sagrado": 100,
+   "Morte": 100,
+   "Life Drain": 100
+  },
+  "Tortoise": {
+   "Físico": 80,
+   "Fogo": 110,
+   "Terra": 80,
+   "Energia": 100,
+   "Gelo": 80,
+   "Sagrado": 100,
+   "Morte": 100,
+   "Life Drain": 100
+  },
+  "Troll": {
+   "Físico": 100,
+   "Fogo": 100,
+   "Terra": 110,
+   "Energia": 80,
+   "Gelo": 100,
+   "Sagrado": 90,
+   "Morte": 110,
+   "Life Drain": 100
+  },
+  "Tunnel Tyrant": {
+   "Físico": 100,
+   "Fogo": 100,
+   "Terra": 100,
+   "Energia": 80,
+   "Gelo": 130,
+   "Sagrado": 100,
+   "Morte": 100,
+   "Life Drain": 100
+  },
+  "Turbulent Elemental": {
+   "Físico": 90,
+   "Fogo": 120,
+   "Terra": 60,
+   "Energia": 110,
+   "Gelo": 70,
+   "Sagrado": 100,
+   "Morte": 100,
+   "Life Drain": 100
+  },
+  "Usurper Archer": {
+   "Físico": 90,
+   "Fogo": 90,
+   "Terra": 100,
+   "Energia": 100,
+   "Gelo": 80,
+   "Sagrado": 90,
+   "Morte": 120,
+   "Life Drain": 100
+  },
+  "Usurper Knight": {
+   "Físico": 65,
+   "Fogo": 90,
+   "Terra": 100,
+   "Energia": 100,
+   "Gelo": 80,
+   "Sagrado": 85,
+   "Morte": 115,
+   "Life Drain": 100
+  },
+  "Usurper Warlock": {
+   "Físico": 90,
+   "Fogo": 95,
+   "Terra": 100,
+   "Energia": 100,
+   "Gelo": 70,
+   "Sagrado": 68,
+   "Morte": 110,
+   "Life Drain": 100
+  },
+  "Valkyrie": {
+   "Físico": 110,
+   "Fogo": 90,
+   "Terra": 100,
+   "Energia": 100,
+   "Gelo": 90,
+   "Sagrado": 95,
+   "Morte": 105,
+   "Life Drain": 100
+  },
+  "Vibrant Phantom": {
+   "Físico": 110,
+   "Fogo": 100,
+   "Terra": 110,
+   "Energia": 80,
+   "Gelo": 100,
+   "Sagrado": 90,
+   "Morte": 110,
+   "Life Drain": 100
+  },
+  "Vulcongra": {
+   "Físico": 100,
+   "Fogo": 0,
+   "Terra": 0,
+   "Energia": 100,
+   "Gelo": 105,
+   "Sagrado": 100,
+   "Morte": 95,
+   "Life Drain": 100
+  },
+  "Wardragon": {
+   "Físico": 100,
+   "Fogo": 100,
+   "Terra": 110,
+   "Energia": 105,
+   "Gelo": 110,
+   "Sagrado": 105,
+   "Morte": 100,
+   "Life Drain": 100
+  },
+  "Waspoid": {
+   "Físico": 102,
+   "Fogo": 110,
+   "Terra": 0,
+   "Energia": 75,
+   "Gelo": 100,
+   "Sagrado": 107,
+   "Morte": 95,
+   "Life Drain": 100
+  },
+  "Werebadger": {
+   "Físico": 95,
+   "Fogo": 105,
+   "Terra": 50,
+   "Energia": 90,
+   "Gelo": 105,
+   "Sagrado": 105,
+   "Morte": 60,
+   "Life Drain": 100
+  },
+  "Werebear": {
+   "Físico": 95,
+   "Fogo": 105,
+   "Terra": 50,
+   "Energia": 85,
+   "Gelo": 90,
+   "Sagrado": 105,
+   "Morte": 55,
+   "Life Drain": 100
+  },
+  "Wereboar": {
+   "Físico": 100,
+   "Fogo": 105,
+   "Terra": 50,
+   "Energia": 85,
+   "Gelo": 95,
+   "Sagrado": 105,
+   "Morte": 50,
+   "Life Drain": 100
+  },
+  "Werehyaena": {
+   "Físico": 100,
+   "Fogo": 50,
+   "Terra": 60,
+   "Energia": 100,
+   "Gelo": 120,
+   "Sagrado": 125,
+   "Morte": 100,
+   "Life Drain": 100
+  },
+  "Werehyaena Shaman": {
+   "Físico": 100,
+   "Fogo": 75,
+   "Terra": 60,
+   "Energia": 100,
+   "Gelo": 120,
+   "Sagrado": 95,
+   "Morte": 105,
+   "Life Drain": 100
+  },
+  "Werelion": {
+   "Físico": 100,
+   "Fogo": 75,
+   "Terra": 50,
+   "Energia": 100,
+   "Gelo": 125,
+   "Sagrado": 100,
+   "Morte": 55,
+   "Life Drain": 100
+  },
+  "Werelioness": {
+   "Físico": 100,
+   "Fogo": 65,
+   "Terra": 60,
+   "Energia": 100,
+   "Gelo": 125,
+   "Sagrado": 105,
+   "Morte": 50,
+   "Life Drain": 100
+  },
+  "White Lion": {
+   "Físico": 100,
+   "Fogo": 75,
+   "Terra": 70,
+   "Energia": 100,
+   "Gelo": 120,
+   "Sagrado": 100,
+   "Morte": 60,
+   "Life Drain": 100
+  },
+  "Wiggler": {
+   "Físico": 100,
+   "Fogo": 105,
+   "Terra": 0,
+   "Energia": 95,
+   "Gelo": 100,
+   "Sagrado": 100,
+   "Morte": 90,
+   "Life Drain": 100
+  },
+  "Wild Warrior": {
+   "Físico": 105,
+   "Fogo": 100,
+   "Terra": 100,
+   "Energia": 100,
+   "Gelo": 100,
+   "Sagrado": 90,
+   "Morte": 105,
+   "Life Drain": 100
+  },
+  "Winter Wolf": {
+   "Físico": 100,
+   "Fogo": 90,
+   "Terra": 100,
+   "Energia": 105,
+   "Gelo": 80,
+   "Sagrado": 90,
+   "Morte": 110,
+   "Life Drain": 100
+  },
+  "Wolf": {
+   "Físico": 100,
+   "Fogo": 100,
+   "Terra": 100,
+   "Energia": 100,
+   "Gelo": 110,
+   "Sagrado": 70,
+   "Morte": 105,
+   "Life Drain": 100
+  },
+  "Worm Priestess": {
+   "Físico": 100,
+   "Fogo": 90,
+   "Terra": 80,
+   "Energia": 100,
+   "Gelo": 95,
+   "Sagrado": 100,
+   "Morte": 95,
+   "Life Drain": 100
+  },
+  "Wyrm": {
+   "Físico": 100,
+   "Fogo": 80,
+   "Terra": 25,
+   "Energia": 0,
+   "Gelo": 105,
+   "Sagrado": 100,
+   "Morte": 105,
+   "Life Drain": 0
+  },
+  "Wyvern": {
+   "Físico": 100,
+   "Fogo": 100,
+   "Terra": 0,
+   "Energia": 80,
+   "Gelo": 90,
+   "Sagrado": 100,
+   "Morte": 100,
+   "Life Drain": 100
+  },
+  "Young Sea Serpent": {
+   "Físico": 120,
+   "Fogo": 70,
+   "Terra": 105,
+   "Energia": 110,
+   "Gelo": 0,
+   "Sagrado": 100,
+   "Morte": 115,
+   "Life Drain": 100
+  },
+  "mapa de neutro (provisorio, informado pelo dono em 14/12)": {
+   "Físico": 100,
+   "Fogo": 100,
+   "Terra": 100,
+   "Energia": 100,
+   "Gelo": 100,
+   "Sagrado": 100,
+   "Morte": 100
+  }
+ },
+ "locais": {
+  "Grounds of Damnation": [
+   "Vexclaw",
+   "Dark Torturer",
+   "Hellflayer",
+   "Grimeleech"
+  ],
+  "Energy Library": [
+   "Energetic Book",
+   "Brain Squid",
+   "Energuardian of Tales",
+   "Knowledge Elemental"
+  ],
+  "Kilmaresh Steppe": [
+   "Sphinx",
+   "Lamassu"
+  ],
+  "Hell Hub": [
+   "Demon",
+   "Vexclaw",
+   "Grimeleech",
+   "Hellflayer"
+  ],
+  "Netherworld": [
+   "Flimsy Lost Soul",
+   "Mean Lost Soul",
+   "Freakish Lost Soul"
+  ],
+  "Warzone 3": [
+   "Ironblight",
+   "Lost Berserker",
+   "Orewalker",
+   "Cliff Strider"
+  ]
+ }
+}

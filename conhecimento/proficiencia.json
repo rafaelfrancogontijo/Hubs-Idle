@@ -1,0 +1,135 @@
+{
+ "EK": {
+  "winterblade": {
+   "rotulo": "winterblade · Nível 4/4 · empunhada · perk esperando",
+   "elemento": null,
+   "perks": "winterblade Espada · arma de level 200 Nível 4/4 empunhada 0/4 perks escolhidos 1.917.016 / 6.000.000 para dominar Level 1 1.250 exp Liberado 5% do seu Shielding como dano extra nos auto-attacks Ativar: 600.000 gold Level 2 20.000 exp Liberado +20 de vida a cada kill Ativar: 1.200.000 gold +10 de mana a cada kill Ativar: 1.200.000 gold Level 3 80.000 exp Liberado +1 de Sword fighting Ativar: 2.400.000 gold 5% do seu Shielding como dano extra nas spells Ativar: 2.400.000 gold Level 4 300.000 exp Liberado +1 de ataque Ativar: 4.800.000 gold +2,5% de dano contra bosses e monstros influenciados Ativar: 4.800.000 gold Os perks só valem enquanto esta arma está empunhada. Limpar perks"
+  },
+  "magic sword": {
+   "rotulo": "magic sword · Nível 3/3",
+   "elemento": null,
+   "perks": "magic sword Espada · arma de level 80 Nível 3/3 3/3 perks escolhidos 1.082.962 / 2.000.000 para dominar Level 1 1.750 exp Bônus escolhido 7% do seu Sword fighting como dano extra nos auto-attacks Level 2 25.000 exp Bônus escolhido Intense Wound Cleansing: -30s de cooldown Ativar: 300.000 gold +1 de defesa da arma ou do escudo Ativar: 300.000 gold 10% do seu Sword fighting como cura extra nas spells Level 3 100.000 exp Bônus escolhido Berserk: +10% de life leech ativado Berserk: +5% de mana leech Os perks só valem enquanto esta arma está empunhada. Limpar perks"
+  },
+  "summerblade": {
+   "rotulo": "summerblade · Nível 4/4 · perk esperando",
+   "elemento": null,
+   "perks": "summerblade Espada · arma de level 200 Nível 4/4 2/4 perks escolhidos 374.616 / 6.000.000 para dominar Level 1 1.250 exp Bônus escolhido 5% do seu Shielding como dano extra nos auto-attacks Level 2 20.000 exp Liberado +20 de vida a cada kill Ativar: 1.200.000 gold +10 de mana a cada kill Ativar: 1.200.000 gold Level 3 80.000 exp Bônus escolhido +1 de Sword fighting Ativar: 2.400.000 gold 5% do seu Shielding como dano extra nas spells Level 4 300.000 exp Liberado +1 de ataque Ativar: 4.800.000 gold +2,5% de dano contra bosses e monstros influenciados Ativar: 4.800.000 gold Os perks só valem enquanto esta arma está empunhada. Limpar perks"
+  },
+  "gnome sword": {
+   "rotulo": "gnome sword · Nível 3/4 · perk esperando",
+   "elemento": null,
+   "perks": "gnome sword Espada · arma de level 250 Nível 3/4 0/4 perks escolhidos 264.988 / 300.000 para o nível 4 Level 1 1.250 exp Liberado +5 de mana a cada kill Ativar: 600.000 gold Level 2 20.000 exp Liberado +1 de Sword fighting Ativar: 1.200.000 gold +8 de mana a cada kill Ativar: 1.200.000 gold Level 3 80.000 exp Liberado +3% de chance de crítico nos auto-attacks Ativar: 2.400.000 gold +20 de vida a cada kill Ativar: 2.400.000 gold Level 4 300.000 exp Bloqueado +1 de ataque Ativar: 4.800.000 gold +2% de dano contra Réptil Ativar: 4.800.000 gold Os perks só valem enquanto esta arma está empunhada. Limpar perks"
+  },
+  "longsword": {
+   "rotulo": "longsword · Nível 3/3 · perk esperando",
+   "elemento": null,
+   "perks": "longsword Arma de Espada Nível 3/3 0/3 perks escolhidos 131.735 / 2.000.000 para dominar Level 1 1.750 exp Liberado +1 de defesa da arma ou do escudo Ativar: 20.000 gold Level 2 25.000 exp Liberado 4% do seu Sword fighting como dano extra nos auto-attacks Ativar: 40.000 gold Level 3 100.000 exp Liberado +1% de chance de crítico nos auto-attacks Ativar: 80.000 gold +5 de vida a cada kill Ativar: 80.000 gold Os perks só valem enquanto esta arma está empunhada. Limpar perks"
+  },
+  "crystalline sword": {
+   "rotulo": "crystalline sword · Nível 3/3 · perk esperando",
+   "elemento": null,
+   "perks": "crystalline sword Espada · arma de level 62 Nível 3/3 1/3 perks escolhidos 108.474 / 2.000.000 para dominar Level 1 1.750 exp Bônus escolhido +1 de defesa da arma ou do escudo Level 2 25.000 exp Liberado 4% do seu Sword fighting como dano extra nos auto-attacks Ativar: 300.000 gold Level 3 100.000 exp Liberado +1% de chance de crítico nos auto-attacks Ativar: 600.000 gold +5 de vida a cada kill Ativar: 600.000 gold Os perks só valem enquanto esta arma está empunhada. Limpar perks"
+  }
+ },
+ "RP": {
+  "living vine bow": {
+   "rotulo": "living vine bow · Nível 5/6 · empunhada · perk esperando",
+   "elemento": null,
+   "perks": "living vine bow Distância · arma de level 220 Nível 5/6 empunhada 3/6 perks escolhidos 2.640.094 / 8.000.000 para o nível 6 Level 1 1.750 exp Bônus escolhido +6 de dano em tiros de exatamente 1 sqm +3 de vida a cada kill Ativar: 600.000 gold Level 2 25.000 exp Bônus escolhido +7 de dano em tiros de exatamente 2 sqm +3 de vida a cada kill Ativar: 1.200.000 gold Level 3 100.000 exp Bônus escolhido +8 de dano em tiros de exatamente 3 sqm +3 de vida a cada kill Ativar: 2.400.000 gold Level 4 400.000 exp Liberado +9 de dano em tiros de exatamente 4 sqm Ativar: 4.800.000 gold +3 de vida a cada kill Ativar: 4.800.000 gold Level 5 2.000.000 exp Liberado +10 de dano em tiros de exatamente 5 sqm Ativar: 9.600.000 gold +3 de vida a cada kill Ativar: 9.600.000 gold Level 6 8.000.000 exp Bloqueado +11 de dano em tiros de exatamente 6 sqm Ativar: 19.200.000 gold +3 de vida a cada kill Ativar: 19.200.000 gold Os perks só valem enquanto esta arma está empunhada. Limpar perks"
+  },
+  "rift bow": {
+   "rotulo": "rift bow · Nível 4/4 · perk esperando",
+   "elemento": null,
+   "perks": "rift bow Distância · arma de level 120 Nível 4/4 1/4 perks escolhidos 1.504.774 / 8.000.000 para dominar Level 1 1.750 exp Bônus escolhido 7,5% do seu Magic level como dano extra nos auto-attacks Level 2 25.000 exp Liberado +1 de alcance de ataque Ativar: 300.000 gold Level 3 100.000 exp Liberado +10 de dano em tiros de exatamente 7 sqm Ativar: 600.000 gold +10 de vida a cada kill Ativar: 600.000 gold Level 4 400.000 exp Liberado +2% de dano contra Feérico Ativar: 1.200.000 gold Os perks só valem enquanto esta arma está empunhada. Limpar perks"
+  },
+  "composite hornbow": {
+   "rotulo": "composite hornbow · Nível 3/3 · perk esperando",
+   "elemento": null,
+   "perks": "composite hornbow Distância · arma de level 50 Nível 3/3 2/3 perks escolhidos 1.049.556 / 2.000.000 para dominar Level 1 1.750 exp Bônus escolhido +1 de ataque Level 2 25.000 exp Bônus escolhido +10% de dano extra no crítico nos auto-attacks +1% de dano nos auto-attacks à distância Ativar: 40.000 gold Level 3 100.000 exp Liberado +1% de chance de crítico nos auto-attacks Ativar: 80.000 gold Os perks só valem enquanto esta arma está empunhada. Limpar perks"
+  },
+  "bow": {
+   "rotulo": "bow · Nível 3/3 · perk esperando",
+   "elemento": null,
+   "perks": "bow Arma de Distância Nível 3/3 0/3 perks escolhidos 182.131 / 2.000.000 para dominar Level 1 1.750 exp Liberado +3 de dano em tiros de exatamente 2 sqm ativado Level 2 25.000 exp Liberado 4% do seu Distance fighting como dano extra nos auto-attacks Ativar: 10.000 gold +1% de dano nos auto-attacks à distância Ativar: 10.000 gold Level 3 100.000 exp Liberado +1% de chance de crítico nos auto-attacks Ativar: 20.000 gold +5 de vida a cada kill Ativar: 20.000 gold Os perks só valem enquanto esta arma está empunhada. Limpar perks"
+  },
+  "elvish bow": {
+   "rotulo": "elvish bow · Nível 2/3 · perk esperando",
+   "elemento": null,
+   "perks": "elvish bow Arma de Distância Nível 2/3 1/3 perks escolhidos 60.479 / 100.000 para o nível 3 Level 1 1.750 exp Bônus escolhido +1% de dano nos auto-attacks à distância Level 2 25.000 exp Liberado +1 de ataque Ativar: 40.000 gold +10 de vida a cada kill Ativar: 40.000 gold Level 3 100.000 exp Bloqueado +2% de dano nos auto-attacks à distância Ativar: 80.000 gold Os perks só valem enquanto esta arma está empunhada. Limpar perks"
+  },
+  "hatchet": {
+   "rotulo": "hatchet · Nível 1/3 · perk esperando",
+   "elemento": null,
+   "perks": "hatchet Arma de Machado Nível 1/3 0/3 perks escolhidos 1.810 / 25.000 para o nível 2 Level 1 1.750 exp Liberado +1 de defesa da arma ou do escudo Ativar: 20.000 gold Level 2 25.000 exp Bloqueado 4% do seu Axe fighting como dano extra nos auto-attacks Ativar: 40.000 gold Level 3 100.000 exp Bloqueado +1% de chance de crítico nos auto-attacks Ativar: 80.000 gold +5 de vida a cada kill Ativar: 80.000 gold Os perks só valem enquanto esta arma está empunhada. Limpar perks"
+  }
+ },
+ "ED": {
+  "jungle rod": {
+   "rotulo": "jungle rod · Nível 3/5 · empunhada",
+   "elemento": "Gelo",
+   "perks": "jungle rod Varinha · arma de level 140 Nível 3/5 empunhada 3/5 perks escolhidos 345.620 / 400.000 para o nível 4 Level 1 1.750 exp Bônus escolhido +5% de dano extra no crítico em spells e runas de Gelo Level 2 25.000 exp Bônus escolhido +1 de Magic level +3% de dano contra Verme Ativar: 300.000 gold Level 3 100.000 exp Bônus escolhido +5% de dano extra no crítico em spells e runas de Gelo +1 de magic level de Gelo Ativar: 600.000 gold Level 4 400.000 exp Bloqueado +10 de vida a cada kill Ativar: 1.200.000 gold +22 de mana a cada kill Ativar: 1.200.000 gold Level 5 2.000.000 exp Bloqueado +2,5% de chance de crítico em spells e runas de Gelo Ativar: 2.400.000 gold Os perks só valem enquanto esta arma está empunhada. Limpar perks"
+  },
+  "glacial rod": {
+   "rotulo": "glacial rod · Nível 5/5 · perk esperando",
+   "elemento": "Gelo",
+   "perks": "glacial rod Varinha · arma de level 50 Nível 5/5 3/5 perks escolhidos 3.206.565 / 30.000.000 para dominar Level 1 1.750 exp Bônus escolhido +1 de Magic level Level 2 25.000 exp Bônus escolhido +2% de chance de crítico em spells e runas de Gelo +10% de dano extra no crítico em spells e runas de Gelo Ativar: 300.000 gold Level 3 100.000 exp Liberado +30 de mana a cada kill Ativar: 600.000 gold Level 4 400.000 exp Bônus escolhido +2% de chance de crítico em spells e runas de Gelo +10% de dano extra no crítico em spells e runas de Gelo Ativar: 1.200.000 gold Level 5 2.000.000 exp Liberado +3% de dano contra Elemental Ativar: 2.400.000 gold Os perks só valem enquanto esta arma está empunhada. Limpar perks"
+  },
+  "muck rod": {
+   "rotulo": "muck rod · Nível 4/5 · perk esperando",
+   "elemento": "Terra",
+   "perks": "muck rod Varinha · arma de level 65 Nível 4/5 3/5 perks escolhidos 774.405 / 2.000.000 para o nível 5 Level 1 1.750 exp Bônus escolhido +1 de Magic level Level 2 25.000 exp Bônus escolhido +2% de chance de crítico em spells e runas de Terra +10% de dano extra no crítico em spells e runas de Terra Ativar: 300.000 gold Level 3 100.000 exp Liberado +30 de mana a cada kill Ativar: 600.000 gold Level 4 400.000 exp Bônus escolhido +2% de chance de crítico em spells e runas de Terra +10% de dano extra no crítico em spells e runas de Terra Ativar: 1.200.000 gold Level 5 2.000.000 exp Bloqueado +3% de dano contra Elemental Ativar: 2.400.000 gold Os perks só valem enquanto esta arma está empunhada. Limpar perks"
+  },
+  "hailstorm rod": {
+   "rotulo": "hailstorm rod · Nível 3/4 · perk esperando",
+   "elemento": "Gelo",
+   "perks": "hailstorm rod Varinha · arma de level 30 Nível 3/4 0/4 perks escolhidos 138.145 / 400.000 para o nível 4 Level 1 1.750 exp Liberado +3 de vida a cada golpe Ativar: 20.000 gold Level 2 25.000 exp Liberado Ice Strike: +2,5% de life leech Ativar: 40.000 gold +1% de chance de crítico em spells e runas de Gelo Ativar: 40.000 gold Level 3 100.000 exp Liberado Ice Strike: +2,5% de life leech Ativar: 80.000 gold +20 de mana a cada kill Ativar: 80.000 gold Level 4 400.000 exp Bloqueado +5% de dano extra no crítico em spells e runas de Gelo Ativar: 160.000 gold Os perks só valem enquanto esta arma está empunhada. Limpar perks"
+  },
+  "snakebite rod": {
+   "rotulo": "snakebite rod · Nível 2/3 · perk esperando",
+   "elemento": null,
+   "perks": "snakebite rod Varinha · arma de level 6 Nível 2/3 0/3 perks escolhidos 29.210 / 100.000 para o nível 3 Level 1 1.750 exp Liberado +2% de chance de crítico nos auto-attacks Ativar: 20.000 gold Level 2 25.000 exp Liberado +5 de vida a cada kill Ativar: 40.000 gold 10% do seu Magic level como cura extra nas spells Ativar: 40.000 gold Level 3 100.000 exp Bloqueado Light Healing: +20% de cura Ativar: 80.000 gold Os perks só valem enquanto esta arma está empunhada. Limpar perks"
+  },
+  "rod of destruction": {
+   "rotulo": "rod of destruction · Nível 1/5 · perk esperando",
+   "elemento": null,
+   "perks": "rod of destruction Varinha · arma de level 200 Nível 1/5 0/5 perks escolhidos 2.831 / 25.000 para o nível 2 Level 1 1.750 exp Liberado +3% de dano extra no crítico em spells e runas de Gelo Ativar: 150.000 gold +3% de dano extra no crítico em spells e runas de Terra Ativar: 150.000 gold +2,5% de dano extra no crítico com runas Ativar: 150.000 gold Level 2 25.000 exp Bloqueado +3% de dano extra no crítico em spells e runas de Gelo Ativar: 300.000 gold +3% de dano extra no crítico em spells e runas de Terra Ativar: 300.000 gold +2,5% de dano extra no crítico com runas Ativar: 300.000 gold Level 3 100.000 exp Bloqueado +3% de dano contra bosses e monstros influenciados Ativar: 600.000 gold +1 de Magic level Ativar: 600.000 gold Level 4 400.000 exp Bloqueado +3% de dano extra no crítico em spells e runas de Gelo Ativar: 1.200.000 gold +3% de dano extra no crítico em spells e runas de Terra Ativar: 1.200.000 gold +2,5% de dano extra no crítico com runas Ativar: 1.200.000 gold Level 5 2.000.000 exp Bloqueado +3% de dano extra no crítico em spells e runas de Gelo Ativar: 2.400.000 gold +3% de dano extra no crítico em spells e runas de Terra Ativar: 2.400.000 gold +2,5% de dano extra no crítico com runas Ativar: 2.400.000 gold Os perks só valem enquanto esta arma está empunhada. Limpar perks"
+  }
+ },
+ "MS": {
+  "dream blossom staff": {
+   "rotulo": "dream blossom staff · Nível 3/5 · empunhada · perk esperando",
+   "elemento": null,
+   "perks": "dream blossom staff Varinha · arma de level 80 Nível 3/5 empunhada 0/5 perks escolhidos 306.582 / 400.000 para o nível 4 Level 1 1.750 exp Liberado +3% de dano extra no crítico em spells e runas de Energia Ativar: 150.000 gold +3% de dano extra no crítico em spells e runas de Gelo Ativar: 150.000 gold Level 2 25.000 exp Liberado Energy Strike: +10% de dano extra no crítico Ativar: 300.000 gold Ice Strike: +10% de dano extra no crítico Ativar: 300.000 gold Level 3 100.000 exp Liberado +2,5% de dano contra Mágico Ativar: 600.000 gold +1 de Magic level Ativar: 600.000 gold Level 4 400.000 exp Bloqueado +1% de chance de crítico em spells e runas de Energia Ativar: 1.200.000 gold +1% de chance de crítico em spells e runas de Gelo Ativar: 1.200.000 gold Level 5 2.000.000 exp Bloqueado Energy Strike: +1,5% de chance de crítico Ativar: 2.400.000 gold Ice Strike: +1,5% de chance de crítico Ativar: 2.400.000 gold Os perks só valem enquanto esta arma está empunhada. Limpar perks"
+  },
+  "wand of defiance": {
+   "rotulo": "wand of defiance · Nível 5/5 · perk esperando",
+   "elemento": "Energia",
+   "perks": "wand of defiance Varinha · arma de level 50 Nível 5/5 3/5 perks escolhidos 2.739.516 / 30.000.000 para dominar Level 1 1.750 exp Bônus escolhido +1 de Magic level Level 2 25.000 exp Bônus escolhido +2% de chance de crítico em spells e runas de Energia +10% de dano extra no crítico em spells e runas de Energia Ativar: 300.000 gold Level 3 100.000 exp Liberado +30 de mana a cada kill Ativar: 600.000 gold Level 4 400.000 exp Bônus escolhido +2% de chance de crítico em spells e runas de Energia +10% de dano extra no crítico em spells e runas de Energia Ativar: 1.200.000 gold Level 5 2.000.000 exp Liberado +3% de dano contra Elemental Ativar: 2.400.000 gold Os perks só valem enquanto esta arma está empunhada. Limpar perks"
+  },
+  "energized limb": {
+   "rotulo": "energized limb · Nível 4/4 · perk esperando",
+   "elemento": "Fogo",
+   "perks": "energized limb Varinha · arma de level 180 Nível 4/4 3/4 perks escolhidos 1.004.552 / 8.000.000 para dominar Level 1 1.750 exp Bônus escolhido +1 de Magic level Level 2 25.000 exp Bônus escolhido +2% de dano contra Elemental Ativar: 1.200.000 gold +5% de dano extra no crítico em spells e runas de Fogo Level 3 100.000 exp Bônus escolhido +1 de magic level de Fogo +2% de chance de crítico em spells e runas de Fogo Ativar: 2.400.000 gold Level 4 400.000 exp Liberado 100% do seu Club fighting como dano extra nos auto-attacks Ativar: 4.800.000 gold Os perks só valem enquanto esta arma está empunhada. Limpar perks"
+  },
+  "wand of everblazing": {
+   "rotulo": "wand of everblazing · Nível 3/5 · perk esperando",
+   "elemento": "Fogo",
+   "perks": "wand of everblazing Varinha · arma de level 65 Nível 3/5 2/5 perks escolhidos 240.208 / 400.000 para o nível 4 Level 1 1.750 exp Bônus escolhido +1 de Magic level Level 2 25.000 exp Bônus escolhido +2% de chance de crítico em spells e runas de Fogo Ativar: 300.000 gold +10% de dano extra no crítico em spells e runas de Fogo Level 3 100.000 exp Liberado +30 de mana a cada kill Ativar: 600.000 gold Level 4 400.000 exp Bloqueado +2% de chance de crítico em spells e runas de Fogo Ativar: 1.200.000 gold +10% de dano extra no crítico em spells e runas de Fogo Ativar: 1.200.000 gold Level 5 2.000.000 exp Bloqueado +3% de dano contra Elemental Ativar: 2.400.000 gold Os perks só valem enquanto esta arma está empunhada. Limpar perks"
+  },
+  "wand of draconia": {
+   "rotulo": "wand of draconia · Nível 3/4 · perk esperando",
+   "elemento": "Fogo",
+   "perks": "wand of draconia Varinha · arma de level 22 Nível 3/4 0/4 perks escolhidos 171.025 / 400.000 para o nível 4 Level 1 1.750 exp Liberado +8 de vida a cada kill Ativar: 20.000 gold Level 2 25.000 exp Liberado 10% do seu Magic level como dano extra nos auto-attacks Ativar: 40.000 gold +4% de dano extra no crítico em spells e runas de Fogo Ativar: 40.000 gold Level 3 100.000 exp Liberado +10 de mana a cada golpe Ativar: 80.000 gold Flame Strike: +15% de dano extra no crítico Ativar: 80.000 gold Level 4 400.000 exp Bloqueado +1% de chance de crítico em spells e runas de Fogo Ativar: 160.000 gold Os perks só valem enquanto esta arma está empunhada. Limpar perks"
+  },
+  "wand of vortex": {
+   "rotulo": "wand of vortex · Nível 2/3 · perk esperando",
+   "elemento": null,
+   "perks": "wand of vortex Varinha · arma de level 6 Nível 2/3 0/3 perks escolhidos 40.879 / 100.000 para o nível 3 Level 1 1.750 exp Liberado +2% de chance de crítico nos auto-attacks Ativar: 20.000 gold Level 2 25.000 exp Liberado 10% do seu Magic level como dano extra nos auto-attacks Ativar: 40.000 gold +5 de mana a cada kill Ativar: 40.000 gold Level 3 100.000 exp Bloqueado Apprentice's Strike: +20% de dano Ativar: 80.000 gold Os perks só valem enquanto esta arma está empunhada. Limpar perks"
+  },
+  "jungle wand": {
+   "rotulo": "jungle wand · Nível 1/5 · perk esperando",
+   "elemento": null,
+   "perks": "jungle wand Varinha · arma de level 140 Nível 1/5 0/5 perks escolhidos 14.206 / 25.000 para o nível 2 Level 1 1.750 exp Liberado 30% do seu Magic level como dano extra nos auto-attacks Ativar: 150.000 gold Level 2 25.000 exp Bloqueado +1 de Magic level Ativar: 300.000 gold +3% de dano contra Verme Ativar: 300.000 gold Level 3 100.000 exp Bloqueado 30% do seu Magic level como dano extra nos auto-attacks Ativar: 600.000 gold +5% de dano extra no crítico com runas Ativar: 600.000 gold Level 4 400.000 exp Bloqueado +10 de vida a cada kill Ativar: 1.200.000 gold +22 de mana a cada kill Ativar: 1.200.000 gold Level 5 2.000.000 exp Bloqueado +25% de dano extra no crítico nos auto-attacks Ativar: 2.400.000 gold Os perks só valem enquanto esta arma está empunhada. Limpar perks"
+  }
+ }
+}

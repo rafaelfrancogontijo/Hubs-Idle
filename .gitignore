@@ -1,0 +1,35 @@
+# Histórico do bot: só código, ajustes e anotações. Começa ignorando tudo e libera o que pode entrar.
+*
+!*/
+!.gitignore
+!*.py
+!*.cs
+!*.ps1
+!*.bat
+!*.md
+!/*.json
+!/*.csv
+!/icone.ico
+!/app_novo/hub.ico
+!/app_novo/fps.js
+!/conhecimento/conjuntos.json
+!/conhecimento/armas.json
+!/conhecimento/monstros.json
+!/conhecimento/forja.json
+!/conhecimento/proficiencia.json
+!/conhecimento/magias.md
+
+# nunca: logins e dados do navegador, telas copiadas do jogo, registros e programas compilados
+/app_novo/dados/
+/app_novo/comparacao/
+/app_novo/contas.json
+/mapa/
+__pycache__/
+
+# fichas geradas pelo banco.py: mudam sozinhas, não entram no histórico (as notas entram)
+/banco/*
+!/banco/notas/
+
+# estado do momento: muda sozinho
+/bosses_estado.json
+/bolsas.json
