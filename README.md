@@ -10,9 +10,8 @@ O painel é em C# (WinForms + WebView2) e o bot em Python (só biblioteca padrã
 | .NET Framework 4 | compilar o painel | já vem com o Windows |
 | **Python 3.13** | o bot | https://www.python.org/downloads/ (marque "Add python.exe to PATH") |
 | **WebView2 Runtime** | mostrar o jogo dentro do painel | já vem no Windows 11; senão https://developer.microsoft.com/microsoft-edge/webview2/ (Evergreen Standalone) |
-| Ollama (opcional) | IA local que ajuda quando uma tela trava | https://ollama.com |
 
-As DLLs do WebView2 já estão em `app_novo`. Nenhum modelo de IA é necessário para o bot funcionar.
+As DLLs do WebView2 já estão em `app_novo`. O bot não usa IA: não há modelo para baixar.
 
 ## Instalar (rápido)
 1. Baixe o repositório (botão verde **Code > Download ZIP**) e extraia em qualquer pasta.

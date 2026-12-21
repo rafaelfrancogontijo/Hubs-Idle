@@ -9,12 +9,19 @@ from unittest import mock
 import arquivo_seguro
 import bosses
 import hunt
-import ia
 import imbuir
 import morte
+import obstaculos
 import raros
 import resumo
 import vigia
+
+try:
+    import ia
+    from motor import planejador_ia
+except ImportError:                    # versão pública: sem IA
+    ia = planejador_ia = None
+COM_IA = unittest.skipUnless(ia, "versão sem IA")
 
 
 class Arquivos(unittest.TestCase):
@@ -360,6 +367,7 @@ class Twitch(unittest.TestCase):
         self.assertEqual(bot.avisos, ["AVISO: EK: falta o bônus da Twitch de loot, seguidor"])
 
 
+@COM_IA
 class Modelo(unittest.TestCase):
     def test_nao_clica_se_a_tela_mudou(self):
         botao = {"i": 3, "texto": "OK", "janela": "Aviso"}
@@ -374,6 +382,22 @@ class Modelo(unittest.TestCase):
         with mock.patch.object(ia, "decidir", side_effect=AssertionError("não devia chamar")):
             self.assertIn("escondida", ia.destravar(pagina, "teste"))
 
+
+
+class Obstaculos(unittest.TestCase):
+    def test_conta_no_log_o_que_clicou(self):
+        pagina = mock.Mock()
+        pagina.js.return_value = {"botao": "Fechar", "janela": "Patch notes"}
+        self.assertIn("cliquei em 'Fechar'", obstaculos.fechar(pagina, "teste"))
+
+    def test_sem_botao_seguro_nao_clica(self):
+        pagina = mock.Mock()
+        pagina.js.return_value = None
+        self.assertIn("nada clicado", obstaculos.fechar(pagina, "teste"))
+
+    def test_lista_nao_tem_botao_que_gasta_ou_apaga(self):
+        for proibido in ("Comprar", "Vender", "Apagar", "Confirmar", "Imbuir", "Entrar", "Levantar juntos"):
+            self.assertNotIn(proibido, obstaculos.ORDEM)
 
 
 class TestaJanelaDeRaros(unittest.TestCase):
@@ -604,8 +628,8 @@ class TestaMotorZeroBot(unittest.TestCase):
         self.assertEqual(maquina.inferir_estado({"EK": {"cacando": True}, "ED": {"cacando": True}}), EstadoBot.CACANDO)
         self.assertEqual(maquina.inferir_estado({"EK": {"reconectando": True}}), EstadoBot.RECONECTANDO)
 
+    @COM_IA
     def test_planejador_ia_rejeita_alucinacao_e_aceita_valido(self):
-        from motor import planejador_ia
         ruins = planejador_ia.validar_recomendacao({
             "risco_hitkill": True,
             "imbuement_protecao": "Escudo Inventado",
@@ -636,8 +660,9 @@ class TestaMotorZeroBot(unittest.TestCase):
         sem_estoque, _ = comprar.calcular_custo_ofertas("OFERTAS DE VENDA | Anonymous\t2\t50.000\t100.000", 5)
         self.assertIsNone(sem_estoque)
 
+    @COM_IA
     def test_protecao_fogo_ignorada_em_defesa_e_ia(self):
-        from motor import defesa, planejador_ia
+        from motor import defesa
         cfg_fogo = {"hunt": {"risco_hitkill": False}, "imbuements": {"protecoes_ignoradas": ["Dragon Hide"]}}
         pl_fogo = defesa.plano_hunt("Summer Court", cfg_fogo, fichas_monstros={"Hellfire Fighter": {"vida": 1000}})
         self.assertEqual(pl_fogo.imbuements_protecao, [])

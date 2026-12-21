@@ -11,7 +11,11 @@ import threading
 import time
 from pathlib import Path
 
-import ia
+import obstaculos
+try:
+    import ia                          # só na versão privada: a pública não tem IA
+except ImportError:
+    ia = None
 import imbuir
 import vigia
 import raros
@@ -175,9 +179,9 @@ class Hunt:
             return None
 
     def destravar(self, motivo, chars=CHARS):
-        """Chama o modelo local nas telas que as regras não resolveram."""
+        """Telas que as regras não resolveram: modelo local; sem ele (versão pública), regra fixa."""
         for c in chars:
-            r = self.tentar(f"IA no {c}", ia.destravar, self.abas[c], motivo)
+            r = self.tentar(f"destravar o {c}", ia.destravar if ia else obstaculos.fechar, self.abas[c], motivo)
             if r:
                 self.log(f"{c}: {r}")
 

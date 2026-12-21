@@ -22,6 +22,8 @@ FORA = {  # arquivos pessoais (raiz)
     "PLANO_BOSSES.md", "BOSSES.md", "REGRAS.md", "CLAUDE.md", "MANUAL.md", "equipamento_regras.md", "feedback.md", "partys.json",
     "precos.csv",
 }
+# a cópia pública vai sem IA (dono, 21/12): o bot destrava tela pela regra de obstaculos.py
+FORA |= {"ia.py", "ia_local.py", "especialista.py", "motor/planejador_ia.py", "app_novo/consertar_local.py"}
 FORA_PASTAS = ("conhecimento/revisoes", "banco", "docs", "simulador", ".mypy_cache")
 FORA_CONHECIMENTO = {"conjuntos.json"}
 TROCAS = [
@@ -42,9 +44,8 @@ O painel é em C# (WinForms + WebView2) e o bot em Python (só biblioteca padrã
 | .NET Framework 4 | compilar o painel | já vem com o Windows |
 | **Python 3.13** | o bot | https://www.python.org/downloads/ (marque "Add python.exe to PATH") |
 | **WebView2 Runtime** | mostrar o jogo dentro do painel | já vem no Windows 11; senão https://developer.microsoft.com/microsoft-edge/webview2/ (Evergreen Standalone) |
-| Ollama (opcional) | IA local que ajuda quando uma tela trava | https://ollama.com |
 
-As DLLs do WebView2 já estão em `app_novo`. Nenhum modelo de IA é necessário para o bot funcionar.
+As DLLs do WebView2 já estão em `app_novo`. O bot não usa IA: não há modelo para baixar.
 
 ## Instalar (rápido)
 1. Baixe o repositório (botão verde **Code > Download ZIP**) e extraia em qualquer pasta.
@@ -104,7 +105,7 @@ def main(enviar):
         git("init", "-b", "main", cwd=DESTINO)
     git("add", "-A", cwd=DESTINO)
     r = git("-c", "user.name=rafaelfrancogontijo", "-c", "user.email=rafaelfrancogontijo@users.noreply.github.com",
-            "commit", "-m", "Atualiza a cópia pública\n\nCo-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>", cwd=DESTINO)
+            "commit", "-m", "Atualiza a cópia pública\n\nCo-Authored-By: Claude Sonnet 5.6 <noreply@anthropic.com>", cwd=DESTINO)
     print(r.stdout.strip()[:200] or r.stderr.strip()[:200])
     print(git("push", "-u", "origin", "main", cwd=DESTINO).stderr.strip()[-200:])
 
