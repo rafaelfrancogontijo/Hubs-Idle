@@ -4,6 +4,7 @@ Uso: python bosses.py                      (todos os disponíveis)
      python bosses.py "Plagueroot" ...     (só os citados)
      python bosses.py --plano              (só mostra o que montaria)
 """
+from explorar import bless_completas
 import json
 import re
 import sys
@@ -1369,13 +1370,13 @@ def rodada(b, quais=None):
             b.log("PARADO nos bosses: alguém continua dentro de uma luta")
             break
         for c, e in b.estados().items():
-            if e["bless"] != "7/7":
+            if not bless_completas(e["bless"]):
                 b.tentar(f"blessings do {c}", b.comprar_bless, c)
-        sem_bless = [c for c, e in b.estados().items() if e["bless"] != "7/7"]
+        sem_bless = [c for c, e in b.estados().items() if not bless_completas(e["bless"])]
         if sem_bless:
             b.log(f"PARADO nos bosses: sem as 7 bless: {', '.join(sem_bless)}")
             break
-        b.log(f"{boss}: blessings 7/7 nos quatro")      # fica escrito que foi conferido antes de entrar
+        b.log(f"{boss}: blessings completas em todos")      # fica escrito que foi conferido antes de entrar
         try:
             if BONUS_AUTOMATICO:
                 b.tentar("bônus do Bosstiary", ativar_bonus, b)
@@ -1427,7 +1428,7 @@ def rodada(b, quais=None):
             if morreu:                  # uma morte encerra os bosses: melhor perder boss que XP
                 b.log(f"alguém morreu no {boss}")
                 for c, e in b.estados().items():          # guarda a ficha da morte e repõe a bless já
-                    if not (e["bless"] or "").startswith("7/7"):
+                    if not bless_completas(e["bless"]):
                         b.tentar(f"ficha da morte do {c}", morte.guardar, b.abas[c], c)     # 22/12: não ficava salva
                         b.tentar(f"blessings do {c}", b.comprar_bless, c)
                 if registrar_morte(boss) >= MAX_MORTES_NO_DIA:
@@ -1446,7 +1447,7 @@ def rodada(b, quais=None):
                 if resultado == "morte":
                     b.log(f"alguém morreu no {boss}")
                     for c, e in b.estados().items():
-                        if not (e["bless"] or "").startswith("7/7"):
+                        if not bless_completas(e["bless"]):
                             b.tentar(f"blessings do {c}", b.comprar_bless, c)
                     if registrar_morte(boss) >= MAX_MORTES_NO_DIA:
                         morreu = True

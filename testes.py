@@ -1317,5 +1317,14 @@ class EspacoOcupado(unittest.TestCase):
         self.assertNotIn(("EK", "Void"), imbuir.OCUPADOS)
 
 
+class Bless(unittest.TestCase):
+    def test_cinco_de_cinco_nao_e_morte(self):
+        from explorar import bless_completas
+        for cheio in ("7/7", "5/5"):
+            self.assertTrue(bless_completas(cheio), cheio)
+        for falta in ("0/5", "4/5", "6/7", "", None):
+            self.assertFalse(bless_completas(falta), falta)
+
+
 if __name__ == "__main__":
     unittest.main()

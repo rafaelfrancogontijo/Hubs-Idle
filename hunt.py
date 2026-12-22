@@ -29,7 +29,7 @@ from cdp import juntos
 import comprar as comprar_mod
 from comprar import abrir_item, comprar
 from despachar import despachar
-from explorar import CLICAR, contas
+from explorar import bless_completas, CLICAR, contas
 from explorar import CHARS as NOMES          # nome do personagem de cada conta
 from explorar import TIME, TODOS
 from itens import devolver, bolsa, equipados, guardar, juntar, mochila
@@ -481,7 +481,7 @@ class Hunt:
         else:
             self.log(f"AVISO: {c}: a tela não carregou, não li as blessings; confira")
             return
-        if (estado["bless"] or "").startswith("7/7"):
+        if bless_completas(estado["bless"]):
             return
         import morte                                     # quem bateu e quanto: guardado antes de seguir
         ficha = self.tentar(f"ficha da morte do {c}", morte.guardar, p, c)
@@ -758,7 +758,7 @@ class Hunt:
             if not re.match(r"\d+/\d+", bless):                # não li: não é morte; a trava abaixo segura a entrada
                 self.log(f"AVISO: {c}: não consegui ler as bless")
                 continue
-            if bless != "7/7":
+            if not bless_completas(bless):
                 self.mortes[c] = self.mortes.get(c, 0) + 1
                 self.tentar(f"blessings do {c}", self.comprar_bless, c)
         repetidas = [c for c, n in self.mortes.items() if n >= 2]
@@ -768,7 +768,7 @@ class Hunt:
             self.parar.wait(10 ** 8)
             return False
         estados = self.estados()
-        sem_bless = [c for c, e in estados.items() if (e["bless"] or "") != "7/7"]
+        sem_bless = [c for c, e in estados.items() if not bless_completas(e["bless"])]
         if sem_bless:
             self.log(f"PARADO: sem as 7 bless: {', '.join(sem_bless)}. Compre e eu continuo.")
             return False

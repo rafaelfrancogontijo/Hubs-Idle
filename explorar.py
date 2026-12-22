@@ -5,6 +5,7 @@ Uso: python explorar.py <CHARS separados por vírgula> <etapa> [--clicar "texto"
 import argparse
 import json
 import pathlib
+import re
 import time
 
 from cdp import Pagina, listar_paginas
@@ -13,6 +14,12 @@ from mapear import ELEMENTOS
 # nomes de partida; contas() troca pelo nome lido na tela de cada conta do Hub (cada pessoa tem os seus)
 CHARS = {"EK": "Personagem EK", "RP": "Personagem RP", "ED": "Personagem ED", "MS": "Personagem MS"}
 TODOS = ("EK", "RP", "ED", "MS")
+
+
+def bless_completas(texto) -> bool:
+    """"7/7", e também "5/5": nem todo char tem as sete. Sem número lido, não está completo."""
+    n = re.match(r"(\d+)/(\d+)", texto or "")
+    return bool(n) and int(n[1]) >= int(n[2]) > 0
 
 
 def ler_party(pasta=pathlib.Path(__file__).parent):
