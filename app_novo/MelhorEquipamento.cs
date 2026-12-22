@@ -15,7 +15,38 @@ namespace HunteraHub
         Dictionary<string, object> otimo = new Dictionary<string, object>();       // o que foi lido DESTA party (otimizar.py)
         readonly HashSet<string> jaLidos = new HashSet<string>();
         bool OutraParty { get { return File.Exists(Path.Combine(raiz, "party.json")); } }
-        void LerOtimo() { otimo = Bot.Ler(Path.Combine(raiz, "conhecimento", "otimo.json")); }
+        // a arma que o personagem está segurando (equipamentos.json, lido do inventário)
+        string ArmaEmUso(string c)
+        {
+            var eq = Bot.Ler(Path.Combine(raiz, "conhecimento", "equipamentos.json"));
+            foreach (var o in Bot.Lista(Bot.Dic(eq, "chars"), c))
+            {
+                var item = o as Dictionary<string, object>;
+                if (item != null && Bot.Lista(item, "slots").OfType<Dictionary<string, object>>().Any(x => Bot.Txt(x, "slot").StartsWith("weapon")))
+                    return Bot.Txt(item, "nome");
+            }
+            return "";
+        }
+        // as skills da rotação desenhadas agora (para o balão de informações) e o que o jogo diz de cada uma
+        readonly List<KeyValuePair<Rectangle, string>> quadros = new List<KeyValuePair<Rectangle, string>>();
+        readonly ToolTip balao = new ToolTip { InitialDelay = 100, ReshowDelay = 50, AutoPopDelay = 30000 };
+        Dictionary<string, object> infos = new Dictionary<string, object>();
+        string noBalao = "";
+
+        void Apontar(object s, MouseEventArgs e)
+        {
+            string texto = quadros.Where(q => q.Key.Contains(e.Location)).Select(q => q.Value).FirstOrDefault() ?? "";
+            if (texto == noBalao) return;
+            noBalao = texto;
+            if (texto.Length == 0) balao.Hide(tela);
+            else balao.Show(texto, tela, e.X + 16, e.Y + 18, 30000);
+        }
+
+        void LerOtimo()
+        {
+            otimo = Bot.Ler(Path.Combine(raiz, "conhecimento", "otimo.json"));
+            infos = Bot.Ler(Path.Combine(raiz, "conhecimento", "magias_info.json"));
+        }
 
         void Rodar(string acao)
         {
@@ -62,6 +93,8 @@ namespace HunteraHub
             lateral.Controls.Add(lista); lateral.Controls.Add(busca); lateral.Controls.Add(rotulo);
             tela = new Tela { Dock = DockStyle.Fill, BackColor = Visual.Fundo, AutoScroll = true };
             tela.Paint += Pintar;
+            tela.MouseMove += Apontar;
+            tela.MouseLeave += delegate { noBalao = ""; balao.Hide(tela); };
             tela.Scroll += delegate { tela.Invalidate(); };
             var baixo = new Panel { Dock = DockStyle.Bottom, Height = 52 };
             recado = new Label { Location = new Point(16, 8), Size = new Size(560, 40), ForeColor = Visual.Fraco, UseMnemonic = false };
@@ -158,6 +191,7 @@ namespace HunteraHub
             }
             y += 66;
 
+            quadros.Clear();
             var chars = Bot.Dic(l.dados, "chars");
             foreach (string c in Chars)
             {
@@ -165,17 +199,34 @@ namespace HunteraHub
                 // o banco de armas é o da party principal: outra party só mostra o que foi lido dela
                 var d = lido.Count > 0 ? lido : OutraParty ? new Dictionary<string, object>() : Bot.Dic(chars, c);
                 string arma = Bot.Txt(d, "arma"), conjunto = Bot.Txt(d, "conjunto");
-                string magias = string.Join(", ", Bot.Lista(d, "magias").Select(m => m.ToString()).ToArray());
-                var caixa = new Rectangle(x, y, w, 122);
+                if (arma.Length == 0) arma = ArmaEmUso(c);
+                var magias = Bot.Lista(d, "magias").Concat(Bot.Lista(d, "tambem")).Select(m => m.ToString()).ToArray();
+                const int largura = 196, altura = 40;
+                int colunas = Math.Max(1, (w - 92) / largura);
+                int linhas = magias.Length == 0 ? 1 : (magias.Length + colunas - 1) / colunas;
+                var caixa = new Rectangle(x, y, w, 96 + linhas * (altura + 6));
                 using (var f = new SolidBrush(Visual.Painel)) g.FillRectangle(f, caixa);
                 var icone = arma.Length > 0 ? Figuras.Item(raiz, arma) : null;
                 if (icone != null) icone.Desenhar(g, new Rectangle(x + 12, y + 22, 56, 56));
                 Escrever(g, c, 12f, FontStyle.Bold, Visual.Ouro, new Rectangle(x + 82, y + 8, 60, 24));
-                Escrever(g, arma.Length > 0 ? "Arma: " + arma : OutraParty ? "Arma: ainda não lida" : "Arma: a de sempre", 11f, FontStyle.Bold, Visual.Texto, new Rectangle(x + 140, y + 9, w - 150, 24));
-                Escrever(g, "Conjunto: " + conjunto, 10.5f, FontStyle.Regular, Visual.Texto, new Rectangle(x + 82, y + 38, w - 92, 22));
-                TextRenderer.DrawText(g, magias.Length > 0 ? "Magias: " + magias : OutraParty ? "Magias: ainda não lidas" : "Magias: as do conjunto do jogo", Visual.F(10f, FontStyle.Regular),
-                    new Rectangle(x + 82, y + 62, w - 92, 56), Visual.Fraco, TextFormatFlags.WordBreak | TextFormatFlags.EndEllipsis | TextFormatFlags.NoPrefix);
-                y += 130;
+                Escrever(g, arma.Length > 0 ? "Arma: " + arma : "Arma: ainda não lida", 11f, FontStyle.Bold, Visual.Texto, new Rectangle(x + 140, y + 9, w - 150, 24));
+                Escrever(g, "Conjunto: " + conjunto, 10.5f, FontStyle.Regular, Visual.Texto, new Rectangle(x + 82, y + 36, w - 92, 22));
+                Escrever(g, magias.Length > 0 ? "Melhor rotação (passe o mouse para ver cada uma)" : "Rotação: lendo do jogo...", 9.5f, FontStyle.Regular, Visual.Fraco, new Rectangle(x + 82, y + 62, w - 92, 20));
+                for (int n = 0; n < magias.Length; n++)
+                {
+                    var r = new Rectangle(x + 82 + n % colunas * largura, y + 86 + n / colunas * (altura + 6), largura - 6, altura);
+                    using (var f = new SolidBrush(Visual.Cartao)) g.FillRectangle(f, r);
+                    var info = Bot.Dic(Bot.Dic(infos, c), magias[n]);
+                    var figura = Figuras.De(Path.Combine(raiz, "conhecimento", "magias_jogo", Bot.Txt(info, "icone")));
+                    var quadro = new Rectangle(r.X + 4, r.Y + 4, 32, 32);
+                    if (figura == null) figura = Figuras.Item(raiz, magias[n]);       // runa: a figura é a do item
+                    if (figura != null) figura.Desenhar(g, quadro);
+                    TextRenderer.DrawText(g, (n + 1) + ". " + magias[n], Visual.F(9.5f, FontStyle.Regular), new Rectangle(r.X + 42, r.Y + 2, r.Width - 44, r.Height - 4),
+                        Visual.Texto, TextFormatFlags.VerticalCenter | TextFormatFlags.WordBreak | TextFormatFlags.NoPrefix);
+                    string texto = Bot.Txt(info, "texto");
+                    quadros.Add(new KeyValuePair<Rectangle, string>(r, texto.Length > 0 ? texto : magias[n]));
+                }
+                y += caixa.Height + 8;
             }
             var alto = new Size(0, y - dy + 10);
             if (tela.AutoScrollMinSize != alto) tela.AutoScrollMinSize = alto;

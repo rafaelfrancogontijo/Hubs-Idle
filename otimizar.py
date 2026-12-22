@@ -11,6 +11,8 @@ import os
 import re
 import sys
 import time
+import figuras_jogo
+import magias_jogo
 from pathlib import Path
 
 os.environ.setdefault("HUNTERA_PORTA", "9223")        # as telas são as do Hub
@@ -30,7 +32,7 @@ LIVRES = r"""[...document.querySelectorAll('.action-choice')].filter(e => !(e.di
   .map(e => [e.querySelector('.action-choice-name')?.innerText.trim(), +((e.innerText.match(/·\s*(\d+)s/) || [])[1] || 2)]).filter(a => a[0])"""
 
 
-def magias_livres(p) -> dict[str, int]:
+def magias_livres(p, char: str = "") -> dict[str, int]:
     """O que o jogo deixa este char usar (abre o editor, olha e fecha sem salvar)."""
     import conjunto as k
     usado = k.em_uso(p)
@@ -44,6 +46,11 @@ def magias_livres(p) -> dict[str, int]:
     p.js("[...document.querySelectorAll('.action-tabs button, .action-tabs [role=tab]')].find(b => b.innerText.trim() === 'Magias')?.click()")
     time.sleep(1)
     livres = dict(p.js(LIVRES) or [])                 # nome -> recarga em segundos
+    magias_jogo.colher(p, char, livres)
+    if livres and char:                                       # a runa que preenche os intervalos fica em outra aba
+        p.js("[...document.querySelectorAll('.action-tabs button, .action-tabs [role=tab]')].find(b => b.innerText.trim() === 'Runas')?.click()")
+        time.sleep(0.6)
+        magias_jogo.colher(p, char, ["Sudden Death Rune"])
     p.js("document.querySelector('.action-close')?.click()")
     time.sleep(0.5)
     k.fechar(p)
@@ -115,6 +122,14 @@ def melhor_arma(c: str, itens: list, res: dict, magias: list[str]) -> str:
         tipo = TIPOS.get(bosses.tipo_arma_ek(), TIPOS["sword"])
         armas = [i for i in armas if not re.search(r"bow|wand|rod", i["nome"], re.I)]
         armas = [i for i in armas if re.search(tipo, i["nome"], re.I)] or armas
+        # espada elemental: o número do ataque não conta a história; vale o dano medido vezes a fraqueza
+        tem = {i["nome"].lower(): i["nome"] for i in armas}
+        espadas = {n: v for n, v in bosses.ESPADAS.items() if n in tem}
+        if espadas:
+            import adaptar
+            escolhida = adaptar.arma_ek({e: (pct, 99) for e, pct in res.items()}, espadas, "")
+            if escolhida in tem:
+                return tem[escolhida]
     elif c == "RP":
         armas = [i for i in armas if re.search(r"bow|spear|star", i["nome"], re.I)]
 
@@ -149,16 +164,48 @@ def ler(nome: str) -> dict:
     saida = {}
     for c, p in contas(False).items():
         itens = painel.get(c, {}).get("itens", [])
-        livres = magias_livres(p)
+        livres = magias_livres(p, c)
         na_barra = k_grade(p)
         magias = ordenar_magias(c, livres, res, boss)
-        if c in ("ED", "MS") and "Sudden Death Rune" in na_barra:
+        if c in ("RP", "ED", "MS") and "Sudden Death Rune" in na_barra:
             magias = podar(magias + ["Sudden Death Rune"], livres)   # preenche os intervalos, se sobrar algum
-        saida[c] = {"arma": melhor_arma(c, itens, res, magias), "magias": magias,
+        tambem = outros_ataques(c, na_barra, magias)
+        if tambem:
+            runas(p, c, tambem)
+        saida[c] = {"arma": melhor_arma(c, itens, res, magias), "magias": magias, "tambem": tambem,
                     "conjunto": ("OT " + nome)[:20].strip(), "aviso": "" if aviso == "ok" else aviso, "feito": False}
     tudo[nome] = {"hora": time.strftime("%d/%m %H:%M"), "chars": saida}
     arquivo_seguro.gravar(SAIDA, tudo)
     return saida
+
+
+def outros_ataques(c: str, na_barra: list, magias: list) -> list[str]:
+    """Runas e lanças que já estão na barra: o Otimizar não mexe nelas, mas fazem parte da rotação."""
+    import bosses
+    filler = {n for n, _, _ in bosses.FILLER.get(c, [])}
+    achados = [n for n in na_barra if n in filler or (n.endswith(" Rune") and "Healing" not in n)]
+    return [n for n in dict.fromkeys(achados) if n not in magias]
+
+
+def runas(p, c: str, nomes: list) -> None:
+    """Texto e símbolo das runas (outra aba da lista do editor)."""
+    import conjunto as k
+    usado = k.em_uso(p)
+    k.fechar(p)
+    k.abrir(p, usado)
+    casas = k.grade(p) or []
+    if casas:
+        k.abrir_slot(p, next((i for i, t in enumerate(casas) if t == "Definir ação"), len(casas) - 1))
+        p.js("[...document.querySelectorAll('.action-tabs button, .action-tabs [role=tab]')].find(b => b.innerText.trim() === 'Runas')?.click()")
+        time.sleep(0.6)
+        magias_jogo.colher(p, c, nomes)
+        try:                                              # a runa é um item: o desenho dela vem dos itens do jogo
+            figuras_jogo.gerar([n for n in nomes if n.endswith(" Rune")])
+        except Exception as erro:
+            print(f"figuras: {erro}", file=sys.stderr)
+        p.js("document.querySelector('.action-close')?.click()")
+        time.sleep(0.5)
+    k.fechar(p)
 
 
 def todos(c: str) -> list[str]:
@@ -253,5 +300,8 @@ if __name__ == "__main__":
             sys.exit(2)
         print(ler(sys.argv[2]) if sys.argv[1] == "ler" else aplicar(sys.argv[2]))
     except Exception as erro:
-        print(erro, file=sys.stderr)
+        texto = str(erro)
+        if "Uncaught" in texto or "navigat" in texto:
+            texto = "a tela de um personagem estava recarregando. Clique em Ler de novo."
+        print(texto, file=sys.stderr)
         sys.exit(1)

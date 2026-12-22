@@ -23,7 +23,7 @@ DO_JOGO = ("bosses.json", "conhecimento/monstros.json", "conhecimento/bosses_jog
            "conhecimento/armas.json", "conhecimento/bosses_ordem_jogo.json",
            "conhecimento/palavras_magias.json", "conhecimento/teste_elementos.json", "conhecimento/slots_itens.json",
            "conhecimento/magias.md")
-FIGURAS = ("icones", "icones_anim", "figuras_animadas", "jogo")
+FIGURAS = ("icones", "icones_anim", "figuras_animadas", "jogo", "magias_jogo")
 
 
 def _ler(arq: Path, padrao):
