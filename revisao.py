@@ -27,6 +27,8 @@ ABAS = r"""[...document.querySelectorAll('.action-tabs button, .action-tabs [rol
 
 
 def vencida():
+    if (AQUI / "party.json").exists():       # outra party: o banco é do jogo, quem revisa é a principal (ela recebe cópia)
+        return False
     try:
         ultima = json.loads(ESTADO.read_text(encoding="utf-8"))["ultima"]
     except (OSError, ValueError, KeyError):
