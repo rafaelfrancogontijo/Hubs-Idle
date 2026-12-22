@@ -539,7 +539,7 @@ class Hunt:
             fechar_janelas(p)
             time.sleep(1)
             self.guardar_consumiveis(c)
-            tem = sum(i["qtd"] for i in bolsa(p) if i["nome"].lower() == nome)
+            tem = checklist_motor.quantidade_confirmada(p, nome, minimo - 1)     # leitura baixa errada compraria à toa
             if tem >= minimo:
                 continue
             fora = sum(i["qtd"] for i in mochila(p) if i["nome"].lower() == nome)

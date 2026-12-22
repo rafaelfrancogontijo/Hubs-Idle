@@ -704,7 +704,13 @@ class TestaMotorZeroBot(unittest.TestCase):
             {"invOk": True, "visiveis": 1},
             [{"nome": "collar of green plasma", "qtd": 1, "usado": False}],
         ]
-        self.assertEqual(checklist.suprimentos_criticos({"ED": pag_baixa}, cfg), ["ED com 1x collar of green plasma (mínimo crítico 2)"])
+        baixa = [{"nome": "collar of green plasma", "qtd": 1, "usado": False}]
+        with mock.patch.object(checklist.inventario, "ler_bolsa", return_value=baixa), mock.patch.object(checklist.time, "sleep"):
+            self.assertEqual(checklist.suprimentos_criticos({"ED": pag_baixa}, cfg), ["ED com 1x collar of green plasma (mínimo crítico 2)"])
+        # leitura errada (22/12: 57 saiu como 1): a releitura vê a pilha inteira e a caçada continua
+        cheia = baixa + [{"nome": "collar of green plasma", "qtd": 57, "usado": False}]
+        with mock.patch.object(checklist.inventario, "ler_bolsa", side_effect=[baixa, cheia]), mock.patch.object(checklist.time, "sleep"):
+            self.assertEqual(checklist.suprimentos_criticos({"ED": mock.Mock()}, cfg), [])
         # Item só de boss (dono, 20/12) não tira da caçada
         pag_boss = mock.Mock()
         pag_boss.js.side_effect = [{"invOk": True, "visiveis": 1}, {"invOk": True, "visiveis": 1}, [{"nome": "stone skin amulet", "qtd": 0, "usado": False}]]

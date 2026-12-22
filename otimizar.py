@@ -158,6 +158,11 @@ def ler(nome: str) -> dict:
     import manual
     from explorar import contas
     res, boss = alvo_de(nome)
+    try:                                                  # o que está vestido agora, para a arma em uso na janela
+        import ler_equipado
+        ler_equipado.main()
+    except Exception as erro:
+        print(f"equipamento: {erro}", file=sys.stderr)
     aviso = manual.painel()
     painel = arquivo_seguro.ler(manual.PAINEL, {}).get("chars", {})
     tudo = arquivo_seguro.ler(SAIDA, {})

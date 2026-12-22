@@ -1,7 +1,8 @@
 """Portão pré-saída estilo ZeroBot e monitor em tempo real de suprimentos críticos."""
 from __future__ import annotations
 
-from typing import Any, Mapping, Protocol
+import time
+from typing import Any, Mapping, Protocol, Sequence
 
 from cdp import Pagina, juntos
 from motor import defesa, inventario
@@ -24,6 +25,23 @@ class ControladorBot(Protocol):
 # Dono (20/12): might ring e stone skin amulet são de boss. Na caçada não gastam, e faltar não é motivo
 # para voltar à cidade (em 20/12 o EK ficou com eles vestidos e o bot voltou a cada 6 min comprando SSA).
 SO_BOSS: tuple[str, ...] = ("might ring", "stone skin amulet")
+
+
+def quantidade(lida: Sequence[Mapping[str, Any]], nome: str) -> int:
+    return sum(int(i.get("qtd", 0)) for i in lida if str(i.get("nome") or "").strip().lower() == nome)
+
+
+def quantidade_confirmada(pagina: Pagina, nome: str, piso: int, releituras: int = 2) -> int:
+    """Quantidade na Bolsa, relendo quando parece baixa: vale a MAIOR leitura.
+
+    Uma leitura sozinha já errou (22/12: ED com 57 ring of healing saiu como 1) e tirou o grupo da caçada."""
+    qtd = quantidade(inventario.ler_bolsa(pagina), nome)
+    for _ in range(releituras):
+        if qtd > piso:
+            break
+        time.sleep(1.0)
+        qtd = max(qtd, quantidade(inventario.ler_bolsa(pagina), nome))
+    return qtd
 
 
 def suprimentos_criticos(
@@ -53,8 +71,10 @@ def suprimentos_criticos(
             minimo_item = int(alvo.get("minimo", 0))
             if not nome or minimo_item <= 0 or nome in SO_BOSS:
                 continue
-            qtd = sum(int(i.get("qtd", 0)) for i in bolsa_lida if str(i.get("nome") or "").strip().lower() == nome)
             critico = min(piso, max(1, minimo_item // 5))
+            qtd = quantidade(bolsa_lida, nome)
+            if qtd <= critico:
+                qtd = max(qtd, quantidade_confirmada(pag, nome, critico))
             if qtd <= critico:
                 faltas.append(f"{c} com {qtd}x {nome} (mínimo crítico {critico})")
     return faltas

@@ -501,7 +501,8 @@ namespace HunteraHub
             sec = Bloco("CAÇADA E LOOT", "caçada_e_loot");
             Button botaoCacada = null;
             botaoCacada = Botao("◎  Caçada: " + CacadaDialog.Atual(Dados), 246, sec, delegate {
-                                using (var janela = new CacadaDialog(Dados))
+                LerCacada();
+                using (var janela = new CacadaDialog(Dados))
                 {
                     janela.ShowDialog(this);
                     for (int i = 0; janela.AbrirChar != null && i < telas.Count; i++)
@@ -523,7 +524,7 @@ namespace HunteraHub
             botaoAjustes.TextAlign = ContentAlignment.MiddleLeft;
             botoesPrincipal.Add(botaoAjustes);
             Dica(botaoAjustes, "As decisões que o bot segue: mortes, gold, reconexão, itens raros...");
-            var botaoBestiario = Botao("☠  Modo bestiário", 246, sec, delegate { using (var janela = new BestiarioDialog(Dados)) janela.ShowDialog(this); });
+            var botaoBestiario = Botao("☠  Modo bestiário", 246, sec, delegate { LerCacada(); using (var janela = new BestiarioDialog(Dados)) janela.ShowDialog(this); });
             botaoBestiario.TextAlign = ContentAlignment.MiddleLeft;
             botoesPrincipal.Add(botaoBestiario);
             Dica(ultimoBotao, "Escolhe várias caçadas e o nível do Bestiary de cada uma. O bot caça uma depois da outra e desbloqueia as fases.");
@@ -718,7 +719,6 @@ namespace HunteraHub
             partys.ativa = id;
             partys.Salvar();
             PrepararPasta();
-            SincronizarParty();
             registroLido = null;
             bool emGrade = grade != null;
             Organizar();
@@ -738,28 +738,15 @@ namespace HunteraHub
             if (!string.IsNullOrEmpty(erro) && !Directory.Exists(Dados)) Aviso.Show(this, "Não consegui criar a pasta desta party: " + erro, "Hubs Idle");
         }
 
-        // party que não é a principal se lê sozinha: onde está, o que veste, o que tem liberado (sincronizar.py)
-        int sincronizando; Timer relogioParty;
-        void SincronizarParty()
+        // Só quando o dono abre algo sobre a caçada (ou liga o bot): onde a party está agora (sincronizar.py).
+        // Trocar de party não lê nada; cada janela lê o assunto dela ao abrir.
+        void LerCacada()
         {
-            if (NomeDaPasta == "") return;
-            if (System.Threading.Interlocked.Exchange(ref sincronizando, 1) == 1) return;
-            string pasta = NomeDaPasta, dados = Dados;
-            System.Threading.ThreadPool.QueueUserWorkItem(delegate
-            {
-                Bot.Python(raiz, "\"" + Path.Combine(raiz, "party2.py") + "\" preparar " + pasta, 60000);
-                Bot.Python(dados, "-X utf8 \"" + Path.Combine(dados, "sincronizar.py") + "\"", 900000);
-                sincronizando = 0;
-                if (!IsDisposed) try { BeginInvoke((Action)AplicarEstadoDaParty); } catch (Exception) { }
-            });
-        }
-
-        void LigarSincronia()
-        {
-            if (relogioParty != null) return;
-            relogioParty = new Timer { Interval = 20000 };       // a primeira logo depois de abrir, as outras a cada 10 minutos
-            relogioParty.Tick += delegate { relogioParty.Interval = 600000; SincronizarParty(); };
-            relogioParty.Start();
+            if (NomeDaPasta == "" || !File.Exists(Path.Combine(Dados, "sincronizar.py"))) return;
+            Cursor = Cursors.WaitCursor;
+            Bot.Python(Dados, "-X utf8 \"" + Path.Combine(Dados, "sincronizar.py") + "\"", 20000);
+            Cursor = Cursors.Default;
+            AplicarEstadoDaParty();
         }
 
         string ArqImbu { get { return Path.Combine(Dados, "conhecimento", "imbuements.json"); } }
@@ -823,7 +810,6 @@ namespace HunteraHub
 
         void AplicarEstadoDaParty()
         {
-            LigarSincronia();
             MostrarArmaDaParty();
             if (caixaImbu != null)
             {
@@ -870,6 +856,7 @@ namespace HunteraHub
         void LigarSel()
         {
             var b = partys.Ativa.bot;
+            LerCacada();                                        // o bot volta para onde a party está
             if (b == "principal") Ligar();
             else if (b == "farm") { AdotarFarm(); if (!FarmLigado) AlternarFarm(); }
             else Aviso.Show(this, "Esta party ainda não tem um bot. Por enquanto só a party do bot principal e a da FARM têm.", "Hubs Idle");
@@ -1096,6 +1083,7 @@ namespace HunteraHub
 
         void MelhorEquipamento()
         {
+            LerCacada();
             using (var d = new MelhorDialog(Dados)) d.ShowDialog(this);
         }
 

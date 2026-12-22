@@ -1,5 +1,5 @@
-"""O Hub roda sozinho para a party escolhida (ao trocar de party e a cada 10 minutos): onde ela está, o que veste e
-tem na Bolsa, o que está liberado e o bestiário da caçada. Só olha; não muda nada no jogo.
+"""Em que caçada a party escolhida está. O Hub só chama quando o dono abre Caçada, Bestiário ou Melhor equipamento,
+ou liga o bot. O resto (equipamento, bosses, bestiário) cada janela lê ao abrir. Só olha; não muda nada no jogo.
 """
 from __future__ import annotations
 
@@ -62,25 +62,9 @@ def main() -> None:
     for p in abas.values():
         local = local or onde_esta(p, catalogo)
 
-    def passo(nome, funcao):
-        try:
-            funcao()
-            print(nome, "ok")
-        except Exception as erro:                        # uma leitura que falha não impede as outras
-            print(nome, "falhou:", erro)
-
     if local:
         anotar_local(local)
         print("está em", local)
-    import ler_bosses
-    import ler_equipado
-    import manual
-    passo("equipamento", ler_equipado.main)
-    passo("itens", manual.painel)
-    if local:
-        import ler_bestiario
-        passo("bestiário", lambda: ler_bestiario.main(local))
-    passo("bosses liberados", ler_bosses.main)
 
 
 if __name__ == "__main__":
