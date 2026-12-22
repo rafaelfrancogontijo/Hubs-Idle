@@ -20,7 +20,8 @@ CATALOGO = AQUI / "conhecimento" / "catalogo.json"
 FICHAS = AQUI / "conhecimento" / "monstros.json"
 DESCRICOES = AQUI / "conhecimento" / "descricoes.json"
 TROCAR = AQUI / "conhecimento" / "trocar.flag"
-CHARS = ("EK", "RP", "ED", "MS")
+import explorar
+from explorar import DA_PARTY as CHARS              # só quem esta party tem
 ELEMENTOS = ("Físico", "Fogo", "Terra", "Energia", "Gelo", "Sagrado", "Morte", "Life Drain")
 
 
@@ -305,7 +306,7 @@ def mostrar(local):
         p.update(salvo)
     gravar(PROPOSTA, {local: p})
     linhas = ([forca, ""] if forca else []) + ["O que o bot vai usar" + (" (perfil já salvo):" if salvo else " (proposta nova):")]
-    linhas += [f"  {c}: conjunto '{p['conjuntos'][c]}'" + (f", arma {p['armas'][c]}" if c in p["armas"] else "") for c in CHARS]
+    linhas += [f"  {c}: conjunto '{p['conjuntos'][c]}'" + (f", arma {p['armas'][c]}" if c in p["armas"] else "") for c in CHARS if c in p["conjuntos"]]
     avisos = []
     if fichas and atual and atual != local and detalhar(atual)[1]:
         aumento = media(list(fichas.values()), "vida") / media(list(detalhar(atual)[1].values()), "vida") - 1
@@ -366,7 +367,27 @@ def propor(local, monstros):
     res = {e: res.get(e, 100) for e in ("Físico", "Fogo", "Terra", "Energia", "Gelo", "Sagrado", "Morte")}
     pl = bosses.plano(None, res)
     conjuntos = {**pl["caminho"], "EK": "EK hunt"}             # os conjuntos de área que já existem no jogo
-    return {"monstros": monstros, "recebem": res, "armas": pl["armas"], "conjuntos": conjuntos}, []
+    armas = pl["armas"]
+    if explorar.PARTY.get("contas"):                       # outra party: os conjuntos e a arma DELA
+        conjuntos, armas = da_party(local)
+    return {"monstros": monstros, "recebem": res, "armas": armas, "conjuntos": conjuntos}, []
+
+
+def da_party(local):
+    """(conjuntos, armas) de uma party que não é a principal: o "OT <caçada>" se o Otimizar já criou, senão o que
+    cada personagem está usando agora. A arma só muda se o Otimizar escolheu uma para este lugar."""
+    import conjunto as k
+    abas = explorar.contas(False)
+    feito = ler(AQUI / "conhecimento" / "otimo.json", {}).get(local, {}).get("chars", {})
+    conjuntos, armas = {}, {}
+    for c in CHARS:
+        if c not in abas:
+            continue
+        novo = ("OT " + local)[:20].strip()
+        conjuntos[c] = novo if novo in k.opcoes(abas[c]) else k.em_uso(abas[c])
+        if feito.get(c, {}).get("feito") and feito[c].get("arma"):
+            armas[c] = feito[c]["arma"]
+    return conjuntos, armas
 
 
 def comparar():

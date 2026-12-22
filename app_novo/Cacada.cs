@@ -157,12 +157,12 @@ namespace HunteraHub
             Controls.Add(barra);
 
             cabecalho = new CabecalhoHub { Icone = "◎", Titulo = "Escolher a caçada",
-                Sub = "Veja os monstros, o XP e o lucro estimado de cada caçada e o que o bot usaria, antes de trocar os quatro personagens.",
+                Sub = "Veja os monstros, o XP e o lucro estimado de cada caçada e o que o bot usaria, antes de trocar a party.",
                 Selo = "Atual: " + atual, CorSelo = Ouro };
             Controls.Add(cabecalho);
 
             dicas.SetToolTip(ver, "Lê no jogo a vida, o XP e as resistências dos monstros desta caçada (alguns segundos)");
-            dicas.SetToolTip(aplicar, "Troca a caçada dos quatro personagens para a que está na tela (pede confirmação)");
+            dicas.SetToolTip(aplicar, "Troca a caçada da party para a que está na tela (pede confirmação)");
             dicas.SetToolTip(fechar, "Fecha sem mudar nada (Esc)");
             dicas.SetToolTip(procurar, "Digite parte do nome da caçada ou de um monstro, ou o número dela");
             dicas.SetToolTip(ordem, "XP/h e saldo/h são estimativas por personagem, sem bônus");
@@ -417,7 +417,7 @@ namespace HunteraHub
         {
             var nome = mostrada;
             if (nome == "") return;
-            if (Aviso.Show(this, "Trocar a caçada para " + nome + "?\n\nSe o bot estiver ligado, ele tira os quatro da caçada atual e começa a nova.",
+            if (Aviso.Show(this, "Trocar a caçada para " + nome + "?\n\nSe o bot estiver ligado, ele tira a party da caçada atual e começa a nova.",
                 "Hubs Idle", MessageBoxButtons.YesNo, MessageBoxIcon.Question) != DialogResult.Yes) return;
             aplicar.Enabled = false;
             // a proposta gravada é a da última caçada vista: monta de novo a desta antes de aplicar

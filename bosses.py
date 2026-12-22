@@ -1460,7 +1460,7 @@ def rodada(b, quais=None):
     zerar_estrelas_pendentes(b)
     restaurar_protecao(b)
     voltar_ao_perfil(b)
-    b.tentar("preços do loot", lutas.cotar_loot, b.abas["MS"])
+    b.tentar("preços do loot", lutas.cotar_loot, b.abas.get("MS") or next(iter(b.abas.values())))
     b.tentar("figuras dos itens", figuras_jogo.gerar, figuras_jogo.nomes_conhecidos())
     quando = ""
     if not quais:

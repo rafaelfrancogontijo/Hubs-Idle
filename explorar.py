@@ -26,6 +26,8 @@ def ler_party(pasta=pathlib.Path(__file__).parent):
 PARTY = ler_party()                                   # {"contas": {"EK": "FARM"}, "nomes": {...}, "perguntar_gasto": true}
 VAGA_DE = {vaga: c for c, vaga in PARTY.get("contas", {}).items()}     # nome da tela no Hub -> função no time
 CHARS.update(PARTY.get("nomes", {}))
+# as funções que ESTA party tem (a principal tem as quatro): nada pode exigir um personagem que ela não tem
+DA_PARTY = tuple(c for c in TODOS if not PARTY.get("contas") or c in PARTY["contas"])
 TIME = list(TODOS)          # funções em uso: hunt.conectar() deixa só as contas logadas
 TEM_JOGAR = r"""[...document.querySelectorAll('button')].some(e => /^jogar$/i.test(e.innerText.trim()) && e.getBoundingClientRect().width)"""
 

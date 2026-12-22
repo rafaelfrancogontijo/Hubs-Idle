@@ -114,6 +114,8 @@ def conferir(b: Any) -> None:
         elementos = json.loads(ARMAS.read_text(encoding="utf-8"))
     except (OSError, ValueError):
         elementos = {}
+    if not all(c in b.abas for c in ("RP", "ED", "MS")):       # a conferência é das varinhas e magias de quem atira
+        return
     rp = b.abas["RP"]
     usados = {c: golpes(rp, nome) for c, nome in NOMES.items() if c != "EK"}
     rp.js(CLICAR % "'‹'")
