@@ -803,7 +803,7 @@ namespace HunteraHub
         void GravarImbuements()
         {
             var d = LerImbu();
-            foreach (var c in partys.Ativa.contas) d[c] = caixaImbu.Checked;
+            foreach (var c in Bot.Time(Dados)) d[c] = caixaImbu.Checked;
             try { File.WriteAllText(ArqImbu, new JavaScriptSerializer().Serialize(d), new UTF8Encoding(false)); } catch (Exception) { }
             Anotar("Hubs Idle: imbuements " + (caixaImbu.Checked ? "ligados" : "desligados") + " para " + partys.Ativa.nome);
         }
@@ -814,7 +814,7 @@ namespace HunteraHub
             if (caixaImbu != null)
             {
                 var d = LerImbu();
-                bool todos = partys.Ativa.contas.Count > 0 && partys.Ativa.contas.All(c => !d.ContainsKey(c) || Convert.ToBoolean(d[c]));
+                bool todos = Bot.Time(Dados).All(c => !d.ContainsKey(c) || Convert.ToBoolean(d[c]));
                 montandoSeletor = true; caixaImbu.Checked = todos; montandoSeletor = false;
                 caixaImbu.Enabled = true;
             if (botaoTransferir != null) botaoTransferir.Enabled = partys.Ativa.bot == "principal";      // enviar gold é da party principal

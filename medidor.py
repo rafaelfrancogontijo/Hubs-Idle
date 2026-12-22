@@ -50,7 +50,7 @@ def inteiro(texto: str | None) -> int:
 
 def ler(abas: dict[str, Pagina]) -> dict[str, Any] | None:
     """Números acumulados da sessão do primeiro char com analisador, ou None."""
-    for c in ("RP", "EK", "ED", "MS"):
+    for c in [c for c in ("RP", "EK", "ED", "MS") if c in abas]:      # só quem a party tem
         r = abas[c].js(LER)
         if not r or not r["relogio"] or "XP ganha" not in r["pares"]:
             continue

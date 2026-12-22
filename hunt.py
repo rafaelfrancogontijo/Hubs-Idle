@@ -627,7 +627,7 @@ class Hunt:
 
     def imbuement_faltando(self, c, arma):
         """Lê no painel do inventário o que de fato está aplicado; só então decide se pode entrar."""
-        plano = self.plano_imbuements(c)
+        plano = self.plano_imbuements(c) if self.imbu_ligado(c) else []    # desligado: não imbui nem segura a caçada
         if not plano:
             return []
         painel = self.abas[c].js(imbuir.PAINEL_IMBUEMENTS)
@@ -683,12 +683,15 @@ class Hunt:
             plano = por_local.get("Grounds of Damnation", {})
         return imbuir.com_critico(plano.get(c, []))
 
-    def imbuements(self, c, forcar=False, arma=None):
-        try:                                             # dono, 21/12: chave por personagem no Hub (sem gold sobrando, não imbui)
-            ligado = json.loads((AQUI / "conhecimento" / "imbuements.json").read_text(encoding="utf-8")).get(c, True)
+    def imbu_ligado(self, c) -> bool:
+        """dono, 21/12: chave por personagem no Hub (sem gold sobrando, não imbui)."""
+        try:
+            return json.loads((AQUI / "conhecimento" / "imbuements.json").read_text(encoding="utf-8")).get(c, True)
         except (OSError, ValueError):
-            ligado = True
-        if not ligado:
+            return True
+
+    def imbuements(self, c, forcar=False, arma=None):
+        if not self.imbu_ligado(c):
             return
         sem = None if forcar else self.imbuement_faltando(c, arma)               # painel já mostra tudo: não reabre a janela de imbuement
         if sem is not None:
@@ -765,7 +768,7 @@ class Hunt:
         if repetidas:
             self.log(f"PARADO: {', '.join(repetidas)} morreu duas vezes. Treinando; confira antes de voltar a caçar.")
             self.treinar()
-            self.parar.wait(10 ** 8)
+            self.parar.wait(10 ** 6)          # o Windows não aceita espera muito maior que isto
             return False
         estados = self.estados()
         sem_bless = [c for c, e in estados.items() if not bless_completas(e["bless"])]
