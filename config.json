@@ -40,7 +40,7 @@
  "hunt": {
   "preparo_completo": false,
   "_leia": "Hunt = o ciclo completo (preparar, grupo, caçar, despachar, repetir). Itens e imbuements valem sempre, até o dono mudar.",
-  "local": "Warzone 5",
+  "local": "Warzone 6",
   "risco_hitkill": true,
   "dificuldade": "maxima",
   "lider": "EK",

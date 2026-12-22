@@ -1023,7 +1023,7 @@ class Hunt:
                 self.log(f"bestiário: modo desligado, a caçada volta para {volta}")
 
     def bestiario_vigiar(self):
-        """Caçando: a cada 5 min (ou se o dono mexeu no plano) vê se a meta da caçada atual foi batida. True = mandei voltar."""
+        """Caçando: a cada 2 min (ou se o dono mexeu no plano) vê se a meta da caçada atual foi batida. True = mandei voltar."""
         import bestiario_modo as bm
         if not bm.ativo():
             if bm.ler_estado().get("original"):          # o dono desligou o modo com o grupo caçando
@@ -1034,7 +1034,7 @@ class Hunt:
                     return True
             return False
         mexeu = bm.versao_do_plano() != getattr(self, "bestiario_visto", None)
-        if not mexeu and time.time() - getattr(self, "bestiario_hora", 0) < 300:
+        if not mexeu and time.time() - getattr(self, "bestiario_hora", 0) < 120:
             return False
         self.bestiario_visto = bm.versao_do_plano()
         self.bestiario_hora = time.time()
