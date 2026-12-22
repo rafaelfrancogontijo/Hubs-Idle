@@ -44,6 +44,10 @@ namespace HunteraHub
             public double Min;
             public double Max;
             public int Amostras;
+            public double Normal;
+            public bool Fora;
+            public List<double> Historico = new List<double>();
+            public string Dias = "";
         }
 
         readonly string raiz;
@@ -226,10 +230,19 @@ namespace HunteraHub
                 ForeColor = Texto,
                 BorderStyle = BorderStyle.None,
                 DrawMode = DrawMode.OwnerDrawFixed,
-                ItemHeight = 54,
+                ItemHeight = 62,
                 IntegralHeight = false
             };
             listaMercado.DrawItem += DesenharMercado;
+            var dicaDias = new ToolTip { AutoPopDelay = 30000 };
+            int sobre = -1;
+            listaMercado.MouseMove += delegate(object s, MouseEventArgs e)
+            {
+                int i = listaMercado.IndexFromPoint(e.Location);
+                if (i == sobre) return;
+                sobre = i;
+                dicaDias.SetToolTip(listaMercado, i < 0 || i >= listaMercado.Items.Count ? "" : "Preço por dia:\n" + ((ItemMercado)listaMercado.Items[i]).Dias);
+            };
             vazioMercado = new Label { Dock = DockStyle.Fill, BackColor = Fundo, ForeColor = Fraco, TextAlign = ContentAlignment.MiddleCenter, UseMnemonic = false,
                 Font = Visual.F(10.5f, FontStyle.Regular), Visible = false,
                 Text = "Sem preços de mercado registrados\r\n\r\nQuando o bot consultar o mercado, os itens e as faixas de preço aparecem aqui." };
@@ -238,7 +251,7 @@ namespace HunteraHub
             vazioMercado.BringToFront();
 
             var legenda = new Label { Dock = DockStyle.Top, Height = 28, ForeColor = Fraco, UseMnemonic = false, Font = Visual.F(8.5f, FontStyle.Regular),
-                TextAlign = ContentAlignment.TopLeft, Text = "Preço atual em dourado  ·  \u25BC verde = abaixo da média (bom para comprar)  ·  \u25B2 dourado = acima da média (caro)" };
+                TextAlign = ContentAlignment.TopLeft, Text = "Até o dia escolhido, 15 dias para trás  ·  \u25BC abaixo do normal  ·  \u25B2 acima  ·  \u26A0 muito fora: pode ser manipulação (mouse no item: preço por dia)" };
             painelMercado.Controls.Add(caixaMercado);
             painelMercado.Controls.Add(legenda);
             Controls.Add(painelMercado);
@@ -505,7 +518,7 @@ namespace HunteraHub
                     string nome = LerString(m, "nome", "item");
                     if (string.IsNullOrEmpty(nome)) continue;
 
-                    listaMercado.Items.Add(new ItemMercado
+                    var item = new ItemMercado
                     {
                         Nome = nome,
                         Ultimo = ultimo,
@@ -513,7 +526,21 @@ namespace HunteraHub
                         Min = min,
                         Max = max,
                         Amostras = amostras
-                    });
+                    };
+                    object fora;
+                    item.Fora = m.TryGetValue("fora", out fora) && fora is bool && (bool)fora;
+                    LerDouble(m, out item.Normal, "normal");
+                    var dias = LerLista(m, "historico");
+                    if (dias != null)
+                        foreach (object o in dias)
+                        {
+                            var d = o as Dictionary<string, object>;
+                            double p;
+                            if (d == null || !LerDouble(d, out p, "preco")) continue;
+                            item.Historico.Add(p);
+                            item.Dias += (item.Dias.Length > 0 ? "\n" : "") + LerString(d, "dia") + "   " + FormatarGp(p) + " gp";
+                        }
+                    listaMercado.Items.Add(item);
                 }
             }
             listaMercado.EndUpdate();
@@ -545,37 +572,62 @@ namespace HunteraHub
 
             string indicador;
             Color corIndicador;
-            if (item.Media <= 0 || Math.Abs(item.Ultimo - item.Media) <= item.Media * 0.005)
+            double base_ = item.Normal;
+            string quanto = base_ > 0 ? " " + Math.Round(Math.Abs(item.Ultimo - base_) * 100 / base_) + "%" : "";
+            if (base_ <= 0)
             {
-                indicador = "= na média";
+                indicador = "1º dia anotado";
                 corIndicador = Fraco;
             }
-            else if (item.Ultimo < item.Media)
+            else if (item.Fora)
             {
-                indicador = "\u25BC abaixo da média";
+                indicador = "\u26A0 fora do normal" + quanto + (item.Ultimo > base_ ? " acima" : " abaixo");
+                corIndicador = Vermelho;
+            }
+            else if (Math.Abs(item.Ultimo - base_) <= base_ * 0.005)
+            {
+                indicador = "= normal";
+                corIndicador = Fraco;
+            }
+            else if (item.Ultimo < base_)
+            {
+                indicador = "\u25BC" + quanto + " abaixo";
                 corIndicador = Verde;
             }
             else
             {
-                indicador = "\u25B2 acima da média";
+                indicador = "\u25B2" + quanto + " acima";
                 corIndicador = Ouro;
             }
-            int wSelo = Visual.Selo(g, indicador, Visual.F("Segoe UI Symbol", 8.25f, FontStyle.Bold), corIndicador, direita, e.Bounds.Y + 29, 20);
+            int wSelo = Visual.Selo(g, indicador, Visual.F("Segoe UI Symbol", 8.25f, FontStyle.Bold), corIndicador, direita, e.Bounds.Y + 33, 20);
 
             string ultimoStr = FormatarGp(item.Ultimo) + " gp";
             TextRenderer.DrawText(g, ultimoStr, Visual.F(11f, FontStyle.Bold),
                 new Rectangle(direita - 200, e.Bounds.Y + 6, 200, 22), Ouro, TextFormatFlags.Right | TextFormatFlags.NoPrefix | TextFormatFlags.NoPadding);
 
-            int larguraEsq = Math.Max(80, direita - 210 - x);
+            int larguraEsq = Math.Max(80, direita - 330 - x);
             TextRenderer.DrawText(g, item.Nome, FontMercadoNome,
                 new Rectangle(x, e.Bounds.Y + 8, larguraEsq, 20), Texto, corta);
 
-            string detalhe = "Média " + FormatarGp(item.Media) +
+            // risquinhos dos últimos dias, à esquerda do preço
+            if (item.Historico.Count > 1)
+            {
+                double menor = double.MaxValue, maior = 0;
+                foreach (double p in item.Historico) { menor = Math.Min(menor, p); maior = Math.Max(maior, p); }
+                for (int i = 0; i < item.Historico.Count; i++)
+                {
+                    int h = maior > menor ? 4 + (int)(18 * (item.Historico[i] - menor) / (maior - menor)) : 12;
+                    using (var b = new SolidBrush(i == item.Historico.Count - 1 ? corIndicador : Borda))
+                        g.FillRectangle(b, direita - 320 + i * 7, e.Bounds.Y + 30 - h, 5, h);
+                }
+            }
+
+            string detalhe = "Normal " + (item.Normal > 0 ? FormatarGp(item.Normal) : "?") +
                              "  ·  Mín " + FormatarGp(item.Min) +
                              "  ·  Máx " + FormatarGp(item.Max) +
                              "  ·  " + item.Amostras + (item.Amostras == 1 ? " amostra" : " amostras");
             TextRenderer.DrawText(g, detalhe, FontMercadoDetalhe,
-                new Rectangle(x, e.Bounds.Y + 31, Math.Max(80, direita - wSelo - 16 - x), 18), Fraco, corta);
+                new Rectangle(x, e.Bounds.Y + 36, Math.Max(80, direita - wSelo - 16 - x), 18), Fraco, corta);
         }
 
         static string FormatarGp(double valor)

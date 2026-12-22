@@ -41,7 +41,8 @@ def da_caca(local):
     p = ler(PERFIS, {}).get(local)
     if not p or any(not p.get("conjuntos", {}).get(c) for c in CHARS):
         return None
-    return p
+    atual, _ = propor(local, [])        # dono, 22/12: arma e magias saem sempre do banco de resistências
+    return {"armas": atual["armas"], "conjuntos": atual["conjuntos"]} if atual else p
 
 
 def janela_de_cacadas():

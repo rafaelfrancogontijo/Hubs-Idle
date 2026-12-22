@@ -73,6 +73,8 @@ def plano_boss(
     hist = dict((historico_mortes or {}).get(boss) or {})
     alto_risco_cfg = set(cfg.get("bosses_dano_alto", [])) | BOSSES_ALTO_RISCO_PADRAO
     hitkill = bool(hist.get("hitkill")) or (boss in alto_risco_cfg) or diario_perigoso
+    if boss in cfg.get("bosses_dono_tranquilo", []):          # o dono desmarcou "perigoso" na janela: vale a dele
+        hitkill = False
 
     elem_raw = hist.get("elemento_letal")
     elem = elem_raw if isinstance(elem_raw, str) else None

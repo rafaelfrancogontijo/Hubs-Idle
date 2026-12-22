@@ -6,6 +6,7 @@ import io
 import json
 import os
 import re
+import statistics
 import sys
 from typing import Any, Iterable, Sequence
 
@@ -223,6 +224,52 @@ def dias_disponiveis(linhas: Iterable[str]) -> list[str]:
     return sorted(datas, key=lambda d: (int(d[3:5]), int(d[:2])), reverse=True)
 
 
+DIAS_HISTORICO = 15          # dono (22/12): 15 dias para perceber quem tenta manipular o mercado
+FORA_DO_NORMAL = 0.30        # quanto o preço do dia pode se afastar do normal antes de avisar
+
+
+def _data_do_dia(dia: str, hoje: datetime.date) -> datetime.date | None:
+    """'dd/mm' vira data (o ano é o de hoje; se cair no futuro, o anterior)."""
+    try:
+        d = datetime.date(hoje.year, int(dia[3:5]), int(dia[:2]))
+    except ValueError:
+        return None
+    return d if d <= hoje else d.replace(year=hoje.year - 1)
+
+
+def _janela(linhas_csv: Iterable[str], fim: datetime.date) -> list[str]:
+    inicio = (fim - datetime.timedelta(days=DIAS_HISTORICO - 1)).isoformat()
+    return [l for l in linhas_csv if inicio <= l.strip()[:10] <= fim.isoformat()]
+
+
+def historico_por_dia(linhas_csv: Iterable[str]) -> dict[str, list[tuple[str, int]]]:
+    """{item: [(aaaa-mm-dd, preço do meio daquele dia)]}, do mais antigo para o mais novo."""
+    vistos: dict[str, dict[str, list[int]]] = {}
+    for linha in linhas_csv:
+        partes = linha.strip().split(";")
+        if len(partes) != 3 or not partes[2].strip().isdigit():
+            continue
+        vistos.setdefault(partes[1].strip().lower(), {}).setdefault(partes[0].strip()[:10], []).append(int(partes[2]))
+    return {item: [(d, round(statistics.median(v))) for d, v in sorted(dias.items())] for item, dias in vistos.items()}
+
+
+def mercado_do_dia(linhas_csv: Iterable[str], dia: str, hoje: datetime.date | None = None) -> list[dict[str, Any]]:
+    """O mercado visto naquele dia: só o que se sabia até ali, nos últimos 15 dias.
+    "normal" é o meio dos preços dos dias anteriores: um dia manipulado quase não mexe nele."""
+    fim = _data_do_dia(dia, hoje or datetime.date.today())
+    if fim is None:
+        return []
+    linhas = _janela(linhas_csv, fim)
+    dias, itens = historico_por_dia(linhas), resumo_mercado(linhas)
+    for i in itens:
+        serie = dias[i["item"]]
+        anteriores = [p for _, p in serie[:-1]]
+        i["normal"] = round(statistics.median(anteriores)) if anteriores else 0
+        i["fora"] = len(anteriores) >= 3 and abs(i["ultimo"] - i["normal"]) > i["normal"] * FORA_DO_NORMAL
+        i["historico"] = [{"dia": f"{d[8:10]}/{d[5:7]}", "preco": p} for d, p in serie]
+    return itens
+
+
 def resumo_mercado(linhas_csv: Iterable[str]) -> list[dict[str, Any]]:
     """Agrupa preços de precos.csv por item e ordena com 'huntera coin' primeiro."""
     grupos: dict[str, dict[str, Any]] = {}
@@ -297,7 +344,7 @@ def painel_dados(linhas: Sequence[str], dia: str, linhas_csv: Iterable[str] = ()
         "bosses_vencidos": len(dados.bosses_vencidos),
         "drops_raros": len(dados.drops_raros),
         "texto": _formatar_texto(dados, dia),
-        "mercado": resumo_mercado(linhas_csv),
+        "mercado": mercado_do_dia(linhas_csv, dia),
     }
 
 

@@ -16,8 +16,11 @@ try:
     import ia                          # só na versão privada: a pública não tem IA
 except ImportError:
     ia = None
+import ajustes
+import arquivo_seguro
 import imbuir
 import vigia
+import pendencias
 import raros
 import registro
 from anuncios import bloquear, bloquear_app
@@ -31,18 +34,28 @@ from explorar import CHARS as NOMES          # nome do personagem de cada conta
 from explorar import TIME, TODOS
 from itens import devolver, bolsa, equipados, guardar, juntar, mochila
 from recompensa import pegar_recompensa
-from retirar import fechar_janelas, retirar
+from retirar import fechar_janelas, guardar_excesso, retirar
 from sair import sair
 from motor import checklist as checklist_motor
 from motor import defesa as defesa_motor
 from motor import imbuements as imbu_motor
+from motor import escolha_imbu
 from motor import inventario as inv_motor
 from motor import maquina as maquina_motor
 
 AQUI = Path(__file__).parent
 CHARS = TIME                    # as funções logadas (EK, RP, ED, MS); muda em conectar()
-LIMITE_RECONEXAO = 15 * 60      # segundos esperando o cliente reconectar antes de agir
+LIMITE_RECONEXAO = ajustes.numero("reconexao_minutos", 15) * 60      # segundos esperando o cliente reconectar antes de agir
 TREINO = {"EK": "Sword Fighting", "RP": "Distance Fighting", "ED": "Magic Level", "MS": "Magic Level"}
+
+
+def treino_de(c):
+    """A skill do treino; a do EK segue a arma escolhida no Hub."""
+    if c == "EK":
+        import bosses
+        return bosses.TREINO_EK[bosses.tipo_arma_ek()]
+    return TREINO[c]
+
 
 ESTADO = r"""(() => {
   const vis = s => [...document.querySelectorAll(s)].find(e => e.getBoundingClientRect().width);
@@ -147,12 +160,25 @@ def acordado(ligado):
         pass
 
 
+def compras_pendentes():
+    try:
+        return json.loads((AQUI / "conhecimento" / "compras_pendentes.json").read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return {}
+
+
+def gravar_pendentes(dados):
+    (AQUI / "conhecimento" / "compras_pendentes.json").write_text(json.dumps(dados, ensure_ascii=False), encoding="utf-8")
+
+
 class Hunt:
     def __init__(self, avisar=print):
         self.avisar_tela = avisar
         self.parar = threading.Event()
         self._log_lock = threading.Lock()
         self._imbue_lock = threading.Lock()
+        self.alvo_imbu = {}                     # char -> ("boss", nome) enquanto prepara um boss
+        self.detalhe_imbu, self.dono_imbu = {}, {}
         self.protecao_antes = {}               # o que o boss perigoso tirou do lugar, por char
         self.destinos_vistos = set()          # itens cujo destino no despacho já li nesta sessão
         self.cfg = carregar_config()
@@ -397,7 +423,7 @@ class Hunt:
             self.log(f"{c}: Bolsa -> Mochila (vender): {movido}")
         # Dono (20/12): "é raro" no Hub não fazia nada com o que já estava na Bolsa (o despacho só leva a Mochila).
         # Tira da Bolsa o que ele marcou como raro e o separar abaixo marca Depot. Nunca o que é de uso ou favorito.
-        raros_dono = {n for n, m in raros.marcas().items() if m in ("raro", "mercado")}
+        raros_dono = {n for n, m in raros.marcas().items() if m in ("raro", "mercado")} | raros.no_depot(self.cfg)
         de_uso = nomes | set(self.cfg.get("guardar", {}).get(c, [])) | {n.lower() for n in raros.favoritos()} \
             | set(self.cfg.get("nunca_despachar", []))
         for movido in devolver(p, raros_dono - de_uso):
@@ -472,6 +498,9 @@ class Hunt:
                 arquivo_seguro.gravar(AQUI / "config.json", self.cfg)
                 self.log(f"SEGURANÇA: {onde} marcado com risco_hitkill (Utamo Vita sempre ativo nos magos)")
         self.log(f"MORTE: {c} em {onde}. Anotado em MORTES.md")
+        if not pendencias.gasto_liberado(f"bless:{c}", f"{c} morreu. Comprar as blessings com gold?"):
+            self.log(f"AVISO: {c}: sem blessings até o seu OK no Hub")
+            return
         fechar_janelas(p)
         p.js("document.querySelector('.hud-city-action.hud-temple').click()")
         time.sleep(2)
@@ -491,6 +520,11 @@ class Hunt:
             nome, minimo = alvo["nome"], alvo["minimo"]
             lidos = bolsa(p)
             tem = sum(i["qtd"] for i in lidos if i["nome"].lower() == nome)
+            pendentes = compras_pendentes()                  # compra que não chegou na Bolsa: não repete
+            chave = f"{c}:{nome}"
+            if chave in pendentes and (tem > pendentes[chave]["tem"] or time.time() - pendentes[chave]["hora"] > 86400):
+                del pendentes[chave]
+                gravar_pendentes(pendentes)
             if tem >= minimo:
                 continue
             vazio_ate = self.__dict__.setdefault("depot_vazio", {}).get((c, nome), 0)
@@ -516,6 +550,9 @@ class Hunt:
                 # Nome não lido pode ser falha de leitura: comprar aqui repetiria estoque.
                 self.log(f"AVISO: {c}: não li a bolsa inteira ({nome}: {tem} de {minimo}), não comprei. Confira.")
                 continue
+            if chave in pendentes:
+                self.log(f"AVISO: {c}: {nome}: já comprei e não chegou na Bolsa; não compro de novo. Confira o depot.")
+                continue
             _, gasto, faltam = comprar(p, nome, minimo - tem - fora, None, 3_000_000)
             self.log(f"{c}: {nome}: gastei {gasto}, faltaram {faltam}")
             fechar_janelas(p)
@@ -523,6 +560,26 @@ class Hunt:
             self.log(f"{c}: depot: {retirar(p, nome)}")
             fechar_janelas(p)
             self.guardar_consumiveis(c)
+            if gasto and sum(i["qtd"] for i in bolsa(p) if i["nome"].lower() == nome) <= tem:
+                pendentes[chave] = {"tem": tem, "hora": time.time()}
+                gravar_pendentes(pendentes)
+                self.log(f"AVISO: {c}: {nome}: comprei e não apareceu na Bolsa; não compro de novo até aparecer")
+
+    def enxugar_bolsa(self, c):
+        """O peso atrapalha a caçada: guarda o excedente. Might ring e stone skin (de boss) vêm do depot até o limite."""
+        p = self.abas[c]
+        manter = {"padrao": 60, "might ring": 100, "stone skin amulet": 50, **self.cfg.get("manter_na_bolsa", {})}
+        for nome in ("might ring", "stone skin amulet"):
+            tem = sum(i["qtd"] for i in bolsa(p) if i["nome"].lower() == nome)
+            vazio_ate = self.__dict__.setdefault("depot_vazio", {}).get((c, nome), 0)
+            if tem and tem < manter[nome] and time.time() > vazio_ate:
+                r = retirar(p, nome)                     # de graça: nada é comprado aqui
+                if r.startswith("0 resultados"):
+                    self.depot_vazio[(c, nome)] = time.time() + 3600
+                fechar_janelas(p)
+                self.guardar_consumiveis(c)
+        for feito in guardar_excesso(p, manter):
+            self.log(f"{c}: {feito}")
 
     def vigiar_estoque(self):
         """Na caçada, a cada 10 min: avisa antes de o consumível ou o imbuement acabar. Só lê a tela."""
@@ -570,7 +627,14 @@ class Hunt:
 
     def imbuement_faltando(self, c, arma):
         """Lê no painel do inventário o que de fato está aplicado; só então decide se pode entrar."""
-        return imbuir.faltando_no_painel(self.abas[c].js(imbuir.PAINEL_IMBUEMENTS), self.plano_imbuements(c), arma)
+        plano = self.plano_imbuements(c)
+        if not plano:
+            return []
+        painel = self.abas[c].js(imbuir.PAINEL_IMBUEMENTS)
+        faltam = imbu_motor.faltando_no_painel(painel, plano, arma,
+                                               {linha: nivel for (_, linha), (nivel, _h) in self.detalhe_imbu.get(c, {}).items()})
+        # espaço ocupado por outro tipo (ou que a arma não tem): o bot não remove, então não pode travar a caçada
+        return None if faltam is None else [l for l in faltam if not imbuir.ainda_ocupado(c, l, painel)]
 
     def usar_arma_reserva(self, c, arma, sem):
         """Falta crítico e há outra arma igual na Bolsa: escolhe a cópia certa antes de imbuir (dono, 18/12).
@@ -606,6 +670,13 @@ class Hunt:
         return novo
 
     def plano_imbuements(self, c):
+        """A escolha do dono na janela Imbuements (por caçada ou boss); sem escolha, o config.json."""
+        tipo, nome = self.alvo_imbu.get(c) or ("cacada", self.cfg["hunt"]["local"])
+        escolha = escolha_imbu.do_dono(c, tipo, nome)
+        self.detalhe_imbu[c] = {(i["slot"], i["linha"]): (i["nivel"], i["horas"]) for i in escolha or []}
+        self.dono_imbu[c] = escolha is not None
+        if escolha is not None:
+            return [(i["slot"], i["linha"]) for i in escolha]
         por_local = self.cfg["imbuements_por_local"]
         plano = por_local.get(self.cfg["hunt"]["local"])
         if plano is None:                                # local sem plano próprio (ex.: Warzone, dono 21/12): usa o da caçada padrão, não só o crítico
@@ -628,10 +699,19 @@ class Hunt:
             if not sem:
                 return
         imbuir.PLANO = self.plano_imbuements(c)
+        imbuir.DETALHE, imbuir.DO_DONO = self.detalhe_imbu.get(c, {}), self.dono_imbu.get(c, False)
+        if not imbuir.PLANO:
+            return
         imbuir.LOG = comprar_mod.LOG = self.log          # o motivo de uma falha fica no registro
         if not imbuir.imbuir(c, self.abas[c], arma=arma):
             self.log(f"AVISO: {c}: imbuement não aplicado, confira")
         self.abas[c].js("document.querySelector('#imbue-close')?.click()")
+
+    def anotar_equipamento(self, c):
+        """Para a janela Imbuements do Hub: o que o char usa. Olha a cada 6 h, na cidade."""
+        lido = arquivo_seguro.ler(imbuir.EQUIPAMENTOS, {}).get("lido", {}).get(c, 0)
+        if time.time() - lido > 6 * 3600:
+            imbuir.ler_equipamentos(c, self.abas[c])
 
     def preco_coin(self):
         p = self.abas[self.lider()]
@@ -665,7 +745,9 @@ class Hunt:
                 return False
             if self.preparo_completo():
                 self.tentar(f"itens do {c}", self.itens, c)
+                self.tentar(f"excedente do {c}", self.enxugar_bolsa, c)
                 self.tentar(f"imbuements do {c}", self.imbuements, c)
+                self.tentar(f"equipamento do {c}", self.anotar_equipamento, c)
             fechar_janelas(self.abas[c])
         hoje = time.strftime("%d/%m")
         if getattr(self, "mortes_do_dia", hoje) != hoje:       # "morreu duas vezes" vale por dia
@@ -696,6 +778,17 @@ class Hunt:
             return False
         return True
 
+    def aplicar_manual(self, c, local):
+        """O que o dono escolheu à mão para esta caçada: veste os itens e devolve o nome do conjunto (ou None)."""
+        import bosses
+        import manual
+        escolhido = manual.escolha(local, c)
+        for nome in escolhido.get("itens", []):
+            self.tentar(f"item escolhido do {c}", bosses.equipar, self, c, nome)
+            if not inv_motor.esta_equipado(self.abas[c], nome):
+                self.log(f"AVISO: {c}: escolhido à mão {nome}, mas não consegui vestir (está na Bolsa?)")
+        return escolhido.get("conjunto")
+
     def conferir_equipamento(self):
         """Antes da caçada: arma e conjunto de caça nos quatro, relidos na tela. Faltou algo, não entra."""
         import bosses                      # importado aqui: bosses usa o hunt
@@ -724,11 +817,25 @@ class Hunt:
             p = self.abas[c]
             fechar_janelas(p)
             arma = do_local["armas"].get(c)
+            if c == "EK" and bosses.tipo_arma_ek() != "sword":
+                arma = None                                             # as armas anotadas do EK são espadas
             if arma:
                 self.tentar(f"arma do {c}", bosses.equipar, self, c, arma)
                 if not inv_motor.esta_equipado(p, arma):
+                    reserva = bosses.ARMA_PADRAO.get(c)         # sem a arma ideal, a de sempre vale
+                    if reserva and reserva != arma and inv_motor.esta_equipado(p, reserva):
+                        texto = f"{c}: não tem {arma}. Vou caçar em {local} com {reserva}."
+                        if c in ("ED", "MS") and not pendencias.liberado(f"{c}:{arma}:falta", texto):
+                            faltas.append(f"{c} sem {arma}: esperando o seu OK no Hub")
+                        arma = reserva
+                if not inv_motor.esta_equipado(p, arma):
                     faltas.append(f"{c} sem {arma}")
             self.tentar(f"acessórios da caçada do {c}", self.vestir_da_caca, c)
+            import manual
+            na_mao = next((n for n in manual.escolha(local, c).get("itens", []) if manual.categoria(n) == "Arma"), None)
+            if na_mao:                                    # a arma escolhida à mão vale por cima
+                arma = na_mao.lower()
+            escolhido = self.aplicar_manual(c, local)
             sem = self.imbuement_faltando(c, arma)
             if sem:                                       # a arma/item já recusou: não insiste a cada volta
                 sem = [l for l in sem if not imbu_motor.esta_recusado(c, arma, l, imbuir.RECUSADOS)]
@@ -743,7 +850,13 @@ class Hunt:
                 faltas.append(f"{c}: não li os imbuements")
             elif sem:
                 faltas.append(f"{c} sem o imbuement {', '.join(sem)}")
-            conjunto = do_local["conjuntos"][c]
+            if c in ("ED", "MS") and arma:                  # varinha sem o espaço escolhido: avisa uma vez e segue com o OK
+                recusadas = [l for s, l in self.plano_imbuements(c)
+                             if s.startswith("weapon") and imbu_motor.esta_recusado(c, arma, l, imbuir.RECUSADOS)]
+                texto = f"{c}: a {arma} não aceitou {', '.join(recusadas)} (sem espaço livre ou não permite)."
+                if recusadas and not pendencias.liberado(f"{c}:{arma}:{','.join(recusadas)}", texto):
+                    faltas.append(f"{c}: {arma} sem {', '.join(recusadas)}: esperando o seu OK no Hub")
+            conjunto = escolhido or do_local["conjuntos"][c]
             if c in ("ED", "MS") and not self.tentar(f"utamo do {c}", bosses.utamo_sempre, self, c, conjunto, sempre,
                                                               False, plano_def.utamo_limite):
                 faltas.append(f"{c} com o Magic Shield errado em {conjunto}")
@@ -763,7 +876,7 @@ class Hunt:
         for c in CHARS:
             p = self.abas[c]
             fechar_janelas(p)
-            nome = conjuntos.get(c)
+            nome = self.aplicar_manual(c, local) or conjuntos.get(c)
             if nome and self.tentar(f"conjunto do {c}", bosses.k.usar, p, nome):
                 continue
             aviso = " Confira o Magic Shield (utamo vita) dele." if c in ("ED", "MS") else ""
@@ -802,6 +915,8 @@ class Hunt:
         def ajustar_alvo(c):
             querido = "Mais próximo" if c == self.lider() else NOMES[self.lider()]
             if c in getattr(self, "distanciando", ()):       # micro do boss (dono, 21/12): mira o boss; o kite do jogo mantém a distância
+                querido = "Boss"
+            if getattr(self, "so_boss", False):     # bosses.sem_area: matar os bichos em volta cura o boss
                 querido = "Boss"
             antes = self.abas[c].js(ALVO % json.dumps(querido))
             if antes:
@@ -955,10 +1070,10 @@ class Hunt:
             p.js(BOTAO % json.dumps("Treino"))
             time.sleep(2)
             p.js("""(() => { const b = [...document.querySelectorAll('button')].find(
-              e => e.innerText.trim() === %s && e.getBoundingClientRect().width); b && b.click(); })()""" % json.dumps(TREINO[c]))
+              e => e.innerText.trim() === %s && e.getBoundingClientRect().width); b && b.click(); })()""" % json.dumps(treino_de(c)))
             time.sleep(1)
             ok = p.js(BOTAO % json.dumps("Iniciar treino"))
-            self.log(f"{c}: treino de {TREINO[c]}: {'iniciado' if ok else 'NÃO iniciou, confira'}")
+            self.log(f"{c}: treino de {treino_de(c)}: {'iniciado' if ok else 'NÃO iniciou, confira'}")
             time.sleep(1)
             p.js(BOTAO % json.dumps("Fechar"))
 

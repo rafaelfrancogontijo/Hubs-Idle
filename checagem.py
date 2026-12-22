@@ -22,6 +22,9 @@ from explorar import contas
 AQUI = Path(__file__).parent
 ARMAS = AQUI / "conhecimento" / "armas.json"            # {"nome da arma": "Elemento"}: só o que foi confirmado
 ULTIMA = AQUI / "conhecimento" / "checagem.json"
+DETALHE = AQUI / "conhecimento" / "dano_detalhe.jsonl"  # linhas cruas do detalhe, para medir resistência
+LINHAS = r"""[...document.querySelectorAll('.dps-row')].filter(e => e.getBoundingClientRect().width)
+  .map(e => [e.innerText, e.title])"""
 FRACO = 70                                              # abaixo disto o monstro resiste: golpe desperdiçado
 ELEMENTO = {n: e for tabela in (bosses.MAGIAS, bosses.FILLER) for lista in tabela.values() for n, _, e in lista}
 ELEMENTO.update({"Avalanche Rune": "Gelo", "Great Fireball Rune": "Fogo", "Stone Shower Rune": "Terra",
@@ -56,6 +59,14 @@ def golpes(rp: Pagina, nome: str) -> list[str] | None:
             break
     if nome not in bloco:
         return None
+    try:                                          # só guarda o que já está na tela; falhar aqui não para a checagem
+        linhas_cruas = rp.js(LINHAS)
+        if linhas_cruas:
+            with open(DETALHE, "a", encoding="utf-8") as f:
+                f.write(json.dumps({"quando": time.strftime("%d/%m %H:%M:%S"), "char": nome,
+                                    "linhas": linhas_cruas}, ensure_ascii=False) + "\n")
+    except OSError:
+        pass
     linhas = [l.strip() for l in bloco.split("\n") if l.strip()]
     achadas = [l for l in linhas if l in ELEMENTO or l == "Wand / rod"]
     if not achadas and any(re.search(r"\d+%|\bde dano\b", l) for l in linhas):

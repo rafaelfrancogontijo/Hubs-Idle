@@ -23,8 +23,9 @@ FORA = {  # arquivos pessoais (raiz)
     "precos.csv",
 }
 # a cópia pública vai sem IA (dono, 21/12): o bot destrava tela pela regra de obstaculos.py
-FORA |= {"ia.py", "ia_local.py", "especialista.py", "motor/planejador_ia.py", "app_novo/consertar_local.py"}
-FORA_PASTAS = ("conhecimento/revisoes", "banco", "docs", "simulador", ".mypy_cache")
+FORA |= {"ia.py", "ia_local.py", "especialista.py", "motor/planejador_ia.py", "app_novo/consertar_local.py",
+         "adaptar_ia.py", "app_novo/LEIAME.md", "PROPOSTA_HUB.md"}
+FORA_PASTAS = ("conhecimento/revisoes/", "banco/", "docs/", "simulador/", ".mypy_cache/")
 FORA_CONHECIMENTO = {"conjuntos.json"}
 TROCAS = [
     (r'"preparo_completo": false', '"preparo_completo": false'),      # armas, compras e imbuements são do dono

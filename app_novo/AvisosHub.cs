@@ -72,6 +72,43 @@ namespace HunteraHub
         }
 
         readonly List<DateTime> religadas = new List<DateTime>();
+        bool perguntando;
+
+        // O bot esperando um OK (sem a varinha ideal ou sem espaço de imbuement): pergunta uma vez por abertura
+        readonly HashSet<string> jaPerguntado = new HashSet<string>();
+        public void VigiarPendencias()
+        {
+            if (perguntando) return;
+            // cada party pede o próprio OK, no arquivo dela
+            foreach (var pasta in new[] { raiz, Path.Combine(raiz, "party2") })
+                if (PerguntarPendencia(pasta)) return;
+        }
+
+        bool PerguntarPendencia(string pasta)
+        {
+            string arq = Path.Combine(pasta, "conhecimento", "pendencias.json");
+            if (!File.Exists(arq)) return false;
+            foreach (var par in Bot.Ler(arq))
+            {
+                var d = par.Value as Dictionary<string, object>;
+                if (d == null || Convert.ToBoolean(d["ok"]) || jaPerguntado.Contains(par.Key)) continue;
+                jaPerguntado.Add(par.Key);
+                perguntando = true;
+                Avisar("O bot precisa do seu OK", Bot.Txt(d, "texto"));
+                var r = Aviso.Show(this, (pasta == raiz ? "" : "Party FARM: ") + Bot.Txt(d, "texto") + "\n\nProsseguir com a caçada?", "O bot precisa do seu OK", MessageBoxButtons.YesNo);
+                perguntando = false;
+                if (r != DialogResult.Yes) return true;
+                var dados = Bot.Ler(arq);                      // relido: o bot pode ter acrescentado outro aviso
+                var item = dados.ContainsKey(par.Key) ? dados[par.Key] as Dictionary<string, object> : null;
+                if (item == null) return true;
+                item["ok"] = true;
+                File.WriteAllText(arq, new System.Web.Script.Serialization.JavaScriptSerializer().Serialize(dados), new UTF8Encoding(false));
+                File.WriteAllText(Path.Combine(pasta, "conhecimento", "cancelar_treino.flag"), "");     // se já tinha ido treinar, volta
+                Anotar("Hubs Idle: você mandou prosseguir: " + Bot.Txt(d, "texto"));
+                return true;
+            }
+            return false;
+        }
 
         public void VigiarBot()
         {

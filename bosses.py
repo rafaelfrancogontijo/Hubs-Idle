@@ -12,9 +12,15 @@ import traceback
 from pathlib import Path
 
 import cofre
+import figuras_jogo
 import conjunto as k
-import hunt
+import ajustes
 import arquivo_seguro
+import dano_medido
+import manual
+import hunt
+import lutas
+from motor import escolha_imbu
 import raros
 import registro
 from anuncios import bloquear
@@ -32,14 +38,15 @@ SALVOS = AQUI / "bosses_config.json"     # conjuntos já criados e Bosstiary já
 SUFIXO = {"Sudden Death Rune": "SD", "Icicle Rune": "gelo", "Fireball Rune": "fogo", "Stone Shower Rune": "terra",
           "Thunderstorm Rune": "energia", "Divine Missile": "missil", "Ethereal Spear": "lanca"}
 CHARS = hunt.CHARS
-MORTE_MINIMA = 75        # abaixo disso o boss "resiste a morte": sem SD
+MORTE_MINIMA = ajustes.numero("morte_minima", 75)        # abaixo disso o boss "resiste a morte": sem SD
 OCUPADO = AQUI / "conhecimento" / "ocupado.flag"
 MORTES_DO_DIA = AQUI / "conhecimento" / "bosses_mortes.json"     # {"dia": "dd/mm", "bosses": [onde morreram hoje]}
-MAX_MORTES_NO_DIA = 2        # a segunda morte do dia encerra os bosses até amanhã
+MAX_MORTES_NO_DIA = ajustes.numero("max_mortes_no_dia", 2)        # a segunda morte do dia encerra os bosses até amanhã
 VIDA_DESISTIR = 35       # sai antes de morrer: uma morte custa milhões de XP e as 7 bless
 VIDA_DESISTIR_PERIGOSO = 50  # em boss com histórico de hitkill/combo letal, sai mais cedo
-GELO_MINIMO = 70         # abaixo disso o EK larga a winterblade
-EMPATE = 5               # até esta diferença (em pontos) os dois elementos valem juntos
+GELO_MINIMO = 70                                          # receita que já venceu não vale se usa elemento abaixo disso
+ESPADA_GELO = ajustes.numero("gelo_minimo", 90)           # abaixo disso o EK larga a winterblade (dono, 22/12: era 70)
+EMPATE = ajustes.numero("empate_elementos", 5)               # até esta diferença (em pontos) os dois elementos valem juntos
 PAR = {"MS": ("Energia", "Fogo"), "ED": ("Gelo", "Terra")}   # magos: um elemento do par, ou os dois se empatam
 
 # (ação, dano médio lido no jogo, elemento). Magias em área contam: acertam o boss.
@@ -66,6 +73,16 @@ ATAQUES = {n for tabela in (MAGIAS, FILLER) for l in tabela.values() for n, _, _
     "Terra Strike", "Ice Strike", "Energy Strike", "Flame Strike", "Avalanche Rune", "Great Fireball Rune", "Stone Shower Rune",
     "Thunderstorm Rune"}
 ESPADAS = {"winterblade": ("Gelo", 40), "gnome sword": ("Energia", 42), "summerblade": ("Fogo", 41)}
+# O dono escolhe no Hub com que arma o knight joga: é a skill que treina, e o bot não troca para outro tipo.
+TREINO_EK = {"sword": "Sword Fighting", "axe": "Axe Fighting", "club": "Club Fighting"}
+
+
+def tipo_arma_ek(bot="principal", padrao="sword"):
+    """Cada knight tem a sua: "principal" (os quatro) e "farm"."""
+    tipo = arquivo_seguro.ler(AQUI / "conhecimento" / "arma_ek.json", {}).get(bot)
+    return tipo if tipo in TREINO_EK else padrao
+
+
 ARMA_PADRAO = {"EK": "winterblade", "ED": "jungle rod", "MS": "dream blossom staff"}   # jungle rod: gelo, com crítico
 
 LIMPAR = ("(() => { for (let i = 0; i < 5; i++) { const b = [...document.querySelectorAll('.action-condition-list button')]"
@@ -122,25 +139,50 @@ def escolha_do_dono():
 def conhecidas(boss):
     """Tem monstros anotados, ou o dono mandou entrar mesmo sem (plano neutro, os dois elementos)."""
     cfg = json.loads((AQUI / "config.json").read_text(encoding="utf-8"))
-    if boss in cfg.get("bosses_sem_fraqueza", []) or boss in escolha_do_dono().get("sem_fraqueza", []):
+    if em_teste(boss) or boss in cfg.get("bosses_sem_fraqueza", []) or boss in escolha_do_dono().get("sem_fraqueza", []):
         return True
     dados = json.loads((AQUI / "bosses.json").read_text(encoding="utf-8"))
-    return any(m in dados["monstros"] for m in dados["bosses"].get(boss, []))
+    return bool(dados.get("medidos", {}).get(boss)) or any(m in dados["monstros"] for m in dados["bosses"].get(boss, []))
 
 
 def receita(boss, c):
     """Conjuntos que já venceram o boss, menos se usam um elemento que os monstros do caminho resistem."""
     guardado = cofre.ler()["boss"].get(boss, {}).get(c)
-    if not guardado:
+    if not guardado or sem_area(boss) or (c == "EK" and set(guardado) == {"Bosses"}):    # 'Bosses' fixo não é receita
         return None
     res, nomes = resistencias(boss), " ".join(guardado).lower()
     ruim = any(e.lower() in nomes and res[e] < GELO_MINIMO for e in ("Fogo", "Energia", "Gelo", "Terra"))
+    if not ruim and c in PAR:
+        hoje = {e for n, _, e in MAGIAS[c] if n in barras_de(res).get(c, [])}
+        ruim = bool(elementos_do_conjunto(c, guardado[1]) - hoje)
     if not ruim and c in PAR:
         # Mago que ignora um elemento claramente melhor (mais de EMPATE pontos acima do melhor usado): receita ruim
         usados = [e for e in PAR[c] if e.lower() in nomes]
         if usados and max(res[e] for e in PAR[c]) - max(res[e] for e in usados) > EMPATE:
             ruim = True
     return None if ruim else guardado
+
+
+def elementos_do_conjunto(c, nome):
+    """Elementos das magias de um conjunto de mago, pelo nome: 'B energia+fogo SD' → Energia e Fogo."""
+    partes = (nome or "").split()
+    magias = partes[1].lower() if len(partes) > 1 else ""        # o 3º pedaço é a runa
+    return {e for e in PAR.get(c, ()) if e.lower() in magias}
+
+
+def arma_do_mago(c, res, usados):
+    """A wand/rod é do elemento que as magias batem (dono, 22/12: arma e magias têm de combinar)."""
+    primeiro, segundo = PAR[c]                                   # MS: Energia, Fogo · ED: Gelo, Terra
+    usados = [e for e in PAR[c] if e in usados] or list(PAR[c])
+    if len(usados) == 1:
+        elemento = usados[0]
+    elif c == "MS":                                              # empate: a limb (fogo) tem crítico
+        elemento = segundo if res[segundo] >= res[primeiro] - EMPATE else primeiro
+    else:                                                        # empate: a jungle rod (gelo) tem crítico
+        elemento = segundo if res[segundo] - res[primeiro] > EMPATE else primeiro
+    if c == "MS":
+        return "energized limb" if elemento == "Fogo" else ARMA_PADRAO["MS"]
+    return "muck rod" if elemento == "Terra" else ARMA_PADRAO["ED"]
 
 
 def registrar_fraqueza_medida(alvo, medidos):
@@ -167,15 +209,15 @@ def resistencias(boss):
 BURSTS = {"Rage of the Skies", "Hell's Core", "Eternal Winter", "Wrath of Nature", "Ice Burst", "Terra Burst"}
 
 
-def plano(boss, res=None):
-    res = res or resistencias(boss)               # o perfil de caçada passa as resistências dos monstros do local
-    efetivo = lambda a: a[1] * res[a[2]] / 100
+def barras_de(res):
+    """Rotação de cada um para essas resistências."""
+    efetivo = lambda a: dano_medido.dano(c, a[0], a[1]) * res[a[2]] / 100     # medido nas lutas vale mais
     barras = {}
     for c in ("MS", "ED", "RP"):
         filler = max((a for a in FILLER[c] if a[2] != "Morte" or res["Morte"] >= MORTE_MINIMA or c == "RP"), key=efetivo)
         dano_filler = efetivo(filler)
         par = PAR.get(c)
-        vale = lambda a: (not par or res[a[2]] >= max(res[e] for e in par) - EMPATE or a[0] in BURSTS)
+        vale = lambda a: (not par or res[a[2]] >= max(res[e] for e in par) - EMPATE or (a[0] in BURSTS and res[a[2]] >= GELO_MINIMO))
         fortes = sorted(
             (a for a in MAGIAS[c] if res[a[2]] > 0 and efetivo(a) > dano_filler and (vale(a) or (c == "RP" and res[a[2]] >= 80))),
             key=efetivo, reverse=True)
@@ -183,25 +225,107 @@ def plano(boss, res=None):
         if "Ice Burst" in nomes and "Terra Burst" in nomes:     # dividem o cooldown
             nomes.remove("Ice Burst" if nomes.index("Ice Burst") > nomes.index("Terra Burst") else "Terra Burst")
         barras[c] = nomes + [filler[0]]                          # rotação completa; a runa fecha os buracos
+    return barras
+
+
+# Teste de elementos: os quatro juntos cobrem os sete. Uma runa só por personagem (a primeira sempre toma a vez).
+ARSENAL = {"MS": ["Rage of the Skies", "Hell's Core", "Great Fire Wave", "Energy Wave", "Sudden Death Rune"],
+           "ED": ["Terra Burst", "Eternal Winter", "TPersonagem MS", "Strong Ice Wave", "Sudden Death Rune"],
+           "RP": ["Strong Ethereal Spear", "Divine Caldera", "Divine Grenade", "Sudden Death Rune"]}
+TESTE = AQUI / "conhecimento" / "teste_elementos.json"
+
+
+# Bosses em que magia de área é proibida: matar os bichos em volta cura o boss (dono, 22/12: os dragões do Ragiaz).
+SEM_AREA = ("Ragiaz",)
+UM_ALVO = {"MS": ("Ultimate Energy Strike", "Strong Energy Strike", "Ultimate Flame Strike", "Strong Flame Strike"),
+           "ED": ("Ultimate Terra Strike", "Strong Terra Strike", "Ultimate Ice Strike", "Strong Ice Strike"),
+           "RP": ("Strong Ethereal Spear",)}
+EK_UM_ALVO = ["Annihilation", "Brutal Strike", "Whirlwind Throw"]
+ATAQUES |= set(EK_UM_ALVO) | {"Fierce Berserk", "Front Sweep", "Berserk", "Groundshaker", "Executioner's Throw"}
+
+
+# Knight nos bosses (dono, 22/12): no boss o golpe forte de um alvo vem primeiro (a área também acerta o boss e
+# preenche); no caminho a área vem primeiro. Os mesmos seis ataques nos dois, só muda a prioridade.
+EK_FOCO = ["Annihilation", "Fierce Berserk", "Front Sweep", "Executioner's Throw", "Brutal Strike", "Whirlwind Throw"]
+EK_MULTI = ["Fierce Berserk", "Front Sweep", "Executioner's Throw", "Annihilation", "Brutal Strike", "Whirlwind Throw"]
+
+
+# números de partida do knight, até haver dano medido
+EK_PARTIDA = {"Annihilation": 2000, "Fierce Berserk": 1400, "Front Sweep": 1300, "Executioner's Throw": 1200,
+              "Brutal Strike": 520, "Whirlwind Throw": 310}
+EK_EM_AREA = ("Fierce Berserk", "Front Sweep", "Executioner's Throw")
+
+
+def ek_foco():
+    return sorted(EK_FOCO, key=lambda n: -dano_medido.dano("EK", n, EK_PARTIDA[n]))
+
+
+def ek_multi():
+    return sorted(ek_foco(), key=lambda n: n not in EK_EM_AREA)     # no caminho a área primeiro
+
+
+def sem_area(boss):
+    if not boss:
+        return False
+    cfg = arquivo_seguro.ler(AQUI / "config.json", {})
+    return boss in SEM_AREA or boss in cfg.get("bosses_sem_area", [])
+
+
+# Elementos quase sem efeito (luta de 22/12: a cápsula levou 10% de terra, os Death Dragons 0% de morte; guias do Tibia).
+FRACOS_DEMAIS = {"Ragiaz": ("Terra", "Morte")}
+
+
+def barras_um_alvo(res):
+    """Só magias e runas que acertam um alvo, da mais forte para a mais fraca; a runa fecha a barra."""
+    efetivo = lambda a: dano_medido.dano(c, a[0], a[1]) * res[a[2]] / 100     # medido nas lutas vale mais
+    barras = {"EK": list(EK_UM_ALVO)}
+    for c, nomes in UM_ALVO.items():
+        fortes = sorted((a for a in MAGIAS[c] if a[0] in nomes and res[a[2]] > 0), key=efetivo, reverse=True)
+        runas = [a for a in FILLER[c] if a[0] in ("Sudden Death Rune", "Icicle Rune", "Fireball Rune",
+                                                  "Divine Missile") and res[a[2]] > 0]
+        barras[c] = [a[0] for a in fortes] + [max(runas, key=efetivo)[0]]
+    return barras
+
+
+def em_teste(boss):
+    return bool(boss) and boss in escolha_do_dono().get("testar", [])
+
+
+def plano(boss, res=None):
+    res = res or resistencias(boss)               # o perfil de caçada passa as resistências dos monstros do local
+    if sem_area(boss):                                              # vale mais que o teste de elementos
+        res = {**res, **dict.fromkeys(FRACOS_DEMAIS.get(boss, ()), 0)}
+        barras = barras_um_alvo(res)
+    else:
+        barras = {c: list(v) for c, v in ARSENAL.items()} if em_teste(boss) else barras_de(res)
     # A winterblade é a única com crítico (Strike) imbuído: só troca se os monstros resistem a gelo.
-    espada = "winterblade" if res["Gelo"] >= GELO_MINIMO else max(ESPADAS, key=lambda s: ESPADAS[s][1] * res[ESPADAS[s][0]] / 100)
-    usa = lambda c: {e for n, _, e in MAGIAS[c] if n in barras[c]}
+    espada = "winterblade" if res["Gelo"] >= ESPADA_GELO else max(ESPADAS, key=lambda s: ESPADAS[s][1] * res[ESPADAS[s][0]] / 100)
+    # elementos do par que o mago bate; se a resistência tirou todos, vale o menos resistido
+    usa = lambda c: {e for n, _, e in MAGIAS[c] if n in barras[c] and e in PAR.get(c, (e,))} or (
+        {max(PAR[c], key=lambda e: res[e])} if c in PAR else set())
+    if boss and not sem_area(boss):
+        barras["EK"] = ek_foco()
     energia, fogo = "Energia" in usa("MS"), "Fogo" in usa("MS")
     gelo, terra = "Gelo" in usa("ED"), "Terra" in usa("ED")
-    caminho = {"EK": "Bosses",
+    caminho = {"EK": "B EK area" if boss else "Bosses",
                "MS": "MS fogo+energia" if energia and fogo else "MS fogo" if fogo else "MS energia",
                "ED": "ED gelo+terra" if gelo and terra else "ED gelo" if gelo else "ED terra",
                "RP": "RP hunt"}
 
-    armas = {"EK": espada, "MS": "energized limb" if res["Fogo"] >= res["Energia"] - EMPATE else ARMA_PADRAO["MS"],   # a limb é de FOGO e tem crítico
-             "ED": "muck rod" if terra and not gelo else ARMA_PADRAO["ED"]}   # muck rod = terra (perks)
+    armas = {"EK": espada if tipo_arma_ek() == "sword" else ""}       # machado ou clava: fica a que ele usa
+    for c in ("MS", "ED"):
+        # no boss com conjunto que já venceu, a arma segue as magias desse conjunto
+        venceu = receita(boss, c) if boss else None
+        armas[c] = arma_do_mago(c, res, elementos_do_conjunto(c, venceu[1]) if venceu else usa(c))
+    if em_teste(boss) and not sem_area(boss):
+        caminho = {**dict.fromkeys(caminho, "Bosses"), "EK": caminho["EK"]}   # o arsenal vale no caminho também
     return {"barras": barras, "caminho": caminho, "armas": armas}
 
 
 def equipar(b, c, arma):
     """Veste o item da Bolsa. Devolve o que saiu do lugar (para poder vestir de volta)."""
     arma = (arma or "").strip().lower()
-    if not arma:
+    if not arma or (c == "EK" and arma in ESPADAS and tipo_arma_ek() != "sword"):     # perfil antigo pede espada
         return set()
     p = b.abas[c]
     if inv_motor.esta_equipado(p, arma):
@@ -209,6 +333,10 @@ def equipar(b, c, arma):
     antes = inv_motor.nomes_equipados_validos(equipados(p))
     r = p.js(EQUIPAR % json.dumps(arma))
     b.log(f"{c}: equipar {arma}: {r}")
+    padrao = ARMA_PADRAO.get(c)
+    if "não achei" in str(r) and padrao and padrao != arma:      # o char não tem a arma ideal: usa a de sempre
+        r = "já vestida" if inv_motor.esta_equipado(p, padrao) else p.js(EQUIPAR % json.dumps(padrao))
+        b.log(f"AVISO: {c}: não tem {arma}; uso {padrao} ({r}). As magias seguem o banco de resistências")
     time.sleep(1.5)
     # a arma que saiu vai para a Mochila, e de lá o despacho a venderia
     saiu = {n for n in (antes - inv_motor.nomes_equipados_validos(equipados(p))) if n}
@@ -245,18 +373,25 @@ def _diario_perigoso(boss):
     return False
 
 
+def cfg_de_risco(cfg):
+    """A lista de perigosos do config mais os que o dono marcou na janela Bosses (dono, 22/12)."""
+    escolha = escolha_do_dono() or {}
+    return {**cfg, "bosses_dano_alto": sorted(set(cfg.get("bosses_dano_alto", [])) | set(escolha.get("perigosos", []))),
+            "bosses_dono_tranquilo": escolha.get("tranquilos", [])}
+
+
 def boss_perigoso(b, boss):
     """Classificação preventiva: config, lista padrão de alto risco, análise de morte ou diário."""
     import morte
     hist = {boss: morte.protecao_recomendada(boss)}
-    pl = defesa_motor.plano_boss(boss, b.cfg, hist, diario_perigoso=_diario_perigoso(boss))
+    pl = defesa_motor.plano_boss(boss, cfg_de_risco(b.cfg), hist, diario_perigoso=_diario_perigoso(boss))
     return bool(pl.aneis or pl.colares)
 
 
 def limite_fuga(boss):
     import morte
     hist = {boss: morte.protecao_recomendada(boss)}
-    return defesa_motor.plano_boss(boss, {}, hist).limite_fuga_hp
+    return defesa_motor.plano_boss(boss, cfg_de_risco(arquivo_seguro.ler(AQUI / "config.json", {})), hist).limite_fuga_hp
 
 
 def proteger(b, boss):
@@ -264,7 +399,7 @@ def proteger(b, boss):
     restaurar_protecao(b)
     import morte
     rec = morte.protecao_recomendada(boss)
-    pl_def = defesa_motor.plano_boss(boss, b.cfg, {boss: rec}, diario_perigoso=_diario_perigoso(boss))
+    pl_def = defesa_motor.plano_boss(boss, cfg_de_risco(b.cfg), {boss: rec}, diario_perigoso=_diario_perigoso(boss))
     if not (pl_def.aneis or pl_def.colares):
         return
     extras = []
@@ -301,8 +436,11 @@ def restaurar_protecao(b):
 
 def nome_do_conjunto(c, barra):
     """Ex.: 'B energia SD'. Bosses com os mesmos elementos usam o mesmo conjunto salvo."""
+    if c == "EK":
+        return "B fisico 1alvo" if barra == EK_UM_ALVO else "B EK foco" if barra == ek_foco() else "B EK area"
     elementos = sorted({e.lower().replace("á", "a").replace("í", "i") for n, _, e in MAGIAS[c] if n in barra[:-1]})
-    return " ".join(["B", "+".join(elementos), SUFIXO[barra[-1]]])
+    so_um = all(n in UM_ALVO[c] for n in barra[:-1])
+    return " ".join(["B", "+".join(elementos), SUFIXO[barra[-1]]] + (["1alvo"] if so_um else []))
 
 
 def salvos():
@@ -476,12 +614,163 @@ def utamo_sempre(b, c, nome, sempre=True, desligar_haste=False, limite=None):
     return ok
 
 
+OUVIR = r"""(() => { const log = document.querySelector('.chat-combat-log'), botao = document.querySelector('.chat-filter-button');
+  if (!log || !botao) return 'sem registro de combate';
+  const aba = document.querySelector('.chat-tab-combat');       // com a aba fechada o jogo nao anota nada
+  if (aba?.hidden) { document.querySelector('.chat-tab-add')?.click();
+    [...document.querySelectorAll('.context-menu button, .context-menu [role^=menuitem]')].find(e => /combat/i.test(e.innerText))?.click(); }
+  if (aba?.hidden) return 'a aba de Combate esta fechada';
+  botao.click(); const ligados = [];
+  for (const l of document.querySelectorAll('.combat-filter-menu label')) { const c = l.querySelector('input');
+    if (/^(ações|dano|actions|damage)$/i.test(l.innerText.replace(/[^\p{L}]/gu, '')) && !c.checked) { c.click(); ligados.push(l.innerText); } }
+  botao.click();
+  window.__ouvido?.observer.disconnect();
+  const linhas = [], observer = new MutationObserver(ms => { for (const m of ms) for (const n of m.addedNodes) {
+    const t = n.querySelector?.('.combat-text'); if (t && linhas.length < 40000) linhas.push([Math.round(performance.now()), t.textContent, t.style.color]); } });
+  observer.observe(log, {childList: true});
+  window.__ouvido = {linhas, observer, ligados}; return 'ok'; })()"""
+COLHER = r"""(() => { const o = window.__ouvido; if (!o) return [];
+  o.observer.disconnect(); const botao = document.querySelector('.chat-filter-button'); botao.click();
+  for (const l of document.querySelectorAll('.combat-filter-menu label')) if (o.ligados.includes(l.innerText)) l.querySelector('input').click();
+  botao.click(); delete window.__ouvido; return o.linhas; })()"""
+
+
+ESPIAR = "window.__ouvido ? window.__ouvido.linhas : []"          # lê sem parar de anotar
+ADAPTAR_A_CADA = 6      # segundos entre uma conferida e outra no registro, durante a luta
+
+
+def variantes(c, barra):
+    """{elemento: barra sem ele}, para trocar na luta. A runa do fim fica; magos e RP com dois elementos ou mais."""
+    de = {n: e for n, _, e in MAGIAS.get(c, [])}
+    usados = {de[n] for n in barra[:-1] if n in de}
+    if c == "EK" or len(usados) < 2:
+        return {}
+    return {e: [n for n in barra[:-1] if de.get(n) != e] + [barra[-1]] for e in usados}
+
+
+def adaptar(b, boss, chefe):
+    """Lê o registro, decide elemento de magos e RP e a espada do knight, e troca na hora (ver adaptar.py)."""
+    import adaptar as ad
+    linhas = {c: p.js(ESPIAR) or [] for c, p in b.abas.items()}
+    conhecidos = json.loads((AQUI / "bosses.json").read_text(encoding="utf-8"))["monstros"]
+    analise = ad.analisar(linhas, conhecidos, arquivo_seguro.ler(TESTE, {}).get("base"), boss if chefe else None)
+    if not analise:
+        return
+    prontos = getattr(b, "variantes", {})
+    sugestao = {c: f"sem {e}" if e else "manter" for c, e in ad.decidir(analise, prontos).items()}
+    fora = ad.ruins(analise)                                  # o modelo só escolhe entre o que passou do corte
+    opcoes = {c: ["manter"] + [f"sem {e}" for e in por if e in fora] for c, por in prontos.items()}
+    arma_do_dono = any(manual.categoria(n) == "Arma" for n in manual.escolha(boss, "EK").get("itens", []))
+    troca_arma = tipo_arma_ek() == "sword" and "EK" in b.abas and not arma_do_dono
+    if troca_arma:
+        atual = b.arma_ek or ARMA_PADRAO["EK"]
+        sugestao["arma EK"] = ad.arma_ek(analise, ESPADAS, atual)
+        opcoes["arma EK"] = [a for a in [*ESPADAS, ad.ESPADA_FISICA] if a not in b.armas_sem]
+    chave = (chefe, tuple(ad.ruins(analise)), sugestao.get("arma EK"))
+    escolha = b.consulta.escolha(chave, analise, opcoes, sugestao, b.log)
+    imunes = {e for e, (pct, n) in analise.items() if pct == 0 and n >= ad.MOMENTOS}
+    normal = conjuntos_da_fase(b, boss, chefe)
+    for c, por_elemento in prontos.items():
+        e = str(escolha.get(c, "manter")).removeprefix("sem ")
+        obrigatorio = next((x for x in sorted(imunes) if x in por_elemento), None)     # imune nunca fica
+        e = obrigatorio or (e if e in por_elemento and e in fora else None)
+        nome = conjunto_com_utamo(b, c, por_elemento[e] if e else normal[c], chefe)
+        if not nome or nome == b.ajuste.get(c, normal[c]):
+            continue
+        if k.usar(b.abas[c], nome):
+            b.ajuste[c] = nome
+            motivo = f"{e} rende {analise[e][0]}%" if e in analise else "voltou a render"
+            b.log(f"{boss}: {motivo}; {c} troca para '{nome}'")
+    arma = escolha.get("arma EK")
+    if troca_arma and arma and arma != (b.arma_ek or ARMA_PADRAO["EK"]):
+        equipar(b, "EK", arma)
+        if inv_motor.esta_equipado(b.abas["EK"], arma):
+            b.arma_ek = arma
+            b.log(f"{boss}: knight troca para {arma} pelo dano")
+        else:
+            b.armas_sem.add(arma)
+
+
+def ouvir_golpes(b, boss):
+    for c, p in b.abas.items():
+        r = p.js(OUVIR)
+        if r != "ok":
+            b.log(f"AVISO: {c}: teste de elementos: {r}")
+
+
+def encerrar_escuta(b, boss):
+    """Fora do teste: devolve o filtro do registro como estava e guarda as imunidades do boss para a próxima."""
+    import resist
+    linhas = {c: p.js(COLHER) or [] for c, p in b.abas.items()}
+    dano_medido.registrar(linhas, boss)
+    vistos = [g for c, ls in linhas.items() for g in resist.golpes(ls, c)]
+    nulos = resist.imunes(vistos, {boss.lower()}, 3)
+    if nulos:
+        resist.anotar(boss, dict.fromkeys(nulos, 0))
+        b.log(f"{boss}: imune a {', '.join(sorted(nulos))}; anotado")
+
+
+def colher_golpes(b, boss):
+    """Lê o que o registro de Combate anotou, calcula as resistências e guarda no banco (múltiplos de 5)."""
+    import resist
+    linhas = {c: p.js(COLHER) or [] for c, p in b.abas.items()}
+    dano_medido.registrar(linhas, boss)
+    novos = []
+    for c, ls in linhas.items():
+        horas: list = []
+        novos += resist.nivelar(resist.golpes(ls, c, horas=horas), horas, boss)
+    dados = json.loads((AQUI / "bosses.json").read_text(encoding="utf-8"))
+    guardado = arquivo_seguro.ler(TESTE, {})
+    teste = guardado.setdefault("bosses", {}).setdefault(boss, {"lutas": 0, "golpes": []})
+    teste["lutas"] += 1
+    teste["golpes"] = (teste["golpes"] + [list(g) for g in novos])[-20000:]
+    medidas, guardado["base"] = resist.medir(teste["golpes"], dados["monstros"], guardado.get("base"))
+    arquivo_seguro.gravar(TESTE, guardado)
+    for alvo, m in medidas.items():
+        resist.anotar(boss if alvo.lower() == boss.lower() else alvo, m)
+    with arquivo_seguro.travado(AQUI / "bosses.json"):        # os monstros do caminho passam a constar do boss
+        atual = json.loads((AQUI / "bosses.json").read_text(encoding="utf-8"))
+        caminho = atual["bosses"].setdefault(boss, [])
+        caminho += [m for m in resist.vistos(teste["golpes"], boss, atual["monstros"]) if m not in caminho]
+        arquivo_seguro.gravar(AQUI / "bosses.json", atual)
+    do_boss = next((m for a, m in medidas.items() if a.lower() == boss.lower()), {})
+    b.log(f"{boss}: teste de elementos, luta {teste['lutas']}: {len(novos)} golpes; medido no boss: "
+          + (", ".join(f"{e} {v}%" for e, v in do_boss.items()) or "nada ainda"))
+    if novos:           # uma luta lida basta (dono, 22/12); marcar de novo na janela faz o teste outra vez
+        escolha = escolha_do_dono()
+        escolha["testar"] = [n for n in escolha.get("testar", []) if n != boss]
+        arquivo_seguro.gravar(AQUI / "conhecimento" / "bosses_escolha.json", escolha)
+        b.log(f"{boss}: teste de elementos concluído")
+
+
+def vestir_manual(b, boss):
+    """Itens que o dono marcou para este boss (janela Bosses): valem por cima do automático. Anota o que sai."""
+    b.devolver = []
+    for c in CHARS:
+        for nome in manual.escolha(boss, c).get("itens", []):
+            saiu = b.tentar(f"item escolhido do {c}", equipar, b, c, nome)
+            b.devolver += [(c, n) for n in saiu or ()]
+            if not inv_motor.esta_equipado(b.abas[c], nome):
+                b.log(f"AVISO: {boss}: {c}: não consegui vestir {nome} (está na Bolsa?)")
+
+
+def devolver_vestidos(b):
+    """Depois da luta volta o que estava vestido antes dos itens do dono."""
+    for c, nome in getattr(b, "devolver", []):
+        b.tentar(f"devolver {nome} ao {c}", equipar, b, c, nome)
+    b.devolver = []
+
+
 def preparar_boss(b, boss):
     """Só a arma muda a cada boss; conjunto e Bosstiary ficam salvos no jogo depois da primeira vez."""
     if not conhecidas(boss):     # sem isso o bot tratava o mapa como neutro e usava fogo em mapa de fogo
         raise RuntimeError("sem resistências dos monstros cadastradas: não entro (rodar fraquezas.py)")
     pl = plano(boss)
     b.plano_atual = (boss, pl)      # o plano não muda no meio da luta, mesmo que o banco mude
+    import adaptar as ad
+    b.variantes, b.armas_sem, b.consulta = {}, set(), ad.Consulta()
+    ad.aquecer()
+    b.arma_ek = pl["armas"].get("EK") or None
     b.utamo_ok = {}                 # REGRA: ED e MS nunca ficam sem Utamo Vita; só conjuntos verificados aqui valem
     b.log(f"{boss}: armas {pl['armas']}")
     for c in CHARS:
@@ -490,7 +779,7 @@ def preparar_boss(b, boss):
         b.tentar(f"aviso no {c}", bloquear, p)
         if c in pl["armas"]:
             equipar(b, c, pl["armas"][c])
-        guardado = receita(boss, c)
+        guardado = None if em_teste(boss) else receita(boss, c)     # no teste vale o arsenal, não a receita
         if not guardado and cofre.ler()["boss"].get(boss, {}).get(c):
             b.log(f"{c}: receita antiga de {boss} descartada (elemento resistido ou pior que outro); recalculo o conjunto")
         if guardado and all(cofre.disponivel(p, c, n) for n in guardado):
@@ -499,15 +788,33 @@ def preparar_boss(b, boss):
             mudar_salvos(lambda d: d.setdefault("rota", {}).setdefault(boss, {}).__setitem__(c, caminho))
         else:
             luta = garantir_conjunto(b, c, pl["barras"][c]) if c in pl["barras"] else "Bosses"
-            caminho = rota(b, c, boss, pl["caminho"][c]) if pl["caminho"][c] != "Bosses" else luta
+            if c == "EK" and not sem_area(boss):
+                caminho = garantir_conjunto(b, c, ek_multi())
+                mudar_salvos(lambda d: d.setdefault("rota", {}).setdefault(boss, {}).__setitem__(c, caminho))
+            elif pl["caminho"][c] not in ("Bosses", "B EK area"):
+                caminho = rota(b, c, boss, pl["caminho"][c])
+            else:
+                caminho = "Bosses" if sem_area(boss) else luta      # no caminho a área continua valendo
+                mudar_salvos(lambda d: d.setdefault("rota", {}).setdefault(boss, {}).__setitem__(c, caminho))
         k.fechar(p)
         if c == CHARS[-1]:
             proteger(b, boss)
+            vestir_manual(b, boss)
         if c in ("ED", "MS"):
             for nome in {luta, caminho}:
                 if not utamo_sempre(b, c, nome, True, desligar_haste=(nome == luta)):
                     raise RuntimeError(f"{c}: Magic Shield não ficou configurado em {nome}: não entro")
             b.utamo_ok[c] = {"luta": luta, "caminho": caminho}
+        for e, barra in variantes(c, pl["barras"].get(c, [""])).items():    # prontos antes: na luta só troca
+            nome = garantir_conjunto(b, c, barra)
+            if nome == "Bosses":
+                continue
+            if c in ("ED", "MS"):
+                if not utamo_sempre(b, c, nome, True, desligar_haste=True):
+                    b.log(f"AVISO: {c}: '{nome}' sem Magic Shield: não uso na troca")
+                    continue
+                b.utamo_ok[c][f"sem {e}"] = nome
+            b.variantes.setdefault(c, {})[e] = nome
         for nome in (luta, caminho):                      # anota o código para a próxima vez
             if nome not in cofre.ler()["codigos"].get(c, {}) and k.usar(p, nome):
                 cofre.anotar_codigo(p, c, nome)
@@ -540,6 +847,8 @@ def disponivel(b, boss):
         return False
     time.sleep(1.5)
     tela = p.js(TELA)
+    b.tentar("loot do boss", lutas.anotar_loot, p, boss)       # a tela já está aberta: só lê
+    b.tentar("figura do boss", lutas.figura_animada, p, boss)
     pode = "Entrada diária Disponível" in tela
     if not pode:
         motivo = "já feito hoje" if "Já utilizada" in tela else tela[:160]
@@ -603,6 +912,8 @@ def conjuntos_da_fase(b, boss, chefe):
         if chefe:
             guardado = receita(boss, c)
             nome = guardado[1] if guardado else nome_do_conjunto(c, pl["barras"][c]) if c in pl["barras"] else "Bosses"
+        if em_teste(boss) and not sem_area(boss) and c != "EK" and c in pl["barras"]:        # no teste vale o arsenal no caminho e no boss
+            nome = nome_do_conjunto(c, pl["barras"][c])
         saida[c] = nome
     return saida
 
@@ -645,7 +956,8 @@ class MicroBoss:
     """Micro em tempo real (dono, 21/12): ED/MS levando pancada do boss saem de perto e voltam a seguir o EK depois.
 
     Liga em config.json -> "micro_boss": {"ligado": true}. Desligado por padrão: ainda não foi provado num boss.
-    Sinal: a vida do mago caiu `queda` pontos (%) entre duas leituras. Volta ao EK depois de `volta` s sem queda.
+    Sinal: a vida ou o escudo (Magic Shield) do mago caiu `queda` pontos (%) entre duas leituras: com o escudo de pé
+    a vida não mexe. Volta ao EK depois de `volta` s sem queda.
     """
 
     def __init__(self, cfg=None):
@@ -655,10 +967,11 @@ class MicroBoss:
         self.queda = cfg.get("queda_pct", 12)
         self.volta = cfg.get("volta_s", 6)
         self.hp = {}
+        self.escudo = {}
         self.longe = {}          # char -> instante da última queda
 
     def atualizar(self, estados, agora=None):
-        """estados: {char: {"hp", "luta", "chefe", "morto"}}. Devolve o conjunto de chars que devem ficar longe do boss."""
+        """estados: {char: {"hp", "escudo", "luta", "chefe", "morto"}}. Devolve o conjunto de chars que devem ficar longe do boss."""
         agora = time.time() if agora is None else agora
         if not self.ligado:
             return set()
@@ -668,11 +981,13 @@ class MicroBoss:
             if not v.get("chefe") or v.get("morto") or hp is None:
                 self.longe.pop(c, None)
                 self.hp.pop(c, None)
+                self.escudo.pop(c, None)
                 continue
-            antes = self.hp.get(c)
-            if antes is not None and antes - hp >= self.queda:
-                self.longe[c] = agora
-            self.hp[c] = hp
+            for guardado, atual in ((self.hp, hp), (self.escudo, v.get("escudo"))):
+                antes = guardado.get(c)
+                if antes is not None and atual is not None and antes - atual >= self.queda:
+                    self.longe[c] = agora
+                guardado[c] = atual
             if c in self.longe and agora - self.longe[c] > self.volta:
                 del self.longe[c]
         return set(self.longe)
@@ -690,10 +1005,18 @@ def lutar(b, boss, minima=None):
     sem_utamo: dict[str, int] = {}
     b.ratear()
     micro = MicroBoss(b.cfg)
+    if sem_area(boss):
+        micro.ligado = False        # a mira fica no boss a luta toda: os magos não trocam de alvo
     b.distanciando = set()
+    b.so_boss = False
+    b.ajuste, adaptado = {}, 0
     # passados 31 min só continua enquanto há luta: nunca deixa uma luta sem vigia
     while time.time() - inicio < 31 * 60 or any(v["luta"] and not v["fim"] for v in s.values()):
         s = {c: b.abas[c].js(VIDA) for c in CHARS}
+        if micro.ligado:
+            for c in micro.chars:
+                atual, maximo = defesa_motor.ler_shield_hud(b.abas[c]) if s[c]["chefe"] else (None, None)
+                s[c]["escudo"] = round(100 * atual / maximo) if atual is not None and maximo else None
         novos = micro.atualizar(s)
         if novos != b.distanciando:
             if novos - b.distanciando:
@@ -709,15 +1032,20 @@ def lutar(b, boss, minima=None):
             if s[c]["luta"] and not s[c]["morto"]:
                 sem_utamo[c] = sem_utamo.get(c, 0) + 1 if defesa_motor.ler_shield_hud(b.abas[c])[0] is None else 0
                 if sem_utamo[c] == 4:
-                    seguro = getattr(b, "utamo_ok", {}).get(c, {}).get("luta" if fase else "caminho")
+                    seguro = b.ajuste.get(c) or getattr(b, "utamo_ok", {}).get(c, {}).get("luta" if fase else "caminho")
                     b.log(f"AVISO: {boss}: {c} sem Utamo no HUD; reaplicando {seguro}")
                     if seguro:
                         k.usar(b.abas[c], seguro)
         chefe = any(v["chefe"] for v in s.values())
         if chefe != fase and any(v["luta"] for v in s.values()):
             fase = chefe
+            b.ajuste = {}                                      # o boss pode ter outra imunidade: decide de novo
             trocar_conjuntos(b, boss, chefe)
+            b.so_boss = b.so_boss or (chefe and sem_area(boss))     # visto o boss, ninguém volta a mirar outra coisa
             b.alvos()
+        if time.time() - adaptado >= ADAPTAR_A_CADA and any(v["luta"] for v in s.values()):
+            adaptado = time.time()
+            b.tentar("adaptar os elementos", adaptar, b, boss, chefe)
         caidos = [c for c, v in s.items() if v["morto"] or (v["luta"] and v["hp"] == 0)]
         # Dono, 18/12: só sai se o EK (tanque) ou o ED (cura) morrer; sem eles o boss falha e os outros morrem.
         if any(c in ESSENCIAIS for c in caidos):
@@ -748,6 +1076,7 @@ def lutar(b, boss, minima=None):
             b.log(f"{boss}: " + "  ".join(partes))
         time.sleep(0.7 if micro.ligado else 1.5)
     b.distanciando = set()
+    b.so_boss = False
     time.sleep(3)
     return resultado
 
@@ -766,8 +1095,12 @@ def recolher(b, boss):
             b.abas[c].js(BOTAO % json.dumps("^Continuar$"))
         time.sleep(3)
     antes = getattr(b, "mochila_antes", None) or {}
+    b.saques = {}                       # char -> {item: quantidade}; só entra quem deu para ler
     for c in CHARS:
         depois = raros.mochila(b.abas[c])
+        if (depois is not None and antes.get(c) is not None) or nomes[c]:
+            ganho = {n: q - (antes.get(c) or {}).get(n, 0) for n, q in (depois or {}).items() if antes.get(c) is not None and q > antes[c].get(n, 0)}
+            b.saques[c] = {n: ganho.get(n, 1) for n in (set(ganho) | nomes[c]) - raros.MOEDAS}
         if depois is not None and antes.get(c) is not None:      # o que aumentou na Mochila durante o boss é drop dele
             novos = {n for n, q in depois.items() if q > antes[c].get(n, 0)} - raros.MOEDAS
             if novos - nomes[c]:
@@ -786,7 +1119,8 @@ def guardar_drops(b, c, boss, nomes):
     b.tentar("ícones", raros.salvar_icones, p, set(nomes))
     nomes = set(nomes) - raros.a_vender(b.cfg) - raros.MOEDAS     # o que é para vender fica na Mochila e não entra na lista
     itens = [i for i in raros.lidos(p) if i["nome"] in nomes]
-    pecas = {i["nome"] for i in itens if raros.e_equipamento(i)}
+    calados = raros.no_depot(b.cfg)                              # material de imbuement também segue para o depot
+    pecas = {i["nome"] for i in itens if raros.e_equipamento(i) or i["nome"] in calados}
     if pecas:
         raros.separar(p, c, set(), de_boss=pecas, log=b.log)
     outros = nomes - pecas
@@ -834,7 +1168,10 @@ def ler_lista(b):
     linhas = p.js(r"""[...document.querySelectorAll('button.daily-strip')].filter(e => e.getBoundingClientRect().width)
       .map(e => e.innerText.split('\n').map(s => s.trim()).filter(Boolean))""") or []
     fechar_janelas(p)
-    return {l[0].replace("BOOSTADO", "").strip(): l[1] for l in linhas if len(l) > 1}
+    lista = {l[0].replace("BOOSTADO", "").strip(): l[1] for l in linhas if len(l) > 1}
+    if len(lista) > 20:                                             # a ordem da tela vale para a janela do Hub
+        arquivo_seguro.gravar(AQUI / "conhecimento" / "bosses_ordem_jogo.json", list(lista))
+    return lista
 
 
 def mortes_do_dia():
@@ -881,6 +1218,103 @@ def agendar(lista, sobraram, morreu):
     return time.strftime("%d/%m %H:%M", time.localtime(proxima))
 
 
+def imbuements_do_boss(b, boss):
+    """Imbuements que o dono pediu para este boss (janela Imbuements). Só preenche espaço vazio."""
+    if getattr(b, "alvo_imbu", None) is None:
+        return
+    armas = plano(boss).get("armas", {})
+    for c in CHARS:
+        if not escolha_imbu.do_dono(c, "boss", boss):
+            continue
+        b.alvo_imbu[c] = ("boss", boss)
+        try:
+            b.tentar(f"imbuements do {c} para {boss}", b.imbuements, c, False, armas.get(c))
+            faltam = b.imbuement_faltando(c, armas.get(c))
+            if faltam:
+                b.log(f"AVISO: {boss}: {c} entra sem o imbuement {', '.join(faltam)}")
+        finally:
+            b.alvo_imbu.pop(c, None)
+
+
+def estrelas(b, boss, quanto):
+    """Liga (quanto = {char: n}) ou zera (n = 0) a estrela do boss. Devolve os chars que ficaram como pedido."""
+    certos = []
+    for c, n in quanto.items():
+        p = b.abas[c]
+        fechar_janelas(p)
+        p.js("document.querySelector('#nav-cyclopedia').click()")
+        time.sleep(1.5)
+        p.js("[...document.querySelectorAll('.cyclopedia-window button')].find(e => /^bosstiary$/i.test(e.innerText.trim()))?.click()")
+        time.sleep(1.5)
+        erro = lutas.por_estrela(p, boss, n)
+        fechar_janelas(p)
+        if erro:
+            b.log(f"AVISO: {c}: estrela de {boss}: {erro}")
+        else:
+            certos.append(c)
+            b.log(f"{c}: {boss}: {'★' * n if n else 'sem estrela'} (conferido)")
+    return certos
+
+
+def ler_estrelas_liberadas(b):
+    """Abre o Bosstiary de cada char e anota o que está liberado (a janela Bosses só deixa marcar isso)."""
+    for c, p in b.abas.items():
+        fechar_janelas(p)
+        p.js("document.querySelector('#nav-cyclopedia').click()")
+        time.sleep(1.5)
+        p.js("[...document.querySelectorAll('.cyclopedia-window button')].find(e => /^bosstiary$/i.test(e.innerText.trim()))?.click()")
+        time.sleep(1.5)
+        lutas.anotar_liberadas(p, c)
+        fechar_janelas(p)
+
+
+REQUISITOS = AQUI / "conhecimento" / "bosses_requisitos.json"
+TELA_DO_BOSS = r"""(() => { const w = [...document.querySelectorAll('.adventure-window')].find(e => e.getBoundingClientRect().width);
+  return w ? w.innerText : ''; })()"""
+
+
+def ler_requisitos(b):
+    """Uma vez por dia: anota o "Antes de partir" de cada boss em cada char (a janela Bosses diz por que está bloqueado)."""
+    if REQUISITOS.exists() and time.time() - REQUISITOS.stat().st_mtime < 86400:
+        return
+    nomes = arquivo_seguro.ler(AQUI / "conhecimento" / "bosses_jogo.json", [])
+    lidos = arquivo_seguro.ler(REQUISITOS, {})
+    for c, p in b.abas.items():
+        lista_de_bosses(p)
+        for n in nomes:
+            if not p.js(ABRIR_BOSS % json.dumps(n)):
+                continue
+            for _ in range(10):
+                time.sleep(0.25)
+                t = p.js(TELA_DO_BOSS) or ""
+                if "Antes de partir" in t and n in t:
+                    lidos.setdefault(c, {})[n] = [l.strip() for l in t.split("\n") if l.strip()]
+                    break
+            p.js(BOTAO % json.dumps("Voltar para os bosses"))
+            time.sleep(0.4)
+        fechar_janelas(p)
+    arquivo_seguro.gravar(REQUISITOS, lidos)
+
+
+def zerar_estrelas_pendentes(b):
+    """Desliga o que o bot ligou: a estrela cobra pontos e gold em toda run."""
+    dados = arquivo_seguro.ler(lutas.ESTRELAS, {})
+    for boss, chars in list(dados.get("ligadas", {}).items()):
+        certos = b.tentar(f"desligar estrela de {boss}", estrelas, b, boss, {c: 0 for c in chars}) or []
+        anotar_ligadas(boss, [c for c in chars if c not in certos])
+
+
+def anotar_ligadas(boss, chars):
+    with arquivo_seguro.travado(lutas.ESTRELAS):
+        dados = arquivo_seguro.ler(lutas.ESTRELAS, {})
+        ligadas = dados.setdefault("ligadas", {})
+        if chars:
+            ligadas[boss] = chars
+        else:
+            ligadas.pop(boss, None)
+        arquivo_seguro.gravar(lutas.ESTRELAS, dados)
+
+
 def rodar(b, quais=None):
     """Roda os bosses; enquanto isso o Hub não recarrega tela nenhuma (ocupado.flag)."""
     OCUPADO.parent.mkdir(exist_ok=True)
@@ -889,6 +1323,15 @@ def rodar(b, quais=None):
         rodada(b, quais)
     finally:
         OCUPADO.unlink(missing_ok=True)
+
+
+def ordenar(fila, ordem, ultimos):
+    """A ordem que o dono montou na janela de Bosses; o que não está nela vai depois, com os de "por último" no fim."""
+    def chave(x):
+        if x in ordem:
+            return (0, ordem.index(x))
+        return (1, ultimos.index(x) + 1 if x in ultimos else 0)
+    return sorted(fila, key=chave)
 
 
 def rodada(b, quais=None):
@@ -900,7 +1343,8 @@ def rodada(b, quais=None):
     if not quais:
         lista = ler_lista(b)
         ultimos = b.cfg.get("bosses_por_ultimo", ["Jaul"])     # onde já houve morte fica para o fim
-        fila = sorted(liberados(b, lista), key=lambda x: ultimos.index(x) + 1 if x in ultimos else 0)
+        ordem = escolha_do_dono().get("ordem") or [n for n in lista if n not in ultimos]   # sem escolha: a ordem do jogo
+        fila = ordenar(liberados(b, lista), ordem, ultimos)
         sem = [n for n in BOSSES if lista.get(n) == "Disponível" and not conhecidas(n)]
         if sem:
             b.log(f"AVISO: {', '.join(sem)}: sem fraqueza anotada (o jogo não mostra): não entro; preciso que o dono diga o elemento")
@@ -909,6 +1353,10 @@ def rodada(b, quais=None):
             return
         b.log(f"bosses liberados: {', '.join(fila)}")
     despachar_loot(b)
+    zerar_estrelas_pendentes(b)
+    b.tentar("ler estrelas liberadas", ler_estrelas_liberadas, b)
+    b.tentar("ler o acesso dos bosses", ler_requisitos, b)
+    b.tentar("figuras dos bosses", lutas.figuras_bosses, b.abas["EK"], list(dict.fromkeys(list(fila or quais or []) + BOSSES)))
     morreu = False
     b.aceitar_tudo()
     for boss in quais or fila:
@@ -935,15 +1383,28 @@ def rodada(b, quais=None):
                 continue
             b.boss_atual = boss
             preparar_boss(b, boss)
+            imbuements_do_boss(b, boss)
+            com_estrela = []
+            quero = lutas.estrelas_de(boss, CHARS)
+            if quero:
+                anotar_ligadas(boss, list(quero))       # anota antes: se o bot cair, a próxima rodada desliga
+                com_estrela = b.tentar("estrelas do Bosstiary", estrelas, b, boss, quero) or []
             if not abrir_sala(b, boss):
                 continue
+            testando = em_teste(boss)
+            b.tentar("ouvir o registro de combate", ouvir_golpes, b, boss)     # sempre: a luta se adapta pelo que lê
             inicio = time.time()
             minima = {}
             # Registro de entrada (dono, 21/12): o que cada um tem na Mochila antes da luta; o que sobrar a mais depois é drop
             b.mochila_antes = {c: raros.mochila(b.abas[c]) for c in CHARS}
             b.log(f"{boss}: entrando; Mochila anotada para comparar os drops depois da luta")
             resultado = lutar(b, boss, minima)
+            devolver_vestidos(b)
             pl = plano(boss)
+            if testando:
+                b.tentar("medir os elementos", colher_golpes, b, boss)
+            else:
+                b.tentar("fechar o registro de combate", encerrar_escuta, b, boss)
             registro.registrar("boss", boss=boss, resultado={"fim": "vitória"}.get(resultado, resultado),
                                minutos=round((time.time() - inicio) / 60, 1), vida_minima=minima, armas=pl["armas"],
                                conjuntos=conjuntos_da_fase(b, boss, True), niveis=niveis(b))
@@ -951,10 +1412,14 @@ def rodada(b, quais=None):
                 fases = (conjuntos_da_fase(b, boss, False), conjuntos_da_fase(b, boss, True))
                 ganhou = recolher(b, boss)
                 if resultado == "fim" and ganhou:          # só guarda como vencedor com a tela de fim vista
-                    cofre.venceu(boss, {c: [fases[0][c], fases[1][c]] for c in CHARS})
+                    if not testando:
+                        cofre.venceu(boss, {c: [fases[0][c], fases[1][c]] for c in CHARS})
+                    if getattr(b, "saques", None):
+                        b.tentar("contar a luta", lutas.registrar_luta, boss, b.saques, com_estrela)
                 else:
                     b.log(f"AVISO: {boss}: não confirmei a vitória, não guardei a receita")
                 soltar_presos(b)
+                zerar_estrelas_pendentes(b)
                 despachar_loot(b)
                 continue
             morreu = resultado == "morte"
@@ -963,6 +1428,7 @@ def rodada(b, quais=None):
                 b.log(f"alguém morreu no {boss}")
                 for c, e in b.estados().items():          # guarda a ficha da morte e repõe a bless já
                     if not (e["bless"] or "").startswith("7/7"):
+                        b.tentar(f"ficha da morte do {c}", morte.guardar, b.abas[c], c)     # 22/12: não ficava salva
                         b.tentar(f"blessings do {c}", b.comprar_bless, c)
                 if registrar_morte(boss) >= MAX_MORTES_NO_DIA:
                     b.log(f"bosses interrompidos: {MAX_MORTES_NO_DIA} mortes hoje, volto amanhã")
@@ -991,8 +1457,11 @@ def rodada(b, quais=None):
                 if resultado in ("fim", "incerto"):
                     recolher(b, boss)
     b.boss_atual = None
+    zerar_estrelas_pendentes(b)
     restaurar_protecao(b)
     voltar_ao_perfil(b)
+    b.tentar("preços do loot", lutas.cotar_loot, b.abas["MS"])
+    b.tentar("figuras dos itens", figuras_jogo.gerar, figuras_jogo.nomes_conhecidos())
     quando = ""
     if not quais:
         lista = ler_lista(b)

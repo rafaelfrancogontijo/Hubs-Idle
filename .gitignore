@@ -34,3 +34,7 @@ __pycache__/
 # estado do momento: muda sozinho
 /bosses_estado.json
 /bolsas.json
+
+# pastas das outras parties: cópia do programa mais as escolhas delas (party2.py recria)
+/party2/
+/party_*/

@@ -13,6 +13,19 @@ from mapear import ELEMENTOS
 # nomes de partida; contas() troca pelo nome lido na tela de cada conta do Hub (cada pessoa tem os seus)
 CHARS = {"EK": "Personagem EK", "RP": "Personagem RP", "ED": "Personagem ED", "MS": "Personagem MS"}
 TODOS = ("EK", "RP", "ED", "MS")
+
+
+def ler_party(pasta=pathlib.Path(__file__).parent):
+    """party.json ao lado do código: a cópia de outra party diz quais telas do Hub são dela. Sem o arquivo, é a party 1."""
+    try:
+        return json.loads((pasta / "party.json").read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return {}
+
+
+PARTY = ler_party()                                   # {"contas": {"EK": "FARM"}, "nomes": {...}, "perguntar_gasto": true}
+VAGA_DE = {vaga: c for c, vaga in PARTY.get("contas", {}).items()}     # nome da tela no Hub -> função no time
+CHARS.update(PARTY.get("nomes", {}))
 TIME = list(TODOS)          # funções em uso: hunt.conectar() deixa só as contas logadas
 TEM_JOGAR = r"""[...document.querySelectorAll('button')].some(e => /^jogar$/i.test(e.innerText.trim()) && e.getBoundingClientRect().width)"""
 
@@ -46,7 +59,12 @@ def contas(acordado=True):
         donos = [c for c, nome in CHARS.items() if nome in texto]
         # O Hub marca em cada tela o nome da conta (EK, RP, ED, MS, FARM): vale mais que o nome do personagem.
         vaga = p.js("sessionStorage.getItem('hub_conta')")
-        if vaga and vaga not in CHARS:          # FARM e outras contas: o bot principal não toca
+        if VAGA_DE:                             # outra party: só as telas dela
+            if vaga not in VAGA_DE:
+                p.fechar()
+                continue
+            vaga = VAGA_DE[vaga]
+        elif vaga and vaga not in CHARS:        # FARM e outras contas: o bot principal não toca
             p.fechar()
             continue
         # Em grupo, a tela de um char mostra os outros: o dono fica guardado na própria aba.

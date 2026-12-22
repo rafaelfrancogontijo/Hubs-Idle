@@ -111,6 +111,10 @@ def comprar(
     teto: int | None,
     maximo_total: int | None = None,
 ) -> tuple[int, int, int]:
+    import pendencias
+    if not pendencias.gasto_liberado(f"compra:{item}", f"Comprar {falta}x {item} com gold?"):
+        LOG(f"{item}: esperando o seu OK para comprar")
+        return 0, 0, falta
     abrir_item(p, item)
     comprado = gasto = 0
     while falta > 0:

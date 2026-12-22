@@ -28,7 +28,8 @@ def vigiar_parada(bot: Hunt) -> None:
 def main() -> None:
     trava = socket.socket()
     try:
-        trava.bind(("127.0.0.1", 9229))                  # um bot do Hub por vez
+        from explorar import PARTY
+        trava.bind(("127.0.0.1", PARTY.get("trava", 9229)))     # um bot por party
     except OSError:
         sys.exit("o bot do Hub já está ligado")
     PARAR.unlink(missing_ok=True)

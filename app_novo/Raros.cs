@@ -8,7 +8,7 @@ namespace HunteraHub
     {
         public static readonly Color Fundo = Color.FromArgb(15, 20, 32), Painel = Color.FromArgb(23, 30, 46), Cartao = Color.FromArgb(29, 38, 58),
             CartaoHover = Color.FromArgb(38, 50, 76), Linha2 = Color.FromArgb(19, 26, 40), Borda = Color.FromArgb(46, 60, 88),
-            Texto = Color.FromArgb(232, 236, 244), Fraco = Color.FromArgb(150, 160, 180), Ouro = Color.FromArgb(230, 180, 80),
+            Texto = Color.FromArgb(232, 236, 244), Fraco = Color.FromArgb(178, 188, 208), Ouro = Color.FromArgb(230, 180, 80),
             Verde = Color.FromArgb(85, 197, 138), Laranja = Color.FromArgb(232, 140, 90), Vermelho = Color.FromArgb(230, 90, 90),
             Azul = Color.FromArgb(110, 168, 254);
 
@@ -80,6 +80,22 @@ namespace HunteraHub
         {
             SetStyle(ControlStyles.OptimizedDoubleBuffer | ControlStyles.AllPaintingInWmPaint | ControlStyles.ResizeRedraw, true);
             DoubleBuffered = true;
+        }
+
+        // o Windows apaga a lista inteira antes de redesenhar, e a animação fazia piscar:
+        // só a sobra abaixo da última linha é apagada, cada linha já cobre o próprio fundo
+        protected override void WndProc(ref Message m)
+        {
+            if (m.Msg == 0x14 && DrawMode != DrawMode.Normal)
+            {
+                int fim = Items.Count == 0 ? 0 : Math.Max(0, GetItemRectangle(Items.Count - 1).Bottom);
+                if (fim < ClientSize.Height)
+                    using (var g = Graphics.FromHdc(m.WParam))
+                    using (var p = new SolidBrush(BackColor)) g.FillRectangle(p, 0, fim, ClientSize.Width, ClientSize.Height - fim);
+                m.Result = (IntPtr)1;
+                return;
+            }
+            base.WndProc(ref m);
         }
     }
 
@@ -215,7 +231,7 @@ namespace HunteraHub
         ListaSuave lista;
         Label recado, vazio, contagem;
         BotaoHub chipDecidir, chipFavoritos, chipTodos;
-        BotaoHub raro, vender, bolsa, mercado, limpar, favorito;
+        BotaoHub raro, vender, bolsa, mercado, limpar, favorito, depot;
         ToolTip dicas = new ToolTip();
         Timer animacao;
         int quadro;
@@ -247,15 +263,13 @@ namespace HunteraHub
             Controls.Add(corpo);
 
             // barra de ações (embaixo)
-            var acoes = new TableLayoutPanel { Dock = DockStyle.Bottom, Height = 184, BackColor = Fundo, Padding = new Padding(16, 6, 16, 8),
-                ColumnCount = 3, RowCount = 4 };
+            var acoes = new TableLayoutPanel { Dock = DockStyle.Bottom, Height = 230, BackColor = Fundo, Padding = new Padding(16, 6, 16, 8),
+                ColumnCount = 3, RowCount = 5 };
             acoes.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 33.33f));
             acoes.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 33.33f));
             acoes.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 33.34f));
             acoes.RowStyles.Add(new RowStyle(SizeType.Absolute, 28));
-            acoes.RowStyles.Add(new RowStyle(SizeType.Absolute, 46));
-            acoes.RowStyles.Add(new RowStyle(SizeType.Absolute, 46));
-            acoes.RowStyles.Add(new RowStyle(SizeType.Absolute, 46));
+            for (int linha = 0; linha < 4; linha++) acoes.RowStyles.Add(new RowStyle(SizeType.Absolute, 46));
 
             var titAcoes = new Label { Text = "O QUE FAZER COM OS ITENS MARCADOS", Dock = DockStyle.Fill, ForeColor = Fraco, Font = Visual.F(8f, FontStyle.Bold),
                 TextAlign = ContentAlignment.BottomLeft, UseMnemonic = false };
@@ -273,12 +287,15 @@ namespace HunteraHub
             acoes.Controls.Add(raro, 0, 1); acoes.Controls.Add(bolsa, 1, 1); acoes.Controls.Add(mercado, 2, 1);
             acoes.Controls.Add(vender, 0, 2); acoes.Controls.Add(limpar, 1, 2); acoes.Controls.Add(favorito, 2, 2);
 
+            depot = Acao("▣", "Guardar no depot sem avisar (imbuement e afins)", Azul, "Não é raro: vai sempre para o depot e não aparece mais em \"Para decidir\". Materiais de imbuement já vêm assim.");
+            acoes.Controls.Add(depot, 0, 3); acoes.SetColumnSpan(depot, 3);
+
             recado = new Label { Dock = DockStyle.Fill, ForeColor = Ouro, UseMnemonic = false, AutoEllipsis = true, TextAlign = ContentAlignment.MiddleLeft,
                 Text = "Lendo a lista...", Font = Visual.F(9f, FontStyle.Regular) };
             var fechar = new BotaoHub { Text = "Fechar", Icone = "✕", Tom = Fraco, Dock = DockStyle.Fill, Margin = new Padding(6, 0, 0, 8) };
             dicas.SetToolTip(fechar, "Fecha a janela (Esc)");
-            acoes.Controls.Add(recado, 0, 3); acoes.SetColumnSpan(recado, 2);
-            acoes.Controls.Add(fechar, 2, 3);
+            acoes.Controls.Add(recado, 0, 4); acoes.SetColumnSpan(recado, 2);
+            acoes.Controls.Add(fechar, 2, 4);
             Controls.Add(acoes);
 
             // filtros (agrupados e rotulados)
@@ -307,17 +324,19 @@ namespace HunteraHub
             mercado.Click += delegate { Marcar("mercado"); };
             vender.Click += delegate { Marcar("vender"); };
             limpar.Click += delegate { Marcar("limpar"); };
+            depot.Click += delegate { Marcar("depot"); };
             fechar.Click += delegate { Close(); };
             CancelButton = fechar;
             Load += delegate { recado.Text = "Lendo a lista..."; Carregar(""); };
-            animacao = new Timer { Interval = 220 };
+            animacao = new Timer { Interval = 100 };
             animacao.Tick += delegate
             {
                 quadro++;
                 for (int idx = lista.TopIndex; idx < lista.Items.Count; idx++)
                 {
                     var item = (Item)lista.Items[idx];
-                    if (item.figura == null || item.figura.Width <= item.figura.Height) continue;
+                    var d = Figuras.Item(raiz, item.nome);
+                    if ((d == null || !d.Animado) && (item.figura == null || item.figura.Width <= item.figura.Height)) continue;
                     var r = lista.GetItemRectangle(idx);
                     if (r.Top >= lista.ClientSize.Height) break;
                     lista.Invalidate(new Rectangle(r.X + 12, r.Y + 9, 50, 50));
@@ -368,7 +387,9 @@ namespace HunteraHub
             using (var fundo = new SolidBrush(Color.FromArgb(12, 17, 28)))
             using (var borda = new Pen(i.favorito ? Ouro : Visual.Borda)) { g.FillPath(fundo, caminho); g.DrawPath(borda, caminho); }
             g.SmoothingMode = SmoothingMode.Default;
-            if (i.figura != null)
+            var animado = Figuras.Item(raiz, i.nome);
+            if (animado != null) animado.Desenhar(g, Rectangle.Inflate(caixa, -1, -1));
+            else if (i.figura != null)
             {
                 g.InterpolationMode = InterpolationMode.NearestNeighbor;
                 g.PixelOffsetMode = PixelOffsetMode.Half;
@@ -378,9 +399,9 @@ namespace HunteraHub
                 g.DrawImage(i.figura, new Rectangle(caixa.X + 1, caixa.Y + 1, 48, 48), new Rectangle(xQuadro, 0, lado, lado), GraphicsUnit.Pixel);
             }
 
-            string situacao = i.marca == "bolsa" ? "◈ Consumível: Bolsa" : i.marca == "mercado" ? "⚖ Vender no mercado" : i.uso ? "◆ Em uso (não vende)"
+            string situacao = i.marca == "depot" ? "▣ Depot (sem aviso)" : i.marca == "bolsa" ? "◈ Consumível: Bolsa" : i.marca == "mercado" ? "⚖ Vender no mercado" : i.uso ? "◆ Em uso (não vende)"
                 : i.marca == "raro" ? "✔ Raro: guardar" : i.marca == "vender" ? "✖ Vender na loja" : "● Decidir";
-            Color cor = i.marca == "bolsa" || i.marca == "mercado" ? Ouro : i.uso ? Fraco : i.marca == "raro" ? Verde : i.marca == "vender" ? Laranja : Azul;
+            Color cor = i.marca == "depot" ? Azul : i.marca == "bolsa" || i.marca == "mercado" ? Ouro : i.uso ? Fraco : i.marca == "raro" ? Verde : i.marca == "vender" ? Laranja : Azul;
             const TextFormatFlags corta = TextFormatFlags.EndEllipsis | TextFormatFlags.NoPrefix | TextFormatFlags.NoPadding | TextFormatFlags.SingleLine;
             int x = e.Bounds.X + 76, direita = e.Bounds.Right - 14;
             var fSelo = Visual.F("Segoe UI Symbol", 8.5f, FontStyle.Bold);
@@ -469,8 +490,7 @@ namespace HunteraHub
             AtualizarChips();
             Filtrar();
             recado.Text = depois;
-            if (todos.Any(x => x.figura != null && x.figura.Width > x.figura.Height)) animacao.Start();
-            else animacao.Stop();
+            animacao.Start();
         }
 
         void Filtrar()
@@ -497,7 +517,7 @@ namespace HunteraHub
         void Ajustar()
         {
             int n = lista.SelectedItems.Count;
-            raro.Enabled = vender.Enabled = bolsa.Enabled = mercado.Enabled = limpar.Enabled = favorito.Enabled = n > 0;
+            raro.Enabled = vender.Enabled = bolsa.Enabled = mercado.Enabled = limpar.Enabled = favorito.Enabled = depot.Enabled = n > 0;
             contagem.Text = n == 0 ? "selecione um ou mais itens" : n == 1 ? "1 item marcado" : n + " itens marcados";
             contagem.ForeColor = n == 0 ? Fraco : Ouro;
         }
@@ -519,11 +539,11 @@ namespace HunteraHub
                 escolhidos = escolhidos.Where(i => !i.uso || i.marca == "mercado").ToList();
                 if (escolhidos.Count == 0) { recado.Text = "São peças em uso ou consumíveis: não vendo na loja."; return; }
                 var nomes = string.Join("\n", escolhidos.Take(12).Select(i => "  " + i.nome)) + (escolhidos.Count > 12 ? "\n  e mais " + (escolhidos.Count - 12) : "");
-                if (MessageBox.Show(this, "O bot vai VENDER NA LOJA (NPC) na próxima ida à cidade, nos quatro personagens (inclusive o que já está na Bolsa):\n\n" + nomes +
+                if (Aviso.Show(this, "O bot vai VENDER NA LOJA (NPC) na próxima ida à cidade, nos quatro personagens (inclusive o que já está na Bolsa):\n\n" + nomes +
                     "\n\nVenda não tem volta. O que já foi para o depot não é tirado de lá. Confirma?",
                     "Hubs Idle", MessageBoxButtons.YesNo, MessageBoxIcon.Warning, MessageBoxDefaultButton.Button2) != DialogResult.Yes) return;
             }
-            raro.Enabled = vender.Enabled = bolsa.Enabled = mercado.Enabled = limpar.Enabled = favorito.Enabled = false;
+            raro.Enabled = vender.Enabled = bolsa.Enabled = mercado.Enabled = limpar.Enabled = favorito.Enabled = depot.Enabled = false;
             int feitos = 0;
             foreach (var i in escolhidos)
                 if ((await Rodar("marcar \"" + i.nome.Replace("\"", "") + "\" " + marca)).Item1 == 0) feitos++;

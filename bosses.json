@@ -45,7 +45,8 @@
   ],
   "Timira the Many-Headed": [
    "Naga Archer",
-   "Naga Warrior"
+   "Naga Warrior",
+   "Makara"
   ],
   "Grand Master Oberon": [
    "Falcon Knight",
@@ -74,6 +75,34 @@
    "Hellflayer",
    "Juggernaut",
    "Vexclaw"
+  ],
+  "Ragiaz": [
+   "Hellflayer",
+   "Undead Dragon",
+   "Blightwalker",
+   "Vexclaw",
+   "Death Dragon",
+   "Bone Capsule"
+  ],
+  "The Dread Maiden": [
+   "Freakish Lost Soul",
+   "Mean Lost Soul",
+   "Flimsy Lost Soul"
+  ],
+  "The Fear Feaster": [
+   "Mean Lost Soul",
+   "Freakish Lost Soul",
+   "Flimsy Lost Soul",
+   "Phobia",
+   "Horror",
+   "Fear"
+  ],
+  "The Unwelcome": [
+   "Mean Lost Soul",
+   "Freakish Lost Soul",
+   "Flimsy Lost Soul",
+   "Wormling",
+   "Brother Worm"
   ]
  },
  "monstros": {
@@ -2829,6 +2858,114 @@
    "Lost Berserker",
    "Orewalker",
    "Cliff Strider"
+  ],
+  "Grounds of Plague": [
+   "Grimeleech",
+   "Plaguesmith",
+   "Hellflayer",
+   "Defiler"
+  ],
+  "Warzone 4": [
+   "Chasm Spawn",
+   "Elder Wyrm",
+   "Mole",
+   "Drillworm"
+  ],
+  "Warzone 5": [
+   "Cave Devourer",
+   "Tunnel Tyrant",
+   "High Voltage Elemental"
   ]
+ },
+ "medidos": {
+  "Maxxenius": {
+   "Energia": 0
+  },
+  "Versperoth": {
+   "Gelo": 65,
+   "Sagrado": 60,
+   "Fogo": 55,
+   "Energia": 50
+  },
+  "Minion of Versperoth": {
+   "Gelo": 125,
+   "Sagrado": 105,
+   "Energia": 85,
+   "Terra": 0,
+   "Fogo": 0
+  },
+  "Abyssador": {
+   "Físico": 145,
+   "Gelo": 105,
+   "Sagrado": 105,
+   "Morte": 90,
+   "Fogo": 85,
+   "Energia": 90,
+   "Terra": 0
+  },
+  "Death Dragon": {
+   "Fogo": 100,
+   "Energia": 105,
+   "Terra": 100,
+   "Gelo": 95,
+   "Sagrado": 100,
+   "Físico": 100,
+   "Morte": 0
+  },
+  "Bone Capsule": {
+   "Fogo": 100,
+   "Morte": 80,
+   "Terra": 10,
+   "Gelo": 110,
+   "Físico": 130,
+   "Sagrado": 100
+  },
+  "The Dread Maiden": {
+   "Gelo": 105,
+   "Sagrado": 90,
+   "Terra": 90,
+   "Fogo": 100,
+   "Energia": 100,
+   "Morte": 0
+  },
+  "Phobia": {
+   "Gelo": 110,
+   "Terra": 0
+  },
+  "The Fear Feaster": {
+   "Físico": 110,
+   "Gelo": 100,
+   "Fogo": 115,
+   "Terra": 80,
+   "Sagrado": 100
+  },
+  "Horror": {
+   "Físico": 80,
+   "Gelo": 95,
+   "Fogo": 100,
+   "Terra": 95
+  },
+  "Fear": {
+   "Físico": 105,
+   "Gelo": 85,
+   "Fogo": 55,
+   "Energia": 90,
+   "Sagrado": 130,
+   "Terra": 0
+  },
+  "Wormling": {
+   "Gelo": 95,
+   "Sagrado": 105,
+   "Fogo": 100,
+   "Energia": 100,
+   "Terra": 110
+  },
+  "Brother Worm": {
+   "Físico": 70,
+   "Gelo": 75,
+   "Sagrado": 75,
+   "Fogo": 75,
+   "Terra": 75
+  }
  }
 }

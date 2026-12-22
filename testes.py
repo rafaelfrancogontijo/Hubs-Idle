@@ -1,4 +1,5 @@
 """Testes que rodam sem o jogo e sem mexer nos arquivos do bot. Uso: python testes.py"""
+import datetime
 import json
 import tempfile
 import threading
@@ -6,11 +7,16 @@ import unittest
 from pathlib import Path
 from unittest import mock
 
+import ajustes
 import arquivo_seguro
 import bestiario_modo
 import perfil
 import bosses
 import explorar
+import figuras_jogo
+import lutas
+from motor import escolha_imbu
+from motor import imbuements as motor_imbu
 import hunt
 import imbuir
 import morte
@@ -799,7 +805,7 @@ class TestaMotorZeroBot(unittest.TestCase):
 
 
 class MicroDoBoss(unittest.TestCase):
-    def teste(self, ligado=True):
+    def micro(self, ligado=True):
         import bosses
         return bosses.MicroBoss({"micro_boss": {"ligado": ligado}})
 
@@ -807,21 +813,29 @@ class MicroDoBoss(unittest.TestCase):
         return {"ED": {"hp": hp_ed, "chefe": chefe, "morto": False}, "MS": {"hp": 100, "chefe": chefe, "morto": False}}
 
     def test_desligado_nao_faz_nada(self):
-        m = self.teste(False)
+        m = self.micro(False)
         m.atualizar(self.est(100), 0)
         self.assertEqual(m.atualizar(self.est(40), 1), set())
 
     def test_queda_afasta_e_depois_volta(self):
-        m = self.teste()
+        m = self.micro()
         self.assertEqual(m.atualizar(self.est(100), 0), set())
         self.assertEqual(m.atualizar(self.est(70), 1), {"ED"})         # perdeu 30 pontos: afasta
         self.assertEqual(m.atualizar(self.est(72), 4), {"ED"})         # ainda dentro da margem
         self.assertEqual(m.atualizar(self.est(75), 8), set())          # 7 s sem queda: volta ao EK
 
     def test_sem_boss_na_tela_nao_afasta(self):
-        m = self.teste()
+        m = self.micro()
         m.atualizar(self.est(100, chefe=False), 0)
         self.assertEqual(m.atualizar(self.est(50, chefe=False), 1), set())
+
+    def test_escudo_caindo_tambem_afasta(self):
+        m = self.micro()
+        base = self.est(100)
+        base["ED"]["escudo"] = 100
+        m.atualizar(base, 0)
+        base["ED"]["escudo"] = 70                                      # vida cheia, o escudo levou a pancada
+        self.assertEqual(m.atualizar(base, 1), {"ED"})
 
 
 class ModoBestiario(unittest.TestCase):
@@ -970,6 +984,331 @@ class ListaDeCacadas(unittest.TestCase):
         self.assertEqual(lista["A"]["figura"], "F" * 900)
         self.assertEqual(lista["B"]["figura"], "")
         self.assertEqual(list(fichas), ["Rat"])
+
+
+class ImbuementEscolhido(unittest.TestCase):
+    PLANO = {"EK": {"cacadas": [{"slot": "weapon#0", "linha": "Strike", "nivel": "Powerful", "horas": 20}],
+                    "cacada:Warzone 3": [{"slot": "helmet#0", "linha": "Void", "nivel": "Intricate", "horas": 40}],
+                    "boss:Jaul": []}}
+
+    def test_alvo_especifico_vale_por_cima_do_geral(self):
+        self.assertEqual(escolha_imbu.escolha_para(self.PLANO, "EK", "cacada", "Warzone 3")[0]["linha"], "Void")
+        self.assertEqual(escolha_imbu.escolha_para(self.PLANO, "EK", "cacada", "Outra")[0]["linha"], "Strike")
+        self.assertEqual(escolha_imbu.escolha_para(self.PLANO, "EK", "boss", "Jaul"), [])       # nenhum, de propósito
+        self.assertIsNone(escolha_imbu.escolha_para(self.PLANO, "EK", "boss", "Outro"))         # segue o config
+        self.assertIsNone(escolha_imbu.escolha_para(self.PLANO, "RP", "cacada", "Warzone 3"))
+
+    def test_bot_usa_a_escolha_e_senao_o_config(self):
+        bot = hunt.Hunt(lambda linha: None)
+        with mock.patch.object(escolha_imbu, "do_dono", lambda c, tipo, nome: escolha_imbu.escolha_para(self.PLANO, c, tipo, nome)):
+            bot.cfg["hunt"]["local"] = "Warzone 3"
+            self.assertEqual(bot.plano_imbuements("EK"), [("helmet#0", "Void")])
+            self.assertEqual(bot.detalhe_imbu["EK"][("helmet#0", "Void")], ("Intricate", 40))
+            self.assertIn(("weapon#0", "Strike"), bot.plano_imbuements("MS"))
+
+    def test_nivel_menor_nao_serve_e_maior_serve(self):
+        painel = [{"item": "winterblade", "slots": ["winterblade, slot 1: Intricate Strike"]}]
+        plano = [("weapon#0", "Strike")]
+        self.assertEqual(motor_imbu.faltando_no_painel(painel, plano, "winterblade"), ["Strike"])
+        self.assertEqual(motor_imbu.faltando_no_painel(painel, plano, "winterblade", {"Strike": "Basic"}), [])
+
+
+class LutasEEstrelas(unittest.TestCase):
+    def test_chance_conta_por_recompensa(self):
+        d = lutas.somar_luta({}, "Jaul", {"EK": {"silver token": 2}, "RP": {}}, com_estrela=["EK"])
+        d = lutas.somar_luta(d, "Jaul", {"EK": {}, "RP": {}})
+        self.assertEqual(lutas.chance(d, "Jaul", "silver token"), (1, 4, 25.0))
+        self.assertEqual((d["Jaul"]["lutas"], d["Jaul"]["saques_estrela"], d["Jaul"]["itens"]["silver token"]["qtd"]), (2, 1, 2))
+        self.assertEqual(lutas.chance(d, "Outro", "x"), (0, 0, None))
+
+    def test_figura_do_boss_monta_o_pedido_para_a_tela(self):
+        pedidos = []
+        pagina = mock.Mock()
+        pagina.js = lambda codigo: pedidos.append(codigo)
+        with tempfile.TemporaryDirectory() as pasta, mock.patch.object(lutas, "ANIMADAS", Path(pasta)):
+            self.assertFalse(lutas.figura_animada(pagina, "Jaul", "canvas.x"))
+        self.assertIn('("canvas.x")', pedidos[0])
+
+    def test_estrela_so_a_que_o_dono_marcou(self):
+        with tempfile.TemporaryDirectory() as pasta:
+            arq = Path(pasta) / "estrelas.json"
+            arq.write_text(json.dumps({"escolha": {"Jaul": {"estrelas": 2, "chars": ["EK", "MS"]}}}), encoding="utf-8")
+            chars = ["EK", "RP", "ED", "MS"]
+            self.assertEqual(lutas.estrelas_de("Jaul", chars, arq), {"EK": 2, "MS": 2})
+            self.assertEqual(lutas.estrelas_de("Plagueroot", chars, arq), {})
+        self.assertEqual(lutas.chave("Grand Master Oberon"), lutas.chave("grandMasterOberon"))
+
+
+class FigurasDoJogo(unittest.TestCase):
+    def test_gif_animado_e_transparente(self):
+        a = bytes([255, 0, 0, 255, 0, 0, 0, 0] * 2)
+        b = bytes([0, 0, 0, 0, 0, 255, 0, 255] * 2)
+        g = figuras_jogo.gif(2, 2, [a, b], [100, 200])
+        self.assertTrue(g.startswith(b"GIF89a") and g.endswith(b";"))
+        self.assertIn(b"NETSCAPE2.0", g)
+        self.assertEqual(g.count(b"\x21\xf9\x04"), 2)
+
+
+class PrecosEDepot(unittest.TestCase):
+    CSV = ["2026-12-%02d 10:00;rope belt;%d" % (d, p) for d, p in ((1, 900), (10, 1000), (11, 1010), (12, 990), (13, 1000), (22, 2000))]
+
+    def test_o_mercado_respeita_o_dia_e_avisa_preco_fora_do_normal(self):
+        hoje = datetime.date(2026, 12, 22)
+        antes = resumo.mercado_do_dia(self.CSV, "13/12", hoje)[0]
+        self.assertEqual((antes["ultimo"], antes["fora"], antes["amostras"]), (1000, False, 5))
+        depois = resumo.mercado_do_dia(self.CSV, "22/12", hoje)[0]
+        self.assertEqual((depois["ultimo"], depois["normal"], depois["fora"]), (2000, 1000, True))
+        self.assertEqual([d["dia"] for d in depois["historico"]], ["10/12", "11/12", "12/12", "13/12", "22/12"])
+
+    def test_material_de_imbuement_vai_quieto_para_o_depot(self):
+        with mock.patch.object(raros, "marcas", lambda: {"rope belt": "vender", "boggy dreads": "depot"}), \
+                mock.patch.object(raros, "favoritos", lambda: []):
+            calados = raros.no_depot({"vender": [], "itens": {}, "guardar": {}})
+        self.assertIn("elvish talisman", calados)
+        self.assertIn("boggy dreads", calados)
+        self.assertNotIn("rope belt", calados)          # a marca do dono vale mais
+
+
+class ArmaPeloBancoDeDados(unittest.TestCase):
+    """Dono (22/12): com as resistências anotadas, nenhuma classe entra num boss com o elemento pior."""
+
+    def test_timira_ninguem_de_gelo_ou_fogo(self):
+        p = bosses.plano("Timira the Many-Headed")
+        self.assertEqual((p["armas"]["EK"], p["armas"]["ED"], p["armas"]["MS"]), ("gnome sword", "muck rod", "dream blossom staff"))
+
+    def test_arma_e_conjunto_sempre_combinam(self):
+        import itertools
+        elemento = {"energized limb": "fogo", "dream blossom staff": "energia", "jungle rod": "gelo", "muck rod": "terra"}
+        for gelo, terra, fogo, energia in itertools.product((0, 53, 75, 100, 115), repeat=4):
+            res = {"Físico": 100, "Fogo": fogo, "Terra": terra, "Energia": energia, "Gelo": gelo, "Sagrado": 100, "Morte": 100}
+            pl = bosses.plano(None, res)
+            for c in ("MS", "ED"):
+                self.assertIn(elemento[pl["armas"][c]], pl["caminho"][c], (res, c, pl["armas"][c], pl["caminho"][c]))
+
+    def test_terra_muito_melhor_que_gelo_troca_as_armas(self):
+        res = {"Físico": 100, "Fogo": 90, "Terra": 120, "Energia": 110, "Gelo": 75, "Sagrado": 100, "Morte": 100}
+        armas = bosses.plano("x", res)["armas"]
+        self.assertEqual((armas["EK"], armas["ED"]), ("gnome sword", "muck rod"))
+
+
+class AjustesDoDono(unittest.TestCase):
+    def test_grava_o_certo_e_com_erro_nao_muda_nada(self):
+        cfg = {"limites": {"despachar_com_carga": 0.8}}
+        novo, erros = ajustes.aplicar(cfg, {"limites.despachar_com_carga": 0.7, "ajustes.max_mortes_no_dia": 3.0})
+        self.assertEqual((erros, novo["limites"]["despachar_com_carga"], novo["ajustes"]["max_mortes_no_dia"]), ([], 0.7, 3))
+        novo, erros = ajustes.aplicar(cfg, {"limites.despachar_com_carga": 0.7, "ajustes.max_mortes_no_dia": 99})
+        self.assertTrue(erros)
+        self.assertEqual(novo, cfg)
+
+    def test_valor_estragado_no_config_volta_ao_padrao(self):
+        with mock.patch.object(arquivo_seguro, "ler", lambda *a, **k: {"ajustes": {"max_mortes_no_dia": "muitas"}}):
+            self.assertEqual(ajustes.numero("max_mortes_no_dia", 2), 2)
+
+
+class MaxxeniusImuneAEnergia(unittest.TestCase):
+    """Dono, 22/12: o MS atacou o Maxxenius com energia, e ele é imune."""
+    def test_sem_energia_no_boss(self):
+        pl = bosses.plano("Maxxenius")
+        usados = {e for c in ("MS", "ED") for n, _, e in bosses.MAGIAS[c] if n in pl["barras"][c]}
+        self.assertNotIn("Energia", usados)
+        self.assertEqual(pl["armas"]["MS"], "energized limb")   # a limb é de fogo
+
+
+class ResistenciaPeloDano(unittest.TestCase):
+    def test_calibra_e_arredonda_de_5_em_5(self):
+        import resist
+        base = resist.calibrar([("Energy Wave", "Energia", 690, 20), ("Hell's Core", "Fogo", 915, 20)],
+                               {"Energia": 69, "Fogo": 61})
+        boss = [("Energy Wave", "Energia", 1148, 10), ("Hell's Core", "Fogo", 1215, 9)]
+        self.assertEqual(resist.calcular(boss, base), {"Energia": 115, "Fogo": 80})
+
+    def test_le_o_total_de_cada_linha(self):
+        import resist
+        linhas = ["1\nFierce Berserk\n22,1k (340 DPS)\n42,4%", "6\nDivine Missile\n790 (16 DPS)\n1,1%"]
+        self.assertEqual(resist.totais(linhas), {"Fierce Berserk": 22100, "Divine Missile": 790})
+
+    def test_poucos_golpes_nao_conta(self):
+        import resist
+        self.assertEqual(resist.calcular([("Energy Wave", "Energia", 500, 3)], {"Energy Wave": 1000}), {})
+
+
+class TesteBossSemArea(unittest.TestCase):
+    def test_ragiaz_so_leva_ataque_de_um_alvo(self):
+        import bosses
+        area = {"Terra Burst", "Eternal Winter", "TPersonagem MS", "Strong Ice Wave", "Rage of the Skies", "Hell's Core",
+                "Great Fire Wave", "Energy Wave", "Divine Caldera", "Divine Grenade", "Berserk", "Fierce Berserk", "Groundshaker"}
+        barras = bosses.plano("Ragiaz")["barras"]
+        self.assertEqual(sorted(barras), ["ED", "EK", "MS", "RP"])
+        for c, barra in barras.items():
+            self.assertFalse(area & set(barra), c)
+        self.assertTrue(bosses.nome_do_conjunto("MS", barras["MS"]).endswith("1alvo"))
+
+
+class TesteArmaDoKnight(unittest.TestCase):
+    def test_machado_treina_axe_e_nao_troca_para_espada(self):
+        import bosses, hunt
+        with mock.patch.object(bosses, "tipo_arma_ek", return_value="axe"):
+            self.assertEqual(hunt.treino_de("EK"), "Axe Fighting")
+            self.assertEqual(bosses.plano("Ragiaz")["armas"]["EK"], "")
+        self.assertEqual(hunt.treino_de("RP"), "Distance Fighting")
+
+
+class TesteKnightNosBosses(unittest.TestCase):
+    @mock.patch("dano_medido.dano", lambda c, nome, padrao, arquivo=None: padrao)
+    def test_boss_prioriza_um_alvo_e_caminho_prioriza_area(self):
+        import bosses
+        pl = bosses.plano("Abyssador")
+        self.assertEqual(pl["barras"]["EK"][0], "Annihilation")
+        self.assertEqual(bosses.nome_do_conjunto("EK", pl["barras"]["EK"]), "B EK foco")
+        self.assertEqual(pl["caminho"]["EK"], "B EK area")
+        self.assertEqual(sorted(bosses.EK_FOCO), sorted(bosses.EK_MULTI))
+        self.assertNotIn("EK", bosses.plano(None, pl and bosses.resistencias("Abyssador"))["barras"])
+
+
+class TesteAdaptaNaLuta(unittest.TestCase):
+    def test_elemento_sem_dano_sai_e_o_que_funciona_fica(self):
+        import bosses, resist
+        g = [["ED", "x", "Terra", "Abyssador", 0]] * 4 + [["ED", "x", "Gelo", "Abyssador", 300]] * 4
+        self.assertEqual(resist.imunes(g, {"abyssador"}), {"Terra"})
+        self.assertEqual(resist.imunes(g, {"outro"}), set())
+        v = bosses.variantes("ED", ["Terra Burst", "Eternal Winter", "Sudden Death Rune"])
+        self.assertEqual(v["Terra"], ["Eternal Winter", "Sudden Death Rune"])
+        self.assertEqual(bosses.variantes("EK", list(bosses.EK_FOCO)), {})
+
+
+class TesteDecisaoNaLuta(unittest.TestCase):
+    def test_corta_com_35_por_cento_so_depois_de_quatro_instantes(self):
+        import adaptar
+        conhecidos = {"Bicho": {"Terra": 30, "Gelo": 110}}
+        def linha(i, cor):
+            return [i * 2000, "Você acertou Bicho causando 100.", cor]
+        tres = {"ED": [linha(i, "rgb(60, 220, 60)") for i in range(3)]}
+        self.assertEqual(adaptar.ruins(adaptar.analisar(tres, conhecidos)), [])
+        quatro = {"ED": [linha(i, "rgb(60, 220, 60)") for i in range(4)]}
+        an = adaptar.analisar(quatro, conhecidos)
+        self.assertEqual(adaptar.decidir(an, {"ED": {"Terra": "x", "Gelo": "y"}}), {"ED": "Terra"})
+
+    def test_knight_troca_de_espada_pelo_dano(self):
+        import adaptar, bosses
+        self.assertEqual(adaptar.arma_ek({"Gelo": (40, 9)}, bosses.ESPADAS, "winterblade"), "gnome sword")
+        self.assertEqual(adaptar.arma_ek({"Gelo": (100, 9)}, bosses.ESPADAS, "winterblade"), "winterblade")
+
+
+class TesteDanoMedido(unittest.TestCase):
+    def test_o_dano_visto_na_luta_substitui_a_tabela(self):
+        import dano_medido, tempfile, pathlib
+        arq = pathlib.Path(tempfile.mkdtemp()) / "d.json"
+        linhas = []
+        for i in range(9):
+            linhas += [[i * 3000, "Você acertou Boss causando 900.", "rgb(255, 153, 0)"], [i * 3000, "Você conjurou exevo vis hur.", ""]]
+        dano_medido.registrar({"MS": linhas}, "Boss", arq)
+        usados = dano_medido.arquivo_seguro.ler(arq, {})
+        chave = next(iter(usados))
+        self.assertEqual(dano_medido.dano("MS", chave.split("|")[1], 1.0, arq), 900)
+        self.assertEqual(dano_medido.dano("MS", "Nunca Vista", 1.0, arq), 1.0)
+
+
+class TesteOrdemDosBosses(unittest.TestCase):
+    def test_ordem_do_dono_vale_e_o_resto_vai_depois(self):
+        import bosses
+        fila = ["Oberon", "Jaul", "Brokul", "Ragiaz"]
+        self.assertEqual(bosses.ordenar(fila, ["Ragiaz", "Brokul"], ["Jaul"]), ["Ragiaz", "Brokul", "Oberon", "Jaul"])
+        self.assertEqual(bosses.ordenar(fila, [], ["Jaul"]), ["Oberon", "Brokul", "Ragiaz", "Jaul"])
+
+
+class TesteDefesaQueCai(unittest.TestCase):
+    def test_defesa_que_cai_nao_vira_elemento_fraco(self):
+        import resist
+        g, h = [], []
+        for i in range(200):                       # terra só no começo, gelo só no fim: a defesa cai de 90% a 0
+            e = "Terra" if i < 100 else "Gelo"
+            for acao, el in (("ataque", "Físico"), (e, e)):
+                g.append(("ED", acao, el, "Boss", round(1000 * (0.1 + 0.9 * i / 199))))
+                h.append(i * 1500)
+        n = resist.nivelar(g, h, "Boss")
+        media = lambda el: sum(x[4] for x in n if x[2] == el) / sum(1 for x in n if x[2] == el)
+        self.assertLess(abs(media("Terra") / media("Gelo") - 1), 0.15)
+        iguais = [("ED", "ataque", "Físico", "Boss", 500)] * 60
+        self.assertEqual(resist.nivelar(iguais, list(range(0, 60000, 1000)), "Boss"), iguais)
+
+
+class TesteEscolhaAMao(unittest.TestCase):
+    def test_cada_item_no_seu_lugar_e_pocao_fica_fora(self):
+        import manual
+        esperado = {"platinum amulet": "Colar", "might ring": "Anel", "Zaoan helmet": "Elmo", "magic plate armor": "Armadura",
+                    "Zaoan legs": "Calça", "draken boots": "Bota", "mastermind shield": "Escudo ou livro",
+                    "winterblade": "Arma", "jungle rod": "Arma", "gnome sword": "Arma", "ultimate health potion": None}
+        for nome, cat in esperado.items():
+            self.assertEqual(manual.categoria(nome), cat, nome)
+
+
+class TesteElementosPeloCombate(unittest.TestCase):
+    def test_mede_o_desconhecido_pelo_conhecido_em_multiplos_de_5(self):
+        import resist
+        linhas = []
+        for i in range(10):
+            t = i * 2000
+            linhas += [[t + 5, "Você acertou Hellflayer causando 1.100.", "rgb(204, 51, 204)"],
+                       [t + 6, "Você acertou o Desconhecido causando 807.", "rgb(204, 51, 204)"],
+                       [t + 7, "Crítico! Você acertou o Desconhecido causando 9999.", "rgb(204, 51, 204)"],
+                       [t + 8, "Você conjurou exevo vis.", ""]]
+        golpes = resist.golpes(linhas, "MS")
+        self.assertEqual(len(golpes), 20)
+        medidas, base = resist.medir(golpes, {"Hellflayer": {"Energia": 110}})
+        self.assertEqual(medidas, {"o Desconhecido": {"Energia": 80}})
+        self.assertEqual(resist.medir([g for g in golpes if g[3] != "Hellflayer"], {"Hellflayer": {}}, base)[0], medidas)
+
+    def test_monstros_vistos_na_luta_menos_o_boss(self):
+        import resist
+        g = [["MS", "x", "Fogo", "hellflayer", 1], ["MS", "x", "Fogo", "Abyssador", 1], ["MS", "x", "Fogo", "Bicho Novo", 1]]
+        self.assertEqual(resist.vistos(g, "Abyssador", {"Hellflayer": {}}), ["Hellflayer", "Bicho Novo"])
+
+    def test_imunidade_vem_da_linha_sem_dano(self):
+        import resist
+        linhas = []
+        for i in range(4):
+            t = i * 2000
+            linhas += [[t + 1, "Você acertou Outro causando 100.", "rgb(255, 153, 0)"],
+                       [t + 1, "um Imune não sofreu dano.", "rgb(120, 124, 153)"],
+                       [t + 1, "Você conjurou exevo flam.", ""]]
+        g = resist.golpes(linhas, "MS")
+        self.assertEqual(resist.medir(g, {})[0], {"Imune": {"Fogo": 0}})
+
+    def test_boss_que_apanha_pouco_de_tudo_nao_vira_resistente_a_elemento(self):
+        import resist
+        g = [["MS", "x", e, "Boss", d] for e, d in (("Fogo", 50), ("Gelo", 50), ("Energia", 60)) for _ in range(resist.MINIMO_GOLPES)]
+        base = {f"MS|x|{e}": 100.0 for e in ("Fogo", "Gelo", "Energia")}
+        self.assertEqual(resist.medir(g, {}, base)[0]["Boss"], {"Fogo": 85, "Gelo": 85, "Energia": 100})
+
+    def test_golpe_verde_de_fisico_nao_conta_como_terra(self):
+        import resist
+        self.assertEqual(resist.golpes([[1, "You hit a Spider for 50.", "rgb(60, 220, 60)"]], "EK"), [])
+
+
+class CodigoDaBarra(unittest.TestCase):
+    def test_troca_ataques_e_mantem_o_resto(self):
+        import codigo_barra as cb
+        regra = bytes([2, 1, 0x40, 0, 40])                              # condição própria
+        base = cb.montar(b"\x00", [("mana-potion", regra), ("berserk", regra), ("haste", cb.SEMPRE)])
+        novo = cb.trocar_ataques(base, ["Front Sweep", "Berserk"], ["Berserk", "Front Sweep"])
+        self.assertEqual(cb.ler(novo)[1], [("mana-potion", regra), ("front-sweep", cb.SEMPRE), ("berserk", regra), ("haste", cb.SEMPRE)])
+
+    def test_codigo_estragado_nao_passa(self):
+        import codigo_barra as cb
+        certo = cb.montar(b"\x00", [("haste", cb.SEMPRE)])
+        with self.assertRaises(ValueError):
+            cb.ler(certo[:5] + ("A" if certo[5] != "A" else "B") + certo[6:])
+
+
+class EspacoOcupado(unittest.TestCase):
+    def test_tenta_de_novo_quando_o_outro_imbuement_acaba(self):
+        import imbuir
+        def painel(t):
+            return [{"item": "summerblade", "slots": ["Powerful Strike resta 19h", t]}]
+        imbuir.OCUPADOS[("EK", "Void")] = imbuir.retrato(painel("Powerful Vampirism resta 19h"))
+        self.assertTrue(imbuir.ainda_ocupado("EK", "Void", painel("Powerful Vampirism resta 2h")))
+        self.assertFalse(imbuir.ainda_ocupado("EK", "Void", painel("Slot de imbuement vazio")))
+        self.assertNotIn(("EK", "Void"), imbuir.OCUPADOS)
 
 
 if __name__ == "__main__":

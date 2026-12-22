@@ -38,13 +38,15 @@
  ],
  "_leia": "minimo = quanto precisa ter; se faltar, comprar ate completar esse total.",
  "hunt": {
-    "preparo_completo": false,
+  "preparo_completo": false,
   "_leia": "Hunt = o ciclo completo (preparar, grupo, caçar, despachar, repetir). Itens e imbuements valem sempre, até o dono mudar.",
-  "local": "Grounds of Damnation",
+  "local": "Warzone 5",
   "risco_hitkill": true,
   "dificuldade": "maxima",
   "lider": "EK",
-  "escudo_hp": {"Grounds of Damnation": 75}
+  "escudo_hp": {
+   "Grounds of Damnation": 75
+  }
  },
  "limites": {
   "despachar_com_carga": 0.8,
@@ -334,5 +336,11 @@
     "minimo": 10
    }
   ]
+ },
+ "micro_boss": {
+  "ligado": true
+ },
+ "ajustes": {
+  "reconexao_minutos": 10
  }
 }

@@ -259,7 +259,7 @@ namespace HunteraHub
                 foreach (var c in config.contas)
                     if (string.Equals(c.nome, janela.Nome, StringComparison.OrdinalIgnoreCase))
                     {
-                        MessageBox.Show("Já existe uma conta com esse nome.");
+                        Aviso.Show("Já existe uma conta com esse nome.");
                         return;
                     }
                 var nova = new Conta();
@@ -294,7 +294,7 @@ namespace HunteraHub
                 return;
             }
             if (Ligado && Grupo(conta) == "HUNTERA" &&
-                MessageBox.Show("O bot está ligado. Se ele usa " + conta.nome + ", vai perder essa conta até você ativar de novo. Desativar mesmo assim?",
+                Aviso.Show("O bot está ligado. Se ele usa " + conta.nome + ", vai perder essa conta até você ativar de novo. Desativar mesmo assim?",
                     "Hubs Idle", MessageBoxButtons.YesNo) != DialogResult.Yes) return;
             uso.desativada = true;
             uso.entrou = false; uso.fora = 0; uso.lido = null; uso.megas = 0; uso.fps = -1;
@@ -308,7 +308,7 @@ namespace HunteraHub
             if (i < 0 || telas.Count == 1) return;
             var pergunta = "Tirar " + config.contas[i].nome + " da lista? O login fica guardado: adicionar com o mesmo nome traz de volta.";
             if (Ligado && Grupo(config.contas[i]) == "HUNTERA") pergunta += "\n\nO bot está ligado: desligue e ligue de novo depois, para ele seguir sem essa conta.";
-            if (MessageBox.Show(pergunta, "Hubs Idle", MessageBoxButtons.YesNo) != DialogResult.Yes) return;
+            if (Aviso.Show(pergunta, "Hubs Idle", MessageBoxButtons.YesNo) != DialogResult.Yes) return;
             RemoverConta(i);
         }
 
@@ -336,7 +336,7 @@ namespace HunteraHub
             var tela = (WebView2)origem;
             if (!e.IsSuccess)
             {
-                MessageBox.Show("Não consegui abrir a tela do jogo: " + e.InitializationException.Message);
+                Aviso.Show("Não consegui abrir a tela do jogo: " + e.InitializationException.Message);
                 return;
             }
             tela.CoreWebView2.IsMuted = mudo;
@@ -480,6 +480,7 @@ namespace HunteraHub
             sec = Bloco("TREINO E BOSSES", "treino_e_bosses");
             var botaoTreinar = Botao("⌂  Treinar na cidade", 246, sec, delegate { TreinarNaCidade(); });
             botaoTreinar.TextAlign = ContentAlignment.MiddleLeft;
+            MontarArmaDoKnight(sec);
             
             Dica(ultimoBotao, "Liga o bot (se estiver desligado), leva a party para a cidade e treina até a stamina encher.");
             var botaoCancelar = Botao("▶  Caçar", 246, sec, delegate { CacarAgora(); });
@@ -499,25 +500,37 @@ namespace HunteraHub
 
             sec = Bloco("CAÇADA E LOOT", "caçada_e_loot");
             Button botaoCacada = null;
-            botaoCacada = Botao("◎  Caçada: " + CacadaDialog.Atual(raiz), 246, sec, delegate {
-                if (partys.Ativa.bot == "farm") { CacadaDaFarm(); return; }
-                using (var janela = new CacadaDialog(raiz)) janela.ShowDialog(this);
-                botaoCacada.Text = "◎  Caçada: " + CacadaDialog.Atual(raiz);
+            botaoCacada = Botao("◎  Caçada: " + CacadaDialog.Atual(Dados), 246, sec, delegate {
+                                using (var janela = new CacadaDialog(Dados))
+                {
+                    janela.ShowDialog(this);
+                    for (int i = 0; janela.AbrirChar != null && i < telas.Count; i++)
+                        if (config.contas[i].nome == (partys.Ativa.bot == "farm" && janela.AbrirChar == "EK" ? "FARM" : janela.AbrirChar) && NaParty(i)) { Mostrar(i); break; }
+                }
+                botaoCacada.Text = "◎  Caçada: " + CacadaDialog.Atual(Dados);
             });
             botaoCacada.TextAlign = ContentAlignment.MiddleLeft;
             botoesPrincipal.Add(botaoCacada);
             Dica(botaoCacada, "Escolhe onde cada personagem caça.");
-            var botaoEscolherBosses = Botao("⚔  Bosses: escolher e ver", 246, sec, delegate { using (var janela = new BossesDialog(raiz)) janela.ShowDialog(this); });
+            var botaoEscolherBosses = Botao("⚔  Bosses: escolher e ver", 246, sec, delegate { using (var janela = new BossesDialog(Dados)) janela.ShowDialog(this); });
             botaoEscolherBosses.TextAlign = ContentAlignment.MiddleLeft;
             botoesPrincipal.Add(botaoEscolherBosses);
-            var botaoBestiario = Botao("☠  Modo bestiário", 246, sec, delegate { if (partys.Ativa.bot == "farm") { MessageBox.Show(this, "O bot da FARM ainda não tem o modo bestiário: ela caça um local só (botão Caçada). Está na fila de construção.", "Modo bestiário"); return; } using (var janela = new BestiarioDialog(raiz)) janela.ShowDialog(this); });
+            var botaoImbu = Botao("✦  Imbuements", 246, sec, delegate { using (var janela = new EscolhaImbuementsDialog(Dados)) janela.ShowDialog(this); });
+            botaoImbu.TextAlign = ContentAlignment.MiddleLeft;
+            botoesPrincipal.Add(botaoImbu);
+            Dica(botaoImbu, "Escolhe o imbuement de cada personagem, por caçada ou boss.");
+            var botaoAjustes = Botao("⚒  Ajustes do bot", 246, sec, delegate { using (var janela = new AjustesDialog(Dados)) janela.ShowDialog(this); });
+            botaoAjustes.TextAlign = ContentAlignment.MiddleLeft;
+            botoesPrincipal.Add(botaoAjustes);
+            Dica(botaoAjustes, "As decisões que o bot segue: mortes, gold, reconexão, itens raros...");
+            var botaoBestiario = Botao("☠  Modo bestiário", 246, sec, delegate { using (var janela = new BestiarioDialog(Dados)) janela.ShowDialog(this); });
             botaoBestiario.TextAlign = ContentAlignment.MiddleLeft;
             botoesPrincipal.Add(botaoBestiario);
             Dica(ultimoBotao, "Escolhe várias caçadas e o nível do Bestiary de cada uma. O bot caça uma depois da outra e desbloqueia as fases.");
             var botaoEquip = Botao("⚙  Melhor equipamento", 246, sec, delegate { MelhorEquipamento(); });
             botaoEquip.TextAlign = ContentAlignment.MiddleLeft;
             Dica(botaoEquip, "Lê a caçada (ou o boss), a classe e o que está na bolsa, escolhe os anéis e colares certos e configura a troca automática do jogo.");
-            Botao("★  Itens raros", 246, sec, delegate { using (var janela = new RarosDialog(raiz)) janela.ShowDialog(this); }).TextAlign = ContentAlignment.MiddleLeft;
+            Botao("★  Itens raros", 246, sec, delegate { using (var janela = new RarosDialog(Dados)) janela.ShowDialog(this); }).TextAlign = ContentAlignment.MiddleLeft;
             Dica(ultimoBotao, "Lista de itens raros que o bot deve guardar e avisar.");
             Botao("▤  Resumo do dia", 246, sec, delegate { MostrarResumo(); }).TextAlign = ContentAlignment.MiddleLeft;
             Dica(ultimoBotao, "Mostra o que as contas ganharam hoje.");
@@ -704,6 +717,9 @@ namespace HunteraHub
             if (partys.ativa == id) return;
             partys.ativa = id;
             partys.Salvar();
+            PrepararPasta();
+            SincronizarParty();
+            registroLido = null;
             bool emGrade = grade != null;
             Organizar();
             int primeira = Enumerable.Range(0, config.contas.Count).FirstOrDefault(i => Grupo(config.contas[i]) == "HUNTERA" && NaParty(i));
@@ -712,12 +728,89 @@ namespace HunteraHub
             AplicarEstadoDaParty();
         }
 
-        string ArqImbu { get { return Path.Combine(raiz, "conhecimento", "imbuements.json"); } }
+        // cada party tem a própria pasta; só o que é do jogo é copiado para ela (party2.py)
+        string NomeDaPasta { get { var p = partys == null ? null : partys.Ativa; return p == null || p.bot == "principal" ? "" : p.bot == "farm" ? "party2" : "party_" + System.Text.RegularExpressions.Regex.Replace(p.id, "[^A-Za-z0-9_]", ""); } }
+        string Dados { get { var n = NomeDaPasta; return n == "" ? raiz : Path.Combine(raiz, n); } }
+        void PrepararPasta()
+        {
+            if (NomeDaPasta == "") return;
+            string erro = Bot.Python(raiz, "\"" + Path.Combine(raiz, "party2.py") + "\" preparar " + NomeDaPasta, 30000);
+            if (!string.IsNullOrEmpty(erro) && !Directory.Exists(Dados)) Aviso.Show(this, "Não consegui criar a pasta desta party: " + erro, "Hubs Idle");
+        }
+
+        // party que não é a principal se lê sozinha: onde está, o que veste, o que tem liberado (sincronizar.py)
+        int sincronizando; Timer relogioParty;
+        void SincronizarParty()
+        {
+            if (NomeDaPasta == "") return;
+            if (System.Threading.Interlocked.Exchange(ref sincronizando, 1) == 1) return;
+            string pasta = NomeDaPasta, dados = Dados;
+            System.Threading.ThreadPool.QueueUserWorkItem(delegate
+            {
+                Bot.Python(raiz, "\"" + Path.Combine(raiz, "party2.py") + "\" preparar " + pasta, 60000);
+                Bot.Python(dados, "-X utf8 \"" + Path.Combine(dados, "sincronizar.py") + "\"", 900000);
+                sincronizando = 0;
+                if (!IsDisposed) try { BeginInvoke((Action)AplicarEstadoDaParty); } catch (Exception) { }
+            });
+        }
+
+        void LigarSincronia()
+        {
+            if (relogioParty != null) return;
+            relogioParty = new Timer { Interval = 20000 };       // a primeira logo depois de abrir, as outras a cada 10 minutos
+            relogioParty.Tick += delegate { relogioParty.Interval = 600000; SincronizarParty(); };
+            relogioParty.Start();
+        }
+
+        string ArqImbu { get { return Path.Combine(Dados, "conhecimento", "imbuements.json"); } }
 
         System.Collections.Generic.Dictionary<string, object> LerImbu()
         {
             try { return new JavaScriptSerializer().Deserialize<Dictionary<string, object>>(File.ReadAllText(ArqImbu, Encoding.UTF8)) ?? new Dictionary<string, object>(); }
             catch (Exception) { return new Dictionary<string, object>(); }
+        }
+
+        // Espada, machado ou clava: o bot treina essa skill e não troca o knight para arma de outro tipo
+        ComboBox listaArma; bool montandoArma;
+        static readonly string[] TiposDeArma = { "sword", "axe", "club" };
+        string ArqArma { get { return Path.Combine(Dados, "conhecimento", "arma_ek.json"); } }
+
+        Dictionary<string, object> LerArmas()
+        {
+            try { return new JavaScriptSerializer().Deserialize<Dictionary<string, object>>(File.ReadAllText(ArqArma, Encoding.UTF8)) ?? new Dictionary<string, object>(); }
+            catch (Exception) { return new Dictionary<string, object>(); }
+        }
+
+        // cada party tem o seu knight: mostra a escolha da que está selecionada
+        void MostrarArmaDaParty()
+        {
+            if (listaArma == null) return;
+            var d = LerArmas();
+            int atual = d.ContainsKey("principal") ? Math.Max(0, Array.IndexOf(TiposDeArma, Convert.ToString(d["principal"]))) : 0;
+            montandoArma = true; listaArma.SelectedIndex = atual; montandoArma = false;
+            listaArma.Enabled = true;
+        }
+
+        void MontarArmaDoKnight(Control sec)
+        {
+            var linha = Fila(sec);
+            var rotulo = new Label { Text = "Arma do knight", AutoSize = true, ForeColor = Texto, Font = new Font("Segoe UI", 9F), Margin = new Padding(4, 7, 6, 0) };
+            linha.Controls.Add(rotulo);
+            var lista = new ComboBox { DropDownStyle = ComboBoxStyle.DropDownList, Width = 125, FlatStyle = FlatStyle.Flat, BackColor = Fundo, ForeColor = Texto };
+            lista.Items.AddRange(new object[] { "Espada", "Machado", "Clava" });
+            lista.SelectedIndex = 0;
+            listaArma = lista;
+            lista.SelectedIndexChanged += delegate
+            {
+                if (montandoArma) return;
+                var d = LerArmas();
+                d["principal"] = TiposDeArma[lista.SelectedIndex];
+                try { File.WriteAllText(ArqArma, new JavaScriptSerializer().Serialize(d), new UTF8Encoding(false)); }
+                catch (Exception erro) { Aviso.Show("Não consegui gravar a arma do knight: " + erro.Message); return; }
+                Anotar("Hubs Idle: arma do knight (" + partys.Ativa.nome + "): " + lista.Text);
+            };
+            linha.Controls.Add(lista);
+            Dica(lista, "Com que tipo de arma o knight joga. O bot treina essa skill e não troca para outro tipo. Com machado ou clava, ele fica com a arma que você vestiu, também nos bosses.");
         }
 
         void GravarImbuements()
@@ -730,14 +823,18 @@ namespace HunteraHub
 
         void AplicarEstadoDaParty()
         {
+            LigarSincronia();
+            MostrarArmaDaParty();
             if (caixaImbu != null)
             {
                 var d = LerImbu();
                 bool todos = partys.Ativa.contas.Count > 0 && partys.Ativa.contas.All(c => !d.ContainsKey(c) || Convert.ToBoolean(d[c]));
                 montandoSeletor = true; caixaImbu.Checked = todos; montandoSeletor = false;
-                caixaImbu.Enabled = partys.Ativa.bot == "principal";
+                caixaImbu.Enabled = true;
+            if (botaoTransferir != null) botaoTransferir.Enabled = partys.Ativa.bot == "principal";      // enviar gold é da party principal
             }
-            if (blocoFeedback != null) { }
+            // o botão mostra a caçada da party escolhida
+            foreach (var b in botoesPrincipal) if (b.Text.StartsWith("◎")) b.Text = "◎  Caçada: " + CacadaDialog.Atual(Dados);
             bool principal = partys.Ativa.bot == "principal";
             foreach (var b in botoesPrincipal)
             {
@@ -753,7 +850,7 @@ namespace HunteraHub
             if (p.bot == "farm")
             {
                 AdotarFarm();
-                bool desligando = FarmLigado && File.Exists(Path.Combine(raiz, "conhecimento", "parar_farm.flag"));
+                bool desligando = FarmLigado && (File.Exists(Path.Combine(raiz, "conhecimento", "parar_farm.flag")) || File.Exists(Path.Combine(raiz, "party2", "conhecimento", "parar.flag")));
                 situacao.Text = desligando ? "●  Desligando (cidade)..." : FarmLigado ? "●  Bot ligado" : "●  Bot desligado";
                 situacao.ForeColor = desligando ? Ouro : FarmLigado ? Cor("#46c882") : Fraco;
                 modoBot.Visible = false;
@@ -775,7 +872,7 @@ namespace HunteraHub
             var b = partys.Ativa.bot;
             if (b == "principal") Ligar();
             else if (b == "farm") { AdotarFarm(); if (!FarmLigado) AlternarFarm(); }
-            else MessageBox.Show(this, "Esta party ainda não tem um bot. Por enquanto só a party do bot principal e a da FARM têm.", "Hubs Idle");
+            else Aviso.Show(this, "Esta party ainda não tem um bot. Por enquanto só a party do bot principal e a da FARM têm.", "Hubs Idle");
         }
 
         void PausarSel()
@@ -789,7 +886,7 @@ namespace HunteraHub
         {
             var b = partys.Ativa.bot;
             if (b == "principal") Desligar();
-            else if (b == "farm") { AdotarFarm(); if (FarmLigado) File.WriteAllText(Path.Combine(raiz, "conhecimento", "parar_farm.flag"), ""); }
+            else if (b == "farm") { AdotarFarm(); if (FarmLigado) PararFarm(); }
         }
 
         string Perguntar(string titulo, string atualTexto)
@@ -833,18 +930,18 @@ namespace HunteraHub
             var p = partys.Ativa;
             if (partys.lista.Count < 2 || p.bot == "principal")
             {
-                MessageBox.Show(this, "A party principal não pode ser excluída. Escolha a outra party na lista e clique no ✕.", "Hubs Idle");
+                Aviso.Show(this, "A party principal não pode ser excluída. Escolha a outra party na lista e clique no ✕.", "Hubs Idle");
                 return;
             }
-            if (p.bot == "farm") { AdotarFarm(); if (FarmLigado) { MessageBox.Show(this, "O bot desta party está ligado: desligue antes de excluir.", "Hubs Idle"); return; } }
+            if (p.bot == "farm") { AdotarFarm(); if (FarmLigado) { Aviso.Show(this, "O bot desta party está ligado: desligue antes de excluir.", "Hubs Idle"); return; } }
             var tirar = false;
             if (p.contas.Count == 0)
             {
-                if (MessageBox.Show(this, "Excluir a " + p.nome + "?", "Hubs Idle", MessageBoxButtons.YesNo) != DialogResult.Yes) return;
+                if (Aviso.Show(this, "Excluir a " + p.nome + "?", "Hubs Idle", MessageBoxButtons.YesNo) != DialogResult.Yes) return;
             }
             else
             {
-                var r = MessageBox.Show(this, "Excluir a " + p.nome + "?\n\nSim: tira também da lateral as contas dela (" + string.Join(", ", p.contas) +
+                var r = Aviso.Show(this, "Excluir a " + p.nome + "?\n\nSim: tira também da lateral as contas dela (" + string.Join(", ", p.contas) +
                     "). O login fica guardado.\nNão: as contas passam para a party principal.", "Hubs Idle", MessageBoxButtons.YesNoCancel);
                 if (r == DialogResult.Cancel) return;
                 tirar = r == DialogResult.Yes;
@@ -890,15 +987,23 @@ namespace HunteraHub
         void AdotarFarm()
         {
             if (FarmLigado) return;
-            try
-            {
-                string arq = Path.Combine(raiz, "conhecimento", "farm.pid");
-                int pid;
-                if (!File.Exists(arq) || !int.TryParse(File.ReadAllText(arq).Trim(), out pid)) return;
-                var p = Process.GetProcessById(pid);
-                if (!p.HasExited && p.ProcessName.StartsWith("python", StringComparison.OrdinalIgnoreCase)) botFarm = p;
-            }
-            catch (Exception) { }
+            // o bot antigo (só caça) pode ainda estar ligado: adotado para poder desligar, nunca os dois juntos
+            foreach (var arq in new[] { Path.Combine(raiz, "party2", "conhecimento", "bot.pid"), Path.Combine(raiz, "conhecimento", "farm.pid") })
+                try
+                {
+                    int pid;
+                    if (!File.Exists(arq) || !int.TryParse(File.ReadAllText(arq).Trim(), out pid)) continue;
+                    var p = Process.GetProcessById(pid);
+                    if (!p.HasExited && p.ProcessName.StartsWith("python", StringComparison.OrdinalIgnoreCase)) { botFarm = p; return; }
+                }
+                catch (Exception) { }
+        }
+
+        void PararFarm()      // sai da caçada, treina e para (os dois avisos: bot novo e antigo)
+        {
+            Directory.CreateDirectory(Path.Combine(raiz, "party2", "conhecimento"));
+            File.WriteAllText(Path.Combine(raiz, "party2", "conhecimento", "parar.flag"), "");
+            File.WriteAllText(Path.Combine(raiz, "conhecimento", "parar_farm.flag"), "");
         }
 
         void AlternarFarm()
@@ -908,20 +1013,22 @@ namespace HunteraHub
             {
                 if (FarmLigado)
                 {
-                    File.WriteAllText(Path.Combine(raiz, "conhecimento", "parar_farm.flag"), "");     // sai da caçada, treina e para
+                    PararFarm();
                     return;
                 }
                 string python = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), @"Programs\Python\Python313\pythonw.exe");
                 if (!File.Exists(python)) python = "pythonw.exe";
                 string flag = Path.Combine(raiz, "conhecimento", "parar_farm.flag");
                 if (File.Exists(flag)) File.Delete(flag);
-                var inicio = new ProcessStartInfo(python, "\"" + Path.Combine(raiz, "bot_farm.py") + "\"");
+                flag = Path.Combine(raiz, "party2", "conhecimento", "parar.flag");
+                if (File.Exists(flag)) File.Delete(flag);
+                var inicio = new ProcessStartInfo(python, "\"" + Path.Combine(raiz, "party2.py") + "\"");
                 inicio.WorkingDirectory = raiz;
                 inicio.UseShellExecute = false;
                 inicio.EnvironmentVariables["HUNTERA_PORTA"] = "9223";
                 botFarm = Process.Start(inicio);
             }
-            catch (Exception erro) { MessageBox.Show("Bot da FARM: " + erro.Message); }
+            catch (Exception erro) { Aviso.Show("Bot da FARM: " + erro.Message); }
             AtualizarFarm();
         }
 
@@ -942,7 +1049,7 @@ namespace HunteraHub
                 bot = Process.Start(inicio);
                 Atualizar();
             }
-            catch (Exception erro) { MessageBox.Show("Não consegui ligar o bot: " + erro.Message); }
+            catch (Exception erro) { Aviso.Show("Não consegui ligar o bot: " + erro.Message); }
         }
 
         void Pausar()
@@ -957,14 +1064,17 @@ namespace HunteraHub
             string pasta = Path.Combine(raiz, "conhecimento");
             if (partys.Ativa.bot == "farm")
             {
-                if (flagFarm == null) { MessageBox.Show(this, "O bot da FARM ainda não faz bosses. Está na fila de construção; por enquanto ela caça e treina.", "Hubs Idle"); return; }
                 AdotarFarm();
-                File.WriteAllText(Path.Combine(pasta, flagFarm), "");
+                if (FarmLigado && File.Exists(Path.Combine(raiz, "conhecimento", "farm.pid")) && !File.Exists(Path.Combine(raiz, "party2", "conhecimento", "bot.pid")))
+                { Aviso.Show(this, "A FARM ainda está com o bot antigo. Clique em Desligar, espere parar e clique em Ligar bot.", "Hubs Idle"); return; }
+                if (!FarmLigado) PrepararPasta();
+                Directory.CreateDirectory(Path.Combine(Dados, "conhecimento"));
+                File.WriteAllText(Path.Combine(Dados, "conhecimento", flagPrincipal), "");
                 if (!FarmLigado) AlternarFarm();
             }
             else if (partys.Ativa.bot == "principal")
             {
-                if (File.Exists(Path.Combine(pasta, "ocupado.flag"))) { MessageBox.Show(this, "Boss em andamento: não saio agora.", "Hubs Idle"); return; }
+                if (File.Exists(Path.Combine(pasta, "ocupado.flag"))) { Aviso.Show(this, "Boss em andamento: não saio agora.", "Hubs Idle"); return; }
                 File.WriteAllText(Path.Combine(pasta, flagPrincipal), "");
                 if (!Ligado) Ligar();
             }
@@ -986,12 +1096,12 @@ namespace HunteraHub
 
         void MelhorEquipamento()
         {
-            MessageBox.Show(this, "Ainda em construção. As suas regras de anéis e colares já estão guardadas em equipamento_regras.md, na pasta do bot, para eu montar o cálculo por caçada e por boss.", "Melhor equipamento");
+            using (var d = new MelhorDialog(Dados)) d.ShowDialog(this);
         }
 
-        void TreinarNaCidade() { Pedir("treinar.flag", "treinar_farm.flag", "treino na cidade pedido"); }
-        void CacarAgora() { Pedir("cancelar_treino.flag", "cacar_farm.flag", "caçar pedido"); }
-        void ChecarBosses(bool depoisCacar) { Pedir(depoisCacar ? "bosses_cacar.flag" : "bosses.flag", null, depoisCacar ? "bosses e depois caçar pedido" : "checagem de bosses pedida"); }
+        void TreinarNaCidade() { Pedir("treinar.flag", "", "treino na cidade pedido"); }
+        void CacarAgora() { Pedir("cancelar_treino.flag", "", "caçar pedido"); }
+        void ChecarBosses(bool depoisCacar) { Pedir(depoisCacar ? "bosses_cacar.flag" : "bosses.flag", "", depoisCacar ? "bosses e depois caçar pedido" : "checagem de bosses pedida"); }
 
         static string NomeModo(string v)
         {
@@ -1076,6 +1186,7 @@ namespace HunteraHub
             LerRegistro();
             VigiarRegistro();
             VigiarBot();
+            VigiarPendencias();
             MedirUso(cacando);
             voltas++;
             if (voltas % 15 == 1) MedirContas();
@@ -1240,7 +1351,7 @@ namespace HunteraHub
         {
             try
             {
-                string arq = Path.Combine(raiz, "conhecimento", "medicoes.jsonl");
+                string arq = Path.Combine(Dados, "conhecimento", "medicoes.jsonl");
                 if (!File.Exists(arq)) { metricas.Visible = false; return; }
                 DateTime mod = File.GetLastWriteTimeUtc(arq);
                 if (mod == horaMetricas) return;
@@ -1285,7 +1396,7 @@ namespace HunteraHub
             try
             {
                 string tudo;
-                using (var f = new FileStream(Path.Combine(raiz, "hunt.log"), FileMode.Open, FileAccess.Read, FileShare.ReadWrite))
+                using (var f = new FileStream(Path.Combine(Dados, "hunt.log"), FileMode.Open, FileAccess.Read, FileShare.ReadWrite))
                 {
                     f.Seek(-Math.Min(8192, f.Length), SeekOrigin.End);
                     tudo = new StreamReader(f, Encoding.UTF8).ReadToEnd();
@@ -1641,8 +1752,8 @@ namespace HunteraHub
                     bool bosses = File.Exists(Path.Combine(raiz, "conhecimento", "ocupado.flag"));
                     var nomes = string.Join(", ", pesadas.ConvertAll(i => config.contas[i].nome + " " + (usos[telas[i]].megas / 1024).ToString("0.0") + " GB").ToArray());
                     if (bosses)
-                        MessageBox.Show(this, "Boss em andamento: não recarrego agora.\n\nAbas pesadas: " + nomes, "Limpar RAM");
-                    else if (MessageBox.Show(this, "A limpeza leve liberou só " + Math.Round(liberado) + " MB. O resto só sai recarregando a aba.\n\n" +
+                        Aviso.Show(this, "Boss em andamento: não recarrego agora.\n\nAbas pesadas: " + nomes, "Limpar RAM");
+                    else if (Aviso.Show(this, "A limpeza leve liberou só " + Math.Round(liberado) + " MB. O resto só sai recarregando a aba.\n\n" +
                              "Recarregar agora, uma por vez? (" + nomes + ")\nA caçada continua no servidor; cada aba volta em uns 30 s.",
                              "Limpar RAM", MessageBoxButtons.YesNo, MessageBoxIcon.Question) == DialogResult.Yes)
                     {
@@ -1730,7 +1841,7 @@ namespace HunteraHub
 
         void MostrarResumo()
         {
-            using (var janela = new ResumoDialog(raiz)) janela.ShowDialog(this);
+            using (var janela = new ResumoDialog(Dados)) janela.ShowDialog(this);
         }
 
         void TransferirGold()
@@ -1787,6 +1898,7 @@ namespace HunteraHub
         {
             Application.EnableVisualStyles();
             Application.SetCompatibleTextRenderingDefault(false);
+            Tema.Ligar();
             Application.Run(new HunteraHub());
         }
     }

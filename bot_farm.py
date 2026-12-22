@@ -120,7 +120,14 @@ class BotFarm:
                 return True
         return False
 
+    def skill_do_treino(self) -> str:
+        """A escolha "Arma do knight" do Hub para a FARM vale por cima do farm.json."""
+        import bosses
+        tipo = bosses.tipo_arma_ek("farm", "") if self.conf.get("vocacao") == "EK" else ""
+        return bosses.TREINO_EK.get(tipo, self.conf["treino"])
+
     def treinar(self) -> None:
+        skill = self.skill_do_treino()
         p = self.p
         fechar_janelas(p)
         p.js("document.querySelector('#nav-start-hunt')?.click()")
@@ -128,10 +135,10 @@ class BotFarm:
         p.js(H.BOTAO % json.dumps("Treino"))
         time.sleep(2)
         p.js("""(() => { const b = [...document.querySelectorAll('button')].find(
-          e => e.innerText.trim() === %s && e.getBoundingClientRect().width); b && b.click(); })()""" % json.dumps(self.conf["treino"]))
+          e => e.innerText.trim() === %s && e.getBoundingClientRect().width); b && b.click(); })()""" % json.dumps(skill))
         time.sleep(1)
         ok = p.js(H.BOTAO % json.dumps("Iniciar treino"))
-        self.log(f"treino de {self.conf['treino']}: {'iniciado' if ok else 'NÃO iniciou, confira'}")
+        self.log(f"treino de {skill}: {'iniciado' if ok else 'NÃO iniciou, confira'}")
         time.sleep(1)
         p.js(H.BOTAO % json.dumps("Fechar"))
         self.treinando = bool(ok)

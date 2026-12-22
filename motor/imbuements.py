@@ -91,6 +91,7 @@ def faltando_no_painel(
     painel: Sequence[Mapping[str, Any]] | None,
     plano: Sequence[Sequence[str]],
     arma: str | None,
+    niveis: Mapping[str, str] | None = None,
 ) -> list[str] | None:
     """Devolve linhas do plano que não aparecem ativas no painel de imbuements. None = painel ilegível."""
     if not painel:
@@ -101,7 +102,10 @@ def faltando_no_painel(
             itens = [i for i in painel if str(i.get("item", "")).lower() == arma.lower()]
         else:
             itens = list(painel)
-        if itens and not any(f"Powerful {linha}" in str(s) for i in itens for s in i.get("slots", [])):
+        nivel = (niveis or {}).get(linha, "Powerful")
+        ordem = ("Basic", "Intricate", "Powerful")
+        servem = ordem[ordem.index(nivel):] if nivel in ordem else (nivel,)     # nível maior também serve
+        if itens and not any(f"{n} {linha}" in str(s) for n in servem for i in itens for s in i.get("slots", [])):
             faltas.append(linha)
     return faltas
 

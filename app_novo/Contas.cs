@@ -163,36 +163,36 @@ namespace HunteraHub
             if (huntera && cmbFuncao.SelectedItem == null) return;
             string nome = huntera ? (string)cmbFuncao.SelectedItem : txtNome.Text.Trim();
             if (!huntera && Array.Exists(Funcoes, f => string.Equals(f, nome, StringComparison.OrdinalIgnoreCase))) {
-                MessageBox.Show(nome + " é nome de função do Huntera. Escolha outro.", "Erro", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                Aviso.Show(nome + " é nome de função do Huntera. Escolha outro.", "Erro", MessageBoxButtons.OK, MessageBoxIcon.Warning);
                 return;
             }
 
             if (nome.Length < 1 || nome.Length > 20) {
-                MessageBox.Show("O nome deve ter entre 1 e 20 caracteres.", "Erro", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                Aviso.Show("O nome deve ter entre 1 e 20 caracteres.", "Erro", MessageBoxButtons.OK, MessageBoxIcon.Warning);
                 return;
             }
 
             foreach (char c in nome) {
                 // é também o nome da pasta do login: o WebView2 não aceita acento nem símbolos como / \ : *
                 if (!(c < 128 && char.IsLetterOrDigit(c)) && c != ' ' && c != '-' && c != '_') {
-                    MessageBox.Show("O caractere \"" + c + "\" não pode. Use letras sem acento, números, espaço, - ou _.", "Erro", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                    Aviso.Show("O caractere \"" + c + "\" não pode. Use letras sem acento, números, espaço, - ou _.", "Erro", MessageBoxButtons.OK, MessageBoxIcon.Warning);
                     return;
                 }
             }
 
             if (!endereco.StartsWith("https://")) {
-                MessageBox.Show("O endereço deve começar com https://", "Erro", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                Aviso.Show("O endereço deve começar com https://", "Erro", MessageBoxButtons.OK, MessageBoxIcon.Warning);
                 return;
             }
 
             try {
                 Uri uri = new Uri(endereco);
                 if (!Uri.IsWellFormedUriString(endereco, UriKind.Absolute)) {
-                    MessageBox.Show("Endereço inválido.", "Erro", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                    Aviso.Show("Endereço inválido.", "Erro", MessageBoxButtons.OK, MessageBoxIcon.Warning);
                     return;
                 }
             } catch {
-                MessageBox.Show("Endereço inválido.", "Erro", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                Aviso.Show("Endereço inválido.", "Erro", MessageBoxButtons.OK, MessageBoxIcon.Warning);
                 return;
             }
 

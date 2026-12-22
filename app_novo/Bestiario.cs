@@ -141,7 +141,7 @@ namespace HunteraHub
             fechar.Click += delegate { Close(); };
             FormClosing += delegate(object s, FormClosingEventArgs e)
             {
-                if (mudou && MessageBox.Show(this, "Há mudanças que não foram salvas. Fechar mesmo assim?", "Hubs Idle", MessageBoxButtons.YesNo, MessageBoxIcon.Question) != DialogResult.Yes)
+                if (mudou && Aviso.Show(this, "Há mudanças que não foram salvas. Fechar mesmo assim?", "Hubs Idle", MessageBoxButtons.YesNo, MessageBoxIcon.Question) != DialogResult.Yes)
                     e.Cancel = true;
             };
             CancelButton = fechar;
@@ -195,7 +195,7 @@ namespace HunteraHub
                 if (d == null) continue;
                 var ms = d.ContainsKey("monstros") ? d["monstros"] as object[] : null;
                 todas.Add(new Cacada { nome = par.Key, ordem = d.ContainsKey("ordem") ? Convert.ToInt32(d["ordem"]) : 0,
-                    figura = d.ContainsKey("figura") ? Figura(d["figura"]) : null, monstros = ms == null ? "" : string.Join(", ", ms.Cast<string>().ToArray()) });
+                    figura = Figuras.DaCacada(raiz, d.ContainsKey("figura") ? d["figura"] : null, ms == null || ms.Length == 0 ? null : ms[0] as string), monstros = ms == null ? "" : string.Join(", ", ms.Cast<string>().ToArray()) });
             }
             todas.Sort((a, b) => a.ordem.CompareTo(b.ordem));
             var plano = Json(arqPlano);
@@ -217,7 +217,21 @@ namespace HunteraHub
             var relogio = new Timer { Interval = 15000 };
             relogio.Tick += delegate { LerEstado(); lista.Invalidate(); listaFila.Invalidate(); AtualizarSelo(); if (vista.Length > 0) { var v = vista; vista = ""; MostrarMonstros(v); } };
             relogio.Start();
+            // lê na hora a caçada desta party, e cada outra que for aberta nesta janela
+            Shown += delegate { var agora = CacadaDialog.Atual(raiz); var c = todas.FirstOrDefault(q => q.nome == agora); if (c != null) { if (lista.Items.Contains(c)) lista.SelectedItem = c; MostrarMonstros(c.nome); LerNoJogo(c.nome); } };
             Disposed += delegate { relogio.Stop(); relogio.Dispose(); };
+        }
+
+        readonly HashSet<string> jaLidos = new HashSet<string>();
+        void LerNoJogo(string local)
+        {
+            if (!IsHandleCreated || !jaLidos.Add(local)) return;
+            System.Threading.ThreadPool.QueueUserWorkItem(delegate
+            {
+                // um de cada vez: duas leituras juntas brigariam pela mesma tela
+                lock (jaLidos) Bot.Python(raiz, "-X utf8 \"" + Path.Combine(raiz, "ler_bestiario.py") + "\" \"" + local.Replace("\"", "") + "\"", 90000);
+                if (!IsDisposed) try { BeginInvoke((Action)delegate { LerEstado(); lista.Invalidate(); listaFila.Invalidate(); if (vista.Length > 0) { var v = vista; vista = ""; MostrarMonstros(v); } }); } catch (Exception) { }
+            });
         }
 
         void LerEstado()
@@ -420,6 +434,7 @@ namespace HunteraHub
         {
             if (local == vista) return;
             vista = local;
+            LerNoJogo(local);
             CarregarFiguras();
             var c = todas.FirstOrDefault(q => q.nome == local);
             var item = fila.FirstOrDefault(q => q.local == local);
@@ -446,6 +461,8 @@ namespace HunteraHub
             string linha1 = nv == null ? "ainda não lido" : "nível " + nv.Value + (naFila ? " de " + meta : "");
             string linha2 = ab >= 0 ? ab.ToString("N0", new System.Globalization.CultureInfo("pt-BR")) + " abates" : "";
             var b = new Panel { Size = new Size(132, 128), Margin = new Padding(0, 0, 8, 0), BackColor = Visual.Cartao };
+            var vivo = Figuras.Monstro(raiz, nome);
+            if (vivo != null && vivo.Animado) Figuras.Animar(b);
             b.Paint += delegate(object s, PaintEventArgs e)
             {
                 var g = e.Graphics;
@@ -455,7 +472,8 @@ namespace HunteraHub
                 using (var caminho = Visual.Redondo(caixa, 6))
                 using (var fundo = new SolidBrush(Color.FromArgb(12, 17, 28))) g.FillPath(fundo, caminho);
                 g.SmoothingMode = SmoothingMode.Default;
-                Pintar(g, fig, new Rectangle(caixa.X + 3, caixa.Y + 3, 56, 56));
+                if (vivo != null) vivo.Desenhar(g, new Rectangle(caixa.X + 3, caixa.Y + 3, 56, 56));
+                else Pintar(g, fig, new Rectangle(caixa.X + 3, caixa.Y + 3, 56, 56));
                 const TextFormatFlags f = TextFormatFlags.HorizontalCenter | TextFormatFlags.EndEllipsis | TextFormatFlags.NoPrefix | TextFormatFlags.NoPadding | TextFormatFlags.SingleLine;
                 TextRenderer.DrawText(g, nome, Visual.F(9f, FontStyle.Bold), new Rectangle(4, 78, b.Width - 8, 16), Texto, f);
                 TextRenderer.DrawText(g, linha1, Visual.F(8.5f, FontStyle.Bold), new Rectangle(4, 95, b.Width - 8, 15), cor, f);
@@ -470,7 +488,7 @@ namespace HunteraHub
         {
             if (ligado.Checked && fila.Count == 0)
             {
-                MessageBox.Show(this, "A fila está vazia. Marque ao menos uma caçada ou desligue o modo.", "Hubs Idle");
+                Aviso.Show(this, "A fila está vazia. Marque ao menos uma caçada ou desligue o modo.", "Hubs Idle");
                 return;
             }
             var cacadas = new List<object>();
@@ -488,7 +506,7 @@ namespace HunteraHub
             }
             catch (Exception ex)
             {
-                MessageBox.Show(this, "Não consegui salvar: " + ex.Message, "Hubs Idle");
+                Aviso.Show(this, "Não consegui salvar: " + ex.Message, "Hubs Idle");
                 return;
             }
             mudou = false; salvar.Enabled = false;

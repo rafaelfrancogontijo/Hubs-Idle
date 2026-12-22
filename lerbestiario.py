@@ -4,9 +4,11 @@ Usa a conta FARM, liberada para experimentos: os quatro seguem caçando. Só con
 Uso: python lerbestiario.py   (pode parar e rodar de novo: continua de onde estava)
 """
 import json
+import sys
 import time
 
 import cdp
+import lutas
 import perfil
 from retirar import fechar_janelas
 
@@ -56,14 +58,21 @@ def ler_ficha(p, nome):
     lida = perfil.ficha_do_texto(p.js("document.querySelector('.cyclopedia-window').innerText") or "")
     if not (lida["vida"] and lida["res"]):
         return None
-    return {**lida, "figura": esperar(p, FIGURA, 1.5) or ""}
+    figura = esperar(p, FIGURA, 1.5) or ""
+    if figura:
+        try:
+            lutas.figura_animada(p, nome, ".cyclopedia-window canvas.cyc-monster-art")
+        except Exception as e:
+            print(f"  sem movimento de {nome}: {e}", flush=True)
+    return {**lida, "figura": figura}
 
 
 def main():
     catalogo = perfil.catalogo()
     nomes = sorted({m for i in catalogo.values() for m in i["monstros"]})
     fichas = perfil.ler(perfil.FICHAS, {})
-    faltam = [m for m in nomes if m not in fichas]
+    animar = "animar" in sys.argv      # relê também quem já tem ficha mas ainda não tem o movimento gravado
+    faltam = [m for m in nomes if m not in fichas or (animar and not (lutas.ANIMADAS / f"{lutas.slug(m)}.gif").exists())]
     print(f"{len(nomes)} monstros nas caçadas, faltam {len(faltam)}", flush=True)
     p = farm()
     abrir(p)

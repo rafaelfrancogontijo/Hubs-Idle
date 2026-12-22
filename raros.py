@@ -7,15 +7,28 @@ import sys
 import time
 from pathlib import Path
 
+import ajustes
 from motor import inventario as _inv
 
 AQUI = Path(__file__).parent
 LISTA = AQUI / "drops.md"
 MARCAS = AQUI / "raridade.json"      # o que o dono decidiu no painel: {nome: "raro" | "vender" | "bolsa" | "mercado"}
 FAVORITOS = AQUI / "favoritos.json"   # itens que o dono quer acompanhar (lista de nomes)
-JANELA_HORAS = 24                    # a contagem da janela zera sozinha: só vale o que caiu nas últimas 24 h
+JANELA_HORAS = ajustes.numero("janela_raros_horas", 24)                    # a contagem da janela zera sozinha: só vale o que caiu nas últimas 24 h
 MOEDAS = {"gold coin", "platinum coin", "crystal coin"}
-VALOR_RARO = 500_000          # valor no leilão a partir do qual um equipamento da caçada vai para o DP
+# Materiais de imbuement (dono, 22/12): sempre vão para o depot, sem aviso de item raro. Uma linha por imbuement.
+MATERIAIS = {n.strip() for n in """
+protective charm, sabretooth, vexclaw talon, rope belt, silencer claws, some grimeleech wings, vampire teeth, bloody pincers, piece of dead brain,
+orc tooth, battle stone, moohtant horn, lion's mane, mooh'tah shell, war crystal, cyclops toe, ogre nose ring, warmaster's wristguards,
+elven scouting glass, elven hoof, metal spike, elvish talisman, broken shamanic staff, strand of medusa hair, piece of scarab shell, brimstone shell,
+frazzle skin, tarantula egg, mantassin tail, gold-brocaded cloth, fiery heart, green dragon scale, demon horn, frosty heart, seacrest hair,
+polar bear paw, rorc feather, peacock feather fan, energy vein, swamp grass, poisonous slime, slime heart, pile of grave earth,
+demonic skeletal hand, petrified scream, flask of embalming fluid, gloom wolf fur, mystical hourglass, piece of swampling wood, snake skin,
+brimstone fangs, green dragon leather, blazing bone, draken sulphur, winter wolf fur, thick fur, deepling warts, wyvern talisman,
+crawler head plating, wyrm scale, cultish robe, cultish mask, hellspawn tail, damselfly wing, compass, waspoid wing, fairy wings,
+little bowl of myrrh, goosebump leather, wereboar hooves, crystallized anger, quill
+""".split(",")}
+VALOR_RARO = ajustes.numero("valor_raro", 500_000)          # valor no leilão a partir do qual um equipamento da caçada vai para o DP
 EQUIPAMENTO = ("Armadura:", "Ataque:", "Defesa:", "Alcance:", "Vocação:", "Classificação:", "imbuement")
 
 FECHAR_MENU = r"""(() => { document.querySelector('.context-backdrop')?.click();
@@ -114,8 +127,15 @@ def a_vender(cfg):
     return set(cfg.get("vender", [])) | {n for n, m in marcas().items() if m == "vender" and not em_uso(n, cfg)}
 
 
+def no_depot(cfg):
+    """O que vai para o depot sem avisar: o que o dono marcou assim, mais os materiais de imbuement que ele não marcou de outro jeito."""
+    decidido = marcas()
+    fora = set(decidido) | set(cfg.get("vender", [])) | {n.lower() for n in favoritos()}
+    return {n for n, m in decidido.items() if m == "depot"} | {n for n in MATERIAIS - fora if not em_uso(n, cfg)}
+
+
 def marcar(nome, marca):
-    """marca: "raro", "vender" (loja), "bolsa" (consumível), "mercado" (vai ao depot para vender no mercado) ou "limpar"."""
+    """marca: "raro", "vender" (loja), "bolsa" (consumível), "mercado" (vai ao depot para vender no mercado), "depot" (guarda no depot sem avisar) ou "limpar"."""
     nome = nome.lower().strip()
     if marca == "vender" and (em_uso(nome, config()) or nome in MOEDAS):
         return False, f"{nome} é peça em uso ou consumível: não vou vender."
@@ -178,7 +198,7 @@ def lista():
         i["favorito"] = nome in favs
         figura = icone_de(nome)
         i["figura"] = base64.b64encode(figura.read_bytes()).decode() if figura.exists() else ""
-        i["marca"] = decidido.get(nome) or ("vender" if nome in cfg.get("vender", []) else "")
+        i["marca"] = decidido.get(nome) or ("vender" if nome in cfg.get("vender", []) else "depot" if nome in MATERIAIS else "")
         i["uso"] = em_uso(nome, cfg)
     return list(reversed(list(itens.values())))
 
@@ -204,7 +224,9 @@ def mochila(pagina):
 
 def separar(pagina, char, proprios, de_boss=(), log=print):
     """Marca os raros da Mochila para o Depot. `proprios` são consumíveis e peças de uso (não mexer)."""
-    vender, escolhidos = a_vender(config()), {n for n, m in marcas().items() if m in ("raro", "mercado")}
+    cfg = config()
+    calados = no_depot(cfg)
+    vender, escolhidos = a_vender(cfg), {n for n, m in marcas().items() if m in ("raro", "mercado")} | calados
     candidatos = []
     for item in lidos(pagina):
         nome = item["nome"]
@@ -221,6 +243,10 @@ def separar(pagina, char, proprios, de_boss=(), log=print):
         nome = item["nome"]
         do_boss = nome in de_boss
         r = feitos.get(nome) or destino_depot(pagina, nome)
+        if nome in calados:                  # material de imbuement e afins: guarda quieto, não entra na lista de raros
+            if r != "já era Depot":
+                log(f"{char}: {nome} vai para o depot: {r}")
+            continue
         log(f"{char}: drop raro: {nome} ({item['valor']:,} gp) -> {r}".replace(",", "."))
         # Dono (21/12): drop de boss sempre entra na lista, mesmo se o item já estava marcado para o Depot
         # (antes só o primeiro de cada item aparecia e os seguintes sumiam da janela de itens raros).
@@ -342,8 +368,9 @@ def ler_destino(pagina, nome):
 def aprender_vendas(pagina, char, vistos, log=print):
     """O que o dono já mandou vender no despacho do jogo vira "vender" aqui, e sai da lista de itens raros."""
     cfg, conhecidas = config(), marcas()
+    calados = no_depot(cfg)
     pendentes = [n for n in sorted({i["nome"] for i in lidos(pagina)})
-                 if n and n not in vistos and n not in conhecidas and n not in MOEDAS and not em_uso(n, cfg) and n not in cfg.get("vender", [])]
+                 if n and n not in vistos and n not in conhecidas and n not in MOEDAS and not em_uso(n, cfg) and n not in cfg.get("vender", []) and n not in calados]
     if not pendentes:
         return
     abriu, fechar_depois = _abrir_despacho(pagina)
@@ -386,7 +413,7 @@ def main(args):
         print(json.dumps(lista(), ensure_ascii=False))
     elif args[:1] == ["favoritar"] and len(args) == 3 and args[2] in ("sim", "nao"):
         print(favoritar(args[1], args[2] == "sim")[1])
-    elif args[:1] == ["marcar"] and len(args) == 3 and args[2] in ("raro", "vender", "bolsa", "mercado", "limpar"):
+    elif args[:1] == ["marcar"] and len(args) == 3 and args[2] in ("raro", "vender", "bolsa", "mercado", "depot", "limpar"):
         deu, recado = marcar(args[1], args[2])
         print(recado)
         sys.exit(0 if deu else 1)

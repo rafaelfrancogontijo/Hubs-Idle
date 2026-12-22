@@ -46,7 +46,8 @@ namespace HunteraHub
         CabecalhoHub cabecalho;
         ToolTip dicas = new ToolTip();
         FlowLayoutPanel monstros;
-        BotaoHub ver, aplicar;
+        BotaoHub ver, aplicar, manual;
+        public string AbrirChar;              // o Hub mostra a tela deste personagem depois de fechar
         string atual, mostrada = "";          // mostrada = a caçada cuja proposta pode ser aplicada
 
         public static string Atual(string raiz)
@@ -136,7 +137,19 @@ namespace HunteraHub
             aplicar = new BotaoHub { Text = "Aplicar esta caçada", Icone = "✔", Tom = Ouro, Primario = true, Size = new Size(190, 38), Margin = new Padding(6, 0, 0, 0) };
             ver = new BotaoHub { Text = "Ver detalhes", Icone = "👁", Tom = Visual.Azul, Size = new Size(140, 38), Margin = new Padding(6, 0, 0, 0) };
             ver.Icone = "◉";
-            botoes.Controls.Add(fechar); botoes.Controls.Add(aplicar); botoes.Controls.Add(ver);
+            manual = new BotaoHub { Text = "Itens e skills à mão", Icone = "⚙", Tom = Visual.Verde, Size = new Size(220, 38), Margin = new Padding(6, 0, 0, 0), Enabled = false };
+            botoes.Controls.Add(fechar); botoes.Controls.Add(aplicar); botoes.Controls.Add(ver); botoes.Controls.Add(manual);
+            botoes.Width = 700;
+            manual.Click += delegate
+            {
+                var h = lista.SelectedItem as Hunt;
+                if (h == null) return;
+                using (var janela = new ManualDialog(raiz, h.nome))
+                {
+                    janela.ShowDialog(this);
+                    if (janela.AbrirChar != null) { AbrirChar = janela.AbrirChar; Close(); }
+                }
+            };
             dica = new Label { Dock = DockStyle.Fill, ForeColor = Fraco, TextAlign = ContentAlignment.MiddleLeft, UseMnemonic = false, Padding = new Padding(16, 0, 0, 0),
                 Text = "1) escolha na lista   2) Ver detalhes (ou duplo clique)   3) Aplicar. Nada muda antes do passo 3." };
             barra.Controls.Add(dica);
@@ -292,7 +305,7 @@ namespace HunteraHub
             var dados = Json(r.Item2);
             if (dados == null) { titulo.Text = "Não consegui ler as caçadas"; proposta.Text = "O EK está logado?\r\n\r\n" + r.Item2; return; }
             foreach (Dictionary<string, object> c in (object[])dados["cacadas"])
-                todas.Add(new Hunt { nome = (string)c["nome"], ordem = Convert.ToInt32(c["ordem"]), figura = Figura(c["figura"]),
+                todas.Add(new Hunt { nome = (string)c["nome"], ordem = Convert.ToInt32(c["ordem"]), figura = Figuras.DaCacada(raiz, c["figura"], ((object[])c["monstros"]).Cast<string>().FirstOrDefault()),
                     recorde = Campos(c, "recorde"), xp = c.ContainsKey("xp") && c["xp"] != null ? Convert.ToDouble(c["xp"]) : 0,
                     saldo = c.ContainsKey("saldo") && c["saldo"] != null ? Convert.ToDouble(c["saldo"]) : 0,
                     risco = c.ContainsKey("risco") && c["risco"] != null && Convert.ToBoolean(c["risco"]), monstros = string.Join(", ", ((object[])c["monstros"]).Cast<string>()),
@@ -321,7 +334,7 @@ namespace HunteraHub
         void Escolheu()
         {
             var h = lista.SelectedItem as Hunt;
-            ver.Enabled = h != null;
+            ver.Enabled = h != null; manual.Enabled = h != null;
             aplicar.Enabled = h != null && h.nome == mostrada;
             if (h == null) return;
             if (lidas.ContainsKey(h.nome)) { Mostrar(h); return; }
@@ -376,7 +389,9 @@ namespace HunteraHub
             var cartao = new Panel { Size = new Size(536, 92), BackColor = Cartao, Margin = new Padding(0, 0, 0, 5) };
             var figura = Figura(m["figura"]);
             var quadro = new Panel { Location = new Point(10, 8), Size = new Size(64, 64), BackColor = Color.FromArgb(12, 17, 28) };
-            quadro.Paint += (s, e) => Pintar(e.Graphics, figura, new Rectangle(2, 2, quadro.Width - 4, quadro.Height - 4));
+            var vivo = Figuras.Monstro(raiz, Campos(m, "nome"));
+            quadro.Paint += (s, e) => { var area = new Rectangle(2, 2, quadro.Width - 4, quadro.Height - 4); if (vivo != null) vivo.Desenhar(e.Graphics, area); else Pintar(e.Graphics, figura, area); };
+            if (vivo != null && vivo.Animado) Figuras.Animar(quadro);
             cartao.Controls.Add(quadro);
             Rotulo(Campos(m, "nome"), 84, 6, 440, 20, Texto, 10.5f, FontStyle.Bold, cartao);
             Rotulo("Vida " + Campos(m, "vida") + "   ·   XP " + Campos(m, "xp") + "   ·   Golpe " + Campos(m, "golpe"), 84, 28, 440, 17, Fraco, 8.75f, FontStyle.Regular, cartao);
@@ -402,14 +417,14 @@ namespace HunteraHub
         {
             var nome = mostrada;
             if (nome == "") return;
-            if (MessageBox.Show(this, "Trocar a caçada para " + nome + "?\n\nSe o bot estiver ligado, ele tira os quatro da caçada atual e começa a nova.",
+            if (Aviso.Show(this, "Trocar a caçada para " + nome + "?\n\nSe o bot estiver ligado, ele tira os quatro da caçada atual e começa a nova.",
                 "Hubs Idle", MessageBoxButtons.YesNo, MessageBoxIcon.Question) != DialogResult.Yes) return;
             aplicar.Enabled = false;
             // a proposta gravada é a da última caçada vista: monta de novo a desta antes de aplicar
             var antes = await Rodar("mostrar \"" + nome.Replace("\"", "") + "\"");
             var r = antes.Item1 == 0 ? await Rodar("aplicar \"" + nome.Replace("\"", "") + "\"") : antes;
             if (IsDisposed) return;
-            MessageBox.Show(this, antes.Item1 == 0 ? r.Item2 : "Não apliquei: a conferência da proposta falhou.", "Hubs Idle");
+            Aviso.Show(this, antes.Item1 == 0 ? r.Item2 : "Não apliquei: a conferência da proposta falhou.", "Hubs Idle");
             if (r.Item1 == 0) Close();
             else aplicar.Enabled = true;
         }
